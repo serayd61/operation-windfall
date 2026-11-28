@@ -933,6 +933,10 @@ const DICT = {
   "Chase view": ["Takip bakışı", "Verfolgersicht"], "Close view": ["Yakın bakış", "Nahe Sicht"], "Cockpit view": ["Kokpit bakışı", "Cockpitsicht"],
   "Confirm": ["Onayla", "Bestätigen"], "Sound level": ["Ses seviyesi", "Lautstärke"], "Quiet": ["Kısık", "Leise"], "Medium": ["Orta", "Mittel"], "Full": ["Tam", "Voll"],
   "Your wheels are still up!": ["Tekerlerin hâlâ kapalı!", "Dein Fahrwerk ist noch eingefahren!"], "Lower them now.": ["Hemen indir.", "Fahr es jetzt aus."],
+  "DIVER": ["DALICI", "STURZFLIEGER"], "Diver going in": ["Dalış uçağı gemiye iniyor", "Sturzflieger greift an"], "Diver going in on the ship!": ["Dalış uçağı gemiye iniyor!", "Sturzflieger stürzt auf das Schiff!"], "Stop it!": ["Durdur onu!", "Halt ihn auf!"],
+  "Diver down": ["Dalış uçağı düştü", "Sturzflieger abgeschossen"], "Diver is down!": ["Dalış uçağı düştü!", "Sturzflieger ist unten!"], "Good shooting!": ["İyi atış!", "Gut geschossen!"], "Ship hit by a diver": ["Gemiye dalış uçağı çarptı", "Schiff von Sturzflieger getroffen"],
+  "The carrier has been hit by a diving aircraft.": ["Uçak gemisine dalış yapan bir uçak çarptı.", "Der Träger wurde von einem Sturzflieger getroffen."], "The flotilla has been hit by a diving aircraft.": ["Filoya dalış yapan bir uçak çarptı.", "Die Flottille wurde von einem Sturzflieger getroffen."],
+  "Single-seaters are with them, and they mean to dive on the ship.": ["Yanlarında tek kişilik uçaklar var; gemiye dalış yapacaklar.", "Einsitzer sind dabei, und sie wollen sich auf das Schiff stürzen."], "They are marked DIVER.": ["DALICI olarak işaretliler.", "Sie sind als STURZFLIEGER markiert."], "Take them first.": ["Önce onları al.", "Nimm sie zuerst."],
   "Back": ["Geri", "Zurück"], "Settings": ["Ayarlar", "Einstellungen"], "Engine": ["Motor", "Motor"], "Guns": ["Toplar", "Bordwaffen"], "Ordnance": ["Mühimmat", "Abwurfwaffen"],
   "More speed on emergency power, 4% a step": ["Acil güçte daha çok hız, kademe başına %4", "Mehr Fahrt bei Notleistung, 4 % je Stufe"], "Armour plate and sealed tanks, 12% less damage a step": ["Zırh levha ve sızdırmaz depolar, kademe başına %12 daha az hasar", "Panzerplatten und dichte Tanks, 12 % weniger Schaden je Stufe"],
   "Harder-hitting, cooler-running guns, 12% a step": ["Daha sert vuran, daha serin çalışan toplar, kademe başına %12", "Härter treffende, kühler laufende Waffen, 12 % je Stufe"], "Heavier rocket and bomb warheads, 15% a step": ["Daha ağır roket ve bomba başlıkları, kademe başına %15", "Schwerere Raketen- und Bombenköpfe, 15 % je Stufe"],
@@ -1226,7 +1230,7 @@ MISSIONS.push(
   special(1, { tab: 'Sweep', code: 'Operation Tally-Ho', mode: 'dogfight', goal: 8, pack: 3, targets: [],
     brief: 'A fighter sweep over the Channel coast. No ground targets today: the enemy is putting up everything he has, three at a time. Shoot down eight fighters between you and your wingman, then come home. Kills by your wingman count toward the eight but score nothing.',
     intro: 'you are cleared for a sweep. Bandits are forming up over the coast. Eight of them and we call it a day.', win: 'Eight down and the sky over the coast is empty. The squadron bar is open.' }),
-  special(0, { tab: 'Defence', code: 'Operation Bulwark', mode: 'defend', goal: 3, raids: [[2, 1], [3, 2], [4, 2]], targets: [],
+  special(0, { tab: 'Defence', code: 'Operation Bulwark', mode: 'defend', goal: 3, raids: [[2, 1], [2, 2, 1], [3, 2, 2]], targets: [], // bombers, fighters, and from the second raid single-seaters that dive on the ship
     brief: 'The enemy has found the task force. Three bomber raids are coming in from the north, each bigger than the last and each with fighter cover. Stop the bombers before they reach the carrier. Three bomb hits and she is lost.',
     intro: 'scramble. Raid one is on the scope to the north. Bombers first, fighters second.', win: 'Three raids broken and the carrier is still steaming. The admiral wants your name.' }),
   special(2, { tab: 'Escort', code: 'Operation Mistral', mode: 'escort', targets: [{ kind: 'depot', isl: 0, name: 'OLIVE', hp: 2600 }],
@@ -2600,8 +2604,9 @@ function wave(w) { if (w[0] + w[1]) { warn('Bandits inbound'); spawnFighters(w[0
 function downEnemy(e) {
   if (e.falling || e.dead) return;
   if (e.kind === 'boat') { explode(e.aim, 28); spawnFx(e.aim, 30, 'splash'); world.remove(e.mesh); e.dead = true; boatKills++; addScore(150); feed('Gunboat sunk'); return; }
-  e.falling = true; e.fallT = e.kind === 'bomber' ? 7 : 4; spawnFx(e.pos, 14, 'flash'); spawnFx(e.pos, 10, 'fire'); sfxBoom(12, e.pos);
+  e.falling = true; e.fallT = e.kind === 'bomber' && !e.dive ? 7 : 4; spawnFx(e.pos, 14, 'flash'); spawnFx(e.pos, 10, 'fire'); sfxBoom(12, e.pos);
   if (e.byWing) feed('Wingman scores');
+  else if (e.dive) { bomberKills++; addScore(e.going ? 350 : 250); feed('Diver down', '' + bomberKills); call('kill', 'Diver is down! Good shooting!', 2); }
   else if (e.kind === 'bomber') { bomberKills++; addScore(250); feed('Bomber down', '' + bomberKills); if (!enemies.some(x => x.kind === 'bomber' && !x.falling && !x.dead)) radio('Raid broken up. The ' + M.homeName.toLowerCase() + ' sends its thanks.'); }
   else { kills++; addScore(100); feed('Fighter down', '' + kills); call('kill', ['Good kill!', 'Splash one!', 'He is going down!'][kills % 3], 2); }
   if (e.kind === 'fighter') downs++;
@@ -2628,6 +2633,15 @@ function updateEnemies(dt) {
         continue;
       }
       { const hf = e.max ? e.hp / e.max : 1; if (hf < .66) { e.smokeT -= dt; if (e.smokeT <= 0) { const bad = hf < .33; e.smokeT = bad ? .06 : .12; spawnFx(e.pos, bad ? rand(4, 6) : rand(2.4, 3.4), bad ? 'trail' : 'rtrail'); if (bad && Math.random() < .25) spawnFx(e.pos, 3.4, 'fire'); } } } // hit aircraft show it: a white leak, then black smoke and flame
+      if (e.dive) { // a single-seater that does not drop: it comes in high, then dives on the ship. Stop it before it gets there.
+        const hd = Math.hypot(SHIP.x - e.pos.x, SHIP.z - e.pos.z), px = e.dir.x, pz = e.dir.z;
+        if (!e.going && hd < 800) { e.going = true; warn('Diver going in'); call('dive', 'Diver going in on the ship! Stop it!', 6); }
+        _a.set(SHIP.x - e.pos.x, e.going ? 10 - e.pos.y : (330 - e.pos.y) * .3, SHIP.z - e.pos.z).normalize(); steer(e.dir, _a, e.going ? 1.3 : .5, dt);
+        const turn = (pz * e.dir.x - px * e.dir.z) / dt; e.bank += (clamp(-turn * 1.3, -1, 1) - e.bank) * (1 - Math.exp(-4 * dt));
+        e.speed = Math.min(104, e.speed + (e.going ? 9 : 0) * dt); e.vel.copy(e.dir).multiplyScalar(e.speed); e.pos.addScaledVector(e.vel, dt); e.mesh.position.copy(e.pos); e.mesh.lookAt(_b.copy(e.pos).add(e.dir)); e.mesh.rotateZ(e.bank);
+        if (e.going && e.pos.y < 26) { const on = hd < 95; explode(e.pos, on ? 34 : 18); if (on) { fleetHits++; for (let i = 0; i < 3; i++) explode(_c.set(e.pos.x + rand(-30, 30), rand(6, 16), e.pos.z + rand(-40, 40)), rand(16, 26)); feed('Ship hit by a diver'); radio('The ' + M.homeName.toLowerCase() + ' has been hit by a diving aircraft. Do not let another one through.'); } else spawnFx(e.pos, 30, 'splash'); world.remove(e.mesh); e.dead = true; }
+        continue;
+      }
       if (e.kind === 'bomber') { // straight for the fleet, with a tail gunner
         if (!e.dropped) { _a.set(SHIP.x - e.pos.x, 0, SHIP.z - e.pos.z); const hd = _a.length(); e.dir.lerp(_a.normalize(), Math.min(1, .4 * dt)).normalize();
           if (hd < 140) { e.dropped = true; fleetHits++; for (let i = 0; i < 4; i++) explode(_c.set(SHIP.x + rand(-70, 70), rand(4, 14), SHIP.z + rand(-90, 90)), rand(18, 30)); feed('Fleet hit by bombers'); radio('The ' + M.homeName.toLowerCase() + ' has taken a bomb hit. Do not let another one through.'); } }
@@ -2725,6 +2739,11 @@ function bigPlane(skin, foe) { // a twin-engined bomber from the fighter airfram
   const g = new T.Group(), w = buildWarbird(skin); if (foe) w.rotation.y = Math.PI; g.add(w); g.userData = w.userData; g.scale.setScalar(2.1);
   const dk = std('#2a2c2d', .6, .4); for (const s of [-1, 1]) { const nac = cyl(.42, .34, 2.6, dk, s * 2.6, -.42, foe ? 1.9 : -1.9, 10); nac.rotation.x = Math.PI / 2; g.add(nac); } return g;
 }
+function spawnDivers(n, x0, z0) { // counted with the bombers: the raid is not over while one of them is still coming
+  const F = M.foe;
+  for (let i = 0; i < n; i++) { const m = buildFoe(); world.add(m); const pos = new V3(x0 + (i ? 260 : -260), 330 + i * 20, z0 - 500 - i * 240), dir = new V3(SHIP.x - pos.x, 0, SHIP.z - pos.z).normalize();
+    enemies.push({ kind: 'bomber', dive: true, going: false, name: 'DIVER', mesh: m, pos, vel: new V3(), aim: pos, dir, speed: 74, hp: F.hp * 1.5 * D.hp, max: F.hp * 1.5 * D.hp, fireCd: 9, burstN: 0, evadeT: 0, evade: new V3(), bank: 0, r: 12, falling: false, fallT: 0, smokeT: 0, dropped: false }); }
+}
 function spawnBombers(n, x0, z0) {
   const F = M.foe;
   for (let i = 0; i < n; i++) {
@@ -2766,7 +2785,7 @@ function updateMode(dt) {
     modeT -= dt; if (modeT <= 0 && enemies.filter(e => e.kind === 'fighter' && !e.falling).length < M.pack) { modeT = 5; spawnFighters(1); if (cut === 0 && enemies.length === 1) warn('Bandits inbound'); }
   } else if (M.mode === 'defend') {
     if (fleetHits >= 3) return failMission('The ' + M.homeName.toLowerCase() + ' took three bomb hits and is going down.');
-    if (!waveLive) { modeT -= dt; if (modeT <= 0) { const r = M.raids[waveI]; waveLive = true; spawnBombers(r[0], SHIP.x + rand(-900, 900), SHIP.z - 3300); spawnFighters(r[1]); warn('Raid ' + (waveI + 1) + ' inbound'); if (waveI) radio('Raid ' + (waveI + 1) + ' on the scope, ' + r[0] + ' bombers from the north.'); } }
+    if (!waveLive) { modeT -= dt; if (modeT <= 0) { const r = M.raids[waveI]; waveLive = true; const rx = SHIP.x + rand(-900, 900); spawnBombers(r[0], rx, SHIP.z - 3300); if (r[2]) spawnDivers(r[2], rx, SHIP.z - 3300); spawnFighters(r[1]); warn('Raid ' + (waveI + 1) + ' inbound'); if (waveI) radio('Raid ' + (waveI + 1) + ' on the scope, ' + r[0] + ' bombers from the north.' + (r[2] ? ' Single-seaters are with them, and they mean to dive on the ship. They are marked DIVER. Take them first.' : '')); } }
     else if (!enemies.some(e => e.kind === 'bomber' && !e.falling && !e.dead && !e.dropped)) { waveLive = false; waveI++; cut = waveI; modeT = 9; updateObjective(); if (cut >= M.goal) return toExtract('That was the last raid.', 0); radio('Raid ' + waveI + ' is finished. Catch your breath, the next one is forming up.'); }
   } else if (M.mode === 'escort') {
     const lead = pals.find(p => p.alive && !p.dropped); if (!lead) return;
@@ -3091,7 +3110,7 @@ function updateHud(dt) {
   const put = (pos, cls, name, d, frac) => { if (mi >= marks.length) return; const m = marks[mi++], p = project(pos); m.d.hidden = false; let q = ''; if (!p.edge) { if (cls === 'e' && labs.some(l => Math.abs(l[0] - p.x) < 84 && Math.abs(l[1] - p.y) < 40)) q = ' q'; else labs.push([p.x, p.y]); } m.d.className = 'mk ' + cls + q + (p.edge ? ' edge' + (p.x > innerWidth / 2 ? ' r' : '') : ''); m.d.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)'; m.b.textContent = name; m.s.textContent = range(d); if (frac != null) m.f.style.width = (clamp(frac, 0, 1) * 100).toFixed(0) + '%'; };
   for (const o of list) put(o.aim, o.home ? 'h home' : 'o', o.name, o.aim.distanceTo(P.pos), o.home ? null : o.hp / o.hp0);
   let nearE = null, nearD = 1e9; if (!DUEL.on) for (const e of enemies) if (!e.falling && e.kind === 'fighter') { const d = e.pos.distanceTo(P.pos); if (d < nearD) { nearD = d; nearE = e; } }
-  for (const e of enemies) if (!e.falling) put(e.aim || e.pos, e === nearE ? 'e near' : 'e', e.kind === 'fighter' ? 'ENEMY' : e.kind === 'bomber' ? 'BOMBER' : 'GUNBOAT', e.pos.distanceTo(P.pos));
+  for (const e of enemies) if (!e.falling) put(e.aim || e.pos, e === nearE ? 'e near' : 'e', e.kind === 'fighter' ? 'ENEMY' : e.dive ? 'DIVER' : e.kind === 'bomber' ? 'BOMBER' : 'GUNBOAT', e.pos.distanceTo(P.pos));
   for (const k of gtanks) if (k.foe && k.alive && k.S.near < 1500) { const d = k.aim.distanceTo(P.pos); if (d < 950) put(k.aim, 'e', k.soft ? 'TRUCK' : 'TANK', d); }
   for (const S of SITES) if (S.camp && S.campLeft > 0 && S.near < 1600) { const d = S.campV.distanceTo(P.pos); if (d < 1300) put(S.campV, 'e', 'TROOPS ' + S.campLeft, d); }
   for (const p of pals) if (p.alive && !p.gone) put(p.pos, 'h', 'BOMBER', p.pos.distanceTo(P.pos));
