@@ -434,7 +434,7 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
       <div class="tipbox" id="m-intro" hidden><p class="note">New pilot? Press Take off. Your first sortie teaches you to fly, step by step.</p><button class="go" id="b-start0" type="button">Take off</button></div>
       <div class="sheet-head"><span id="m-no">Mission orders no. 1</span><span id="m-when">South Pacific · 1942</span></div>
       <div class="rec"><b id="r-rank">Pilot Officer</b><div class="bar"><i id="r-bar"></i></div><span id="r-xp">0 XP</span><span id="r-rp">0 RP</span></div>
-      <div class="quick"><button class="ghost" id="b-hangar2" type="button">Hangar</button><button class="ghost" id="b-pilot2" type="button">Pilot</button></div>
+      <div class="quick"><button class="ghost" id="b-hangar2" type="button">Hangar</button><button class="ghost" id="b-pilot2" type="button">Pilot</button><button class="ghost" id="b-drill" type="button">Deck practice</button></div>
       <div class="comp" id="comp" hidden>
         <div class="comp-row" id="comp-out"><label for="n-name">Pilot name</label><input id="n-name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="ghost" id="b-join" type="button">Join the competition</button><button class="ghost" id="b-restore" type="button">I have a recovery code</button></div>
         <div class="comp-row" id="comp-code" hidden><label for="n-code">Recovery code</label><input id="n-code" type="text" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="ghost" id="b-claim" type="button">Bring my pilot back</button></div>
@@ -607,6 +607,22 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
       </div>
       <p class="note" id="end-cont" hidden></p>
       <div class="row"><button class="go" id="b-cont" type="button" hidden>Continue from here</button><button class="go" id="b-again" type="button">Fly again</button><button class="ghost" id="b-retry" type="button">Fly it again</button><button class="ghost" id="b-board2" type="button">Sortie board</button></div>
+    </div>
+  </div>
+  <div class="screen" id="s-drill" hidden>
+    <div class="sheet">
+      <div class="sheet-head"><span>Deck practice</span><span id="dr-status">Aboard</span></div>
+      <h1 id="dr-title">Good trap</h1>
+      <p class="lede" id="dr-lede"></p>
+      <p class="note" id="dr-tip" hidden></p>
+      <div class="stats">
+        <div><span class="lab">Touchdown speed</span><b id="dr-spd" data-raw>–</b></div>
+        <div><span class="lab">Sink rate</span><b id="dr-vs" data-raw>–</b></div>
+        <div><span class="lab">Off the centreline</span><b id="dr-off" data-raw>–</b></div>
+        <div><span class="lab">Landings · attempts</span><b id="dr-n" data-raw>0 / 0</b></div>
+      </div>
+      <p class="note">Practice starts on the final approach every time. It pays no requisition points.</p>
+      <div class="row"><button class="go" id="b-dr-again" type="button">Fly it again</button><button class="ghost" id="b-dr-board" type="button">Sortie board</button></div>
     </div>
   </div>
   <div class="screen" id="s-online" hidden>
@@ -937,6 +953,10 @@ const DICT = {
   "Diver down": ["Dalış uçağı düştü", "Sturzflieger abgeschossen"], "Diver is down!": ["Dalış uçağı düştü!", "Sturzflieger ist unten!"], "Good shooting!": ["İyi atış!", "Gut geschossen!"], "Ship hit by a diver": ["Gemiye dalış uçağı çarptı", "Schiff von Sturzflieger getroffen"],
   "The carrier has been hit by a diving aircraft.": ["Uçak gemisine dalış yapan bir uçak çarptı.", "Der Träger wurde von einem Sturzflieger getroffen."], "The flotilla has been hit by a diving aircraft.": ["Filoya dalış yapan bir uçak çarptı.", "Die Flottille wurde von einem Sturzflieger getroffen."],
   "Single-seaters are with them, and they mean to dive on the ship.": ["Yanlarında tek kişilik uçaklar var; gemiye dalış yapacaklar.", "Einsitzer sind dabei, und sie wollen sich auf das Schiff stürzen."], "They are marked DIVER.": ["DALICI olarak işaretliler.", "Sie sind als STURZFLIEGER markiert."], "Take them first.": ["Önce onları al.", "Nimm sie zuerst."],
+  "Deck practice": ["Güverte provası", "Decklandung üben"], "Aboard": ["Güvertede", "An Deck"], "Aboard, just": ["Kıl payı güvertede", "Gerade so an Deck"], "Good trap": ["İyi iniş", "Gute Landung"], "Textbook trap": ["Kitap gibi iniş", "Landung wie im Lehrbuch"], "Try that again": ["Bir daha dene", "Noch einmal"],
+  "Touchdown speed": ["Temas hızı", "Aufsetzgeschwindigkeit"], "Sink rate": ["Alçalma hızı", "Sinkrate"], "Off the centreline": ["Merkezden sapma", "Abstand zur Mittellinie"], "Landings": ["İniş", "Landungen"], "attempts": ["deneme", "Versuche"],
+  "Practice starts on the final approach every time.": ["Prova her seferinde son yaklaşmadan başlar.", "Die Übung beginnt jedes Mal im Endanflug."], "It pays no requisition points.": ["Tahsis puanı kazandırmaz.", "Sie bringt keine Zuteilungspunkte."],
+  "Practice approach.": ["Prova yaklaşması.", "Übungsanflug."], "The deck is dead ahead.": ["Güverte tam önünde.", "Das Deck liegt genau voraus."], "Wheels down, throttle back, and let her settle.": ["Tekerleri aç, gazı kes ve bırak otursun.", "Fahrwerk raus, Gas weg, und lass sie sinken."],
   "Back": ["Geri", "Zurück"], "Settings": ["Ayarlar", "Einstellungen"], "Engine": ["Motor", "Motor"], "Guns": ["Toplar", "Bordwaffen"], "Ordnance": ["Mühimmat", "Abwurfwaffen"],
   "More speed on emergency power, 4% a step": ["Acil güçte daha çok hız, kademe başına %4", "Mehr Fahrt bei Notleistung, 4 % je Stufe"], "Armour plate and sealed tanks, 12% less damage a step": ["Zırh levha ve sızdırmaz depolar, kademe başına %12 daha az hasar", "Panzerplatten und dichte Tanks, 12 % weniger Schaden je Stufe"],
   "Harder-hitting, cooler-running guns, 12% a step": ["Daha sert vuran, daha serin çalışan toplar, kademe başına %12", "Härter treffende, kühler laufende Waffen, 12 % je Stufe"], "Heavier rocket and bomb warheads, 15% a step": ["Daha ağır roket ve bomba başlıkları, kademe başına %15", "Schwerere Raketen- und Bombenköpfe, 15 % je Stufe"],
@@ -2554,7 +2574,7 @@ function groundRoll(dt) {
       if (DUEL.on && DUEL.mode === 'isle') { // stand on the strip: the match server counts three seconds, then it is ours and she is turned round
         if (!P.ldT) { P.ldT = time + .001; duelTell({ t: 'ld', on: 1 }); warn(DUEL.ap.own === DUEL.team ? 'Rearming' : 'Hold the strip', true); } else if (time - P.ldT > 8) { P.ldT = 0; isleSpot(); }
       }
-      else if (phase === 'extract') { P.gnd = 3; if (!endT) { endT = 2; endWon = true; endBan('Sortie complete', 'You are down safe.', 'good'); } }
+      else if (phase === 'extract') { P.gnd = 3; if (!endT) { endT = 2; endWon = true; endBan(DRILL.on ? 'Aboard' : 'Sortie complete', 'You are down safe.', 'good'); } }
       else { // turned round on the spot: rearmed and patched up
         P.rkt = loadR(); P.bombs = loadB(); P.hp = 100; P.heat = 0; P.hot = false; P.wep = 0; P.wepHot = false; plane.userData.rkt.forEach(r => r.visible = true); plane.userData.bombs.forEach(r => r.visible = true);
         spotPlane(); feed('Rearmed and repaired'); radio(M.cs + ', you are turned round and rearmed. Off you go again.');
@@ -2570,10 +2590,12 @@ function touchdown() {
   const vs = P.vel.y, l = padLocal(P.pos), what = PAD.carrier ? 'deck' : 'runway'; if (LOG.vs === null && time > 15) LOG.vs = -vs; let ly = PAD.yaw, dy = angd(P.yaw, ly);
   if (!PAD.carrier && Math.abs(dy) > Math.PI / 2) { ly = PAD.yaw + Math.PI; dy = angd(P.yaw, ly); }
   const bad = !P.gear || P.gearK < .9 ? ' came down with the wheels up.' : vs < -12 ? ' hit the ' + what + ' too hard.' : P.speed > 84 ? ' came in far too fast.' : Math.abs(P.roll) > .55 ? ' caught a wingtip on the ' + what + '.' : Math.abs(dy) > .6 ? ' landed across the ' + what + '.' : null;
+  if (DRILL.on) DRILL.td = { q: -1, vs, spd: P.speed, off: l[0] };
   if (bad) { crash(M.cs + bad); return; }
   P.gnd = 2; P.landYaw = ly; P.pos.y = PAD.y + 2.75; P.pitch = clamp(P.pitch, 0, .12); shake = Math.max(shake, .3); sfxHit();
   if (phase !== 'extract') { feed('Down. Turning you round'); return; }
   const q = Math.abs(l[0]) < 4 && vs > -6 && Math.abs(dy) < .12 ? 2 : Math.abs(l[0]) < 9 && vs > -9 ? 1 : 0;
+  if (DRILL.on) DRILL.td.q = q;
   addScore([100, 250, 400][q]); feed(['Rough landing', 'Good landing', 'Perfect landing'][q]);
   radio(PAD.carrier ? ['You are aboard. Not pretty, but aboard.', 'Good trap. Welcome aboard.', 'Caught the three wire. Textbook.'][q] : ['You are down. We will straighten the airframe later.', 'Good landing. Taxi in.', 'Greased it on. Tea is waiting.'][q]);
 }
@@ -3704,7 +3726,7 @@ function sideReset() { if (SIDE.ev && SIDE.ev.end) SIDE.ev.end(); SIDE.k = ''; S
 function sideEnd(won) { const ev = SIDE.ev; if (won) { LOG.side = 1; addScore(ev.pts * PK.evP); feed(ev.won, '+' + Math.round(ev.pts * PK.evP * D.sc * (CAR.night ? 1.2 : 1))); warn(ev.won, true); } else if (!LOG.side) LOG.side = -1; radio(facSay(won ? 'win' : 'fail')); if (ev.end) ev.end(); SIDE.k = ''; SIDE.ev = null; SIDE.list = []; SIDE.mark = null; SIDE.at = time + rand(50, 80); }
 const sideLeft = () => SIDE.list.filter(e => (e.alive !== undefined ? e.alive : !e.dead && !e.falling)).length;
 function sideTick(dt) {
-  const el = $('obj-s'); if (DUEL.on || !P.alive || endT > 0) { if (!el.hidden) el.hidden = true; return; }
+  const el = $('obj-s'); if (DUEL.on || DRILL.on || !P.alive || endT > 0) { if (!el.hidden) el.hidden = true; return; }
   if (!SIDE.k && SIDE.n < 2 && mIdx >= 1 && phase === 'targets' && !P.gnd && time > SIDE.at) {
     const pool = EVENTS.filter(e => !SIDE.had.includes(e.k) && e.need()); let r = Math.random() * pool.reduce((a, e) => a + e.w, 0), ev = pool[0]; for (const e of pool) { r -= e.w; if (r <= 0) { ev = e; break; } }
     SIDE.n++; if (!ev) { SIDE.n = 2; return; } SIDE.had.push(ev.k); SIDE.list = ev.start(); SIDE.n0 = SIDE.list.length;
@@ -3864,7 +3886,7 @@ function duelSend() { // hits ride along with the position beat
 }
 
 /* ------------------------------------------------------------------ flow */
-function show(id) { for (const s of ['s-menu', 's-pause', 's-end', 's-hangar', 's-rank', 's-duel', 's-online', 's-camp', 's-log', 's-fb', 's-pilot', 's-ctl']) $(s).hidden = s !== id; $('hud').classList.toggle('on', state === 'play'); $('touch').hidden = !(touchMode && state === 'play'); if (state !== 'play') { $('vig').style.opacity = 0; $('gloc').style.opacity = 0; } }
+function show(id) { for (const s of ['s-menu', 's-pause', 's-end', 's-hangar', 's-rank', 's-duel', 's-online', 's-camp', 's-log', 's-fb', 's-pilot', 's-ctl', 's-drill']) $(s).hidden = s !== id; $('hud').classList.toggle('on', state === 'play'); $('touch').hidden = !(touchMode && state === 'play'); if (state !== 'play') { $('vig').style.opacity = 0; $('gloc').style.opacity = 0; } }
 function fillBoard() {
   $('m-intro').hidden = done.length > 0; $('comp').classList.toggle('later', !NET.me && done.length === 0);
   $('m-pick').innerHTML = MISSIONS.map((m, i) => '<label><input type="radio" name="sortie" id="s-' + i + '" value="' + i + '"' + (i === mIdx ? ' checked' : '') + '><span>' + (i + 1) + ' · ' + m.tab + '<small>' + (CAR.stars[i] ? '★★★'.slice(0, bits(CAR.stars[i])) + '☆☆☆'.slice(0, 3 - bits(CAR.stars[i])) : m.year) + '</small></span></label>').join('');
@@ -3992,11 +4014,38 @@ function kitNote() {
   const sp = Math.round((PK.spd - 1) * 100); if (sp) bits.push(sp > 0 ? 'Lighter and faster.' : 'Heavier and slower.');
   $('o-load-n').textContent = bits.join(' ');
 }
-function board() { DUEL.on = false; if (isleWorld) { ISLE = false; loadMission(mIdx); } hush(); skyLeave(); state = 'menu'; reset(); fillBoard(); show('s-menu'); dailyLoad(); try { localStorage.setItem('windfall-at', '' + mIdx); } catch (e) {} }
-function startGame() { if (DUEL.on) return duelStart(); initAudio(); reset(); state = 'play'; show(null); canvas.focus(); radio(M.cs + ', cleared for take-off. ' + (PAD.carrier ? 'Deck is yours.' : 'Runway is yours.') + ' Ease the nose up at one hundred.'); skyJoin(); netStart(); }
+function board() { DUEL.on = false; if (DRILL.on) { DRILL.on = false; $('pips').hidden = false; if (DRILL.back >= 0 && DRILL.back !== mIdx) loadMission(DRILL.back); } if (isleWorld) { ISLE = false; loadMission(mIdx); } hush(); skyLeave(); state = 'menu'; reset(); fillBoard(); show('s-menu'); dailyLoad(); try { localStorage.setItem('windfall-at', '' + mIdx); } catch (e) {} }
+function startGame() { if (DUEL.on) return duelStart(); if (DRILL.on) return drillStart(); initAudio(); reset(); state = 'play'; show(null); canvas.focus(); radio(M.cs + ', cleared for take-off. ' + (PAD.carrier ? 'Deck is yours.' : 'Runway is yours.') + ' Ease the nose up at one hundred.'); skyJoin(); netStart(); }
 function pause() { if (state !== 'play') return; invSegs(); hush(); state = 'pause'; show('s-pause'); $('b-resume').focus(); }
 function resume() { if (state !== 'pause') return; initAudio(); state = 'play'; show(null); last = performance.now(); canvas.focus(); }
+/* deck practice: the last minute of a sortie on its own. Starts on the final approach, says what went wrong, and goes straight back to the same approach */
+const DRILL = { on: false, n: 0, ok: 0, td: null, back: -1 };
+function drillStart() {
+  DUEL.on = false; if (!DRILL.on) { DRILL.back = mIdx; DRILL.n = 0; DRILL.ok = 0; } DRILL.on = true;
+  if (M.home !== 'carrier' || isleWorld) { ISLE = false; loadMission(M.home === 'carrier' ? mIdx : MISSIONS.findIndex(m => m.home === 'carrier')); }
+  initAudio(); reset(); DRILL.td = null; DRILL.n++;
+  for (const e of enemies) world.remove(e.mesh); enemies = []; raidT = 0; coach.on = false; $('coach').hidden = true;
+  phase = 'extract'; beacon.visible = true;
+  const d = 1050; padWorld(rand(-45, 45), PAD.td + d, P.pos); P.pos.y = PAD.y + 2.75 + d * .08 + rand(0, 25);
+  P.yaw = PAD.yaw; P.pitch = -.05; P.roll = 0; P.speed = 66; P.thr = 0; P.gnd = 0; P.gear = false; P.gearK = 0; P.rollT = 0; P.rot = 0; P.airT = 5; P.autoUp = true; P.ap = null; P.stall = false; P.told = false; P.told0 = true;
+  P.fwd.set(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)); P.vel.copy(P.fwd).multiplyScalar(P.speed);
+  plane.position.copy(P.pos); plane.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); gearTick(0); snapCam = true;
+  $('pips').hidden = true; state = 'play'; show(null); canvas.focus(); updateObjective();
+  radio('Practice approach. The deck is dead ahead. Wheels down, throttle back, and let her settle.');
+}
+function drillEnd() {
+  endBan(); hush(); state = 'end'; const t = DRILL.td, q = t ? Math.max(0, t.q) : 0; if (endWon) DRILL.ok++;
+  $('dr-status').textContent = endWon ? 'Aboard' : 'Aircraft lost';
+  $('dr-title').textContent = endWon ? ['Aboard, just', 'Good trap', 'Textbook trap'][q] : 'Try that again';
+  $('dr-lede').textContent = endWon ? ['You are aboard. Not pretty, but aboard.', 'Good trap. Welcome aboard.', 'Caught the three wire. Textbook.'][q] : endWhy;
+  const tip = !endWon ? adviceFor(endWhy) : q === 2 ? '' : Math.abs(t.off) >= 4 ? 'Next time: line up through the green beam before you come down.' : 'Next time: ease the nose up just before you touch, so she settles gently.';
+  $('dr-tip').textContent = tip; $('dr-tip').hidden = !tip;
+  $('dr-spd').textContent = t ? Math.round(t.spd * 2.237) : '–'; $('dr-vs').textContent = t ? Math.max(0, -t.vs).toFixed(1) + ' m/s' : '–'; $('dr-off').textContent = t ? Math.abs(t.off).toFixed(1) + ' m' : '–';
+  $('dr-n').textContent = DRILL.ok + ' / ' + DRILL.n;
+  show('s-drill'); $('b-dr-again').focus();
+}
 function finish() {
+  if (DRILL.on) return drillEnd();
   endBan(); hush(); state = 'end'; let best = null; const bk = 'windfall-best-m' + mIdx, lastM = mIdx === MISSIONS.length - 1;
   try { best = parseFloat(localStorage.getItem(bk)) || null; } catch (e) {}
   if (endWon) {
@@ -4041,6 +4090,7 @@ function debrief() {
   if (!endWon) why = dmg >= 95 && !kills ? ' The fighters got you before you got one of them: turn into them early.' : shots > 150 && acc < .12 ? ' Most of your rounds missed: close in before you fire.' : LOG.stalls > 1 ? ' You stalled more than once: keep your speed up in the turns.' : '';
   $('end-why').textContent = why.trim(); $('end-why').hidden = !why; $('end-tone').textContent = endWon ? f.won : f.lost;
 }
+$('b-drill').onclick = drillStart; $('b-dr-again').onclick = drillStart; $('b-dr-board').onclick = board;
 $('b-pilot').onclick = () => pilotOpen('s-menu'); $('b-pilot2').onclick = () => $('b-pilot').click(); $('b-hangar2').onclick = () => $('b-hangar').click(); $('b-pback').onclick = () => { show(PL.from); fillBoard(); if (PL.from === 's-hangar') fillHangar(); };
 $('b-preset').onclick = () => { if (!skSpent()) return; pilotCall('skill_reset', {}, () => { for (const k in CAR.sk) CAR.sk[k] = 0; }); };
 function hangarTab(t) { $('s-hangar').querySelectorAll('.h-tab').forEach(d => { d.hidden = +d.dataset.t !== t; }); $('h-tabs').innerHTML = ['Aircraft', 'Equipment', 'Settings'].map((o, i) => '<label><input type="radio" name="htab" value="' + i + '"' + (i === t ? ' checked' : '') + '><span>' + o + '</span></label>').join(''); $('h-tabs').querySelectorAll('input').forEach(el => { el.onchange = () => { hangarTab(+el.value); $('s-hangar').scrollTop = 0; }; }); }
@@ -4418,7 +4468,7 @@ $('n-link').onkeydown = e => e.stopPropagation(); $('n-link').onkeyup = e => e.s
 $('n-room').value = NET.room; $('n-room').oninput = e => { NET.room = e.target.value.slice(0, 12); try { localStorage.setItem('windfall-room', NET.room); } catch (er) {} lobbySync(); }; $('n-room').onkeydown = e => e.stopPropagation(); $('n-room').onkeyup = e => e.stopPropagation();
 netInit();
 loadMission(startAt); fillBoard(); show('s-menu'); $('fps').hidden = !CAR.fps;
-window.__game = { GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); }, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
+window.__game = { GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); }, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
 requestAnimationFrame(frame);
 /* the logo holds the screen until the first frames are out, and for at least a second so it is seen */
 setTimeout(() => requestAnimationFrame(() => { const b = $('boot'); if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 500); } }), 700);
