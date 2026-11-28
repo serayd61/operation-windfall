@@ -1260,7 +1260,9 @@ const PLANES = [
    at no lift (a lower one keeps her speed in a dive and a zoom), and what lift costs in drag (a lower one loses less speed in a hard turn) */
 const AERO = [[1.42, .0235, .048], [1.36, .0225, .054], [1.40, .0225, .050], [1.44, .0215, .046], [1.50, .0260, .046], [1.52, .0215, .040], [1.42, .0225, .047], [1.40, .0205, .052],
   [1.36, .0185, .052], [1.36, .0205, .054], [1.32, .0215, .060], [1.50, .0205, .042], [1.58, .0240, .038], [1.44, .0210, .050], [1.46, .0225, .048], [1.34, .0205, .056]];
-PLANES.forEach((p, i) => { p.aero = AERO[i]; });
+const WING_PROFILES = ['carrier', 'broad', 'tapered', 'tapered', 'broad', 'elliptical', 'tapered', 'gull',
+  'tapered', 'elliptical', 'broad', 'tapered', 'carrier', 'tapered', 'carrier', 'broad'];
+PLANES.forEach((p, i) => { p.aero = AERO[i]; p.skin.wing = WING_PROFILES[i]; });
 /* the four sides of the war. Every type and every sortie belongs to one, read off the marking it wears; the briefing, the debrief and the radio take
    their voice from it. A new side is one line here and a marking on its aircraft. */
 const FACTIONS = {
@@ -1391,7 +1393,7 @@ const sky = new T.Mesh(new T.SphereGeometry(18000, 32, 20), new T.ShaderMaterial
   side: T.BackSide, depthWrite: false, fog: false, uniforms: U,
   vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sd; uniform vec3 sc; varying vec3 d;
-    void main(){ vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 c = mix(mix(hz, mix(zn, vec3(0.72, 0.9, 1.0), 0.5), smoothstep(0.0, 0.16, h)), zn, smoothstep(0.06, 0.7, h));
+    void main(){ vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 c = mix(mix(hz, mix(zn, vec3(0.64, 0.72, 0.74), 0.32), smoothstep(0.0, 0.16, h)), zn, smoothstep(0.06, 0.7, h));
       float s = max(dot(n, sd), 0.0); c += sc * (pow(s, 1200.0) * 9.0 + pow(s, 90.0) * 0.4 + pow(s, 7.0) * 0.14);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
@@ -1406,7 +1408,8 @@ const sea = new T.Mesh(new T.PlaneGeometry(60000, 60000), new T.ShaderMaterial({
     vec2 wv(vec2 p, vec2 dir, float f, float a, float sp){ return dir * a * cos(dot(dir, p) * f + tm * sp); }
     void main(){
       vec2 p = vW.xz; vec3 toC = cameraPosition - vW; float dist = length(toC); vec3 v = toC / dist; float att = 1.0 / (1.0 + dist * 0.004);
-      vec2 q = p + 9.0 * sin(p.yx * 0.021 + tm * 0.21) + 4.0 * sin(p.yx * 0.057 - tm * 0.3); q += 1.6 * sin(q.yx * 0.19 + tm * 0.5);
+      vec2 swell = texture2D(nz, p * 0.00115 + vec2(tm * 0.0009, 0.0)).rg - 0.5;
+      vec2 q = p + 48.0 * swell + 9.0 * sin(p.yx * 0.021 + tm * 0.21) + 4.0 * sin(p.yx * 0.057 - tm * 0.3); q += 1.6 * sin(q.yx * 0.19 + tm * 0.5);
       vec2 fw = fwidth(p); float fp = max(fw.x, fw.y); // metres of sea under one pixel: a wave finer than that would only shimmer, so it fades out
       #define WF(k) (1.0 - smoothstep(0.45, 1.5, (k) * fp))
       float k3 = WF(.15), k4 = WF(.29), k5 = WF(.53), k6 = WF(.97), k7 = WF(1.6), k8 = WF(2.9), k9 = WF(4.7);
@@ -1420,13 +1423,12 @@ const sea = new T.Mesh(new T.PlaneGeometry(60000, 60000), new T.ShaderMaterial({
       float cs = smoothstep(0.5, 0.68, texture2D(nz, p * 0.00022 + tm * vec2(0.0021, 0.0013)).r); // drifting cloud shadow, the same one the land wears
       float fr = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
       vec3 r = reflect(-v, n); r.y = abs(r.y);
-      vec3 refl = mix(mix(hz, mix(zn, vec3(0.72, 0.9, 1.0), 0.5), smoothstep(0.0, 0.16, r.y)), zn, smoothstep(0.06, 0.7, r.y));
-      vec3 c = mix(base, refl, fr * 0.85);
-      float sp = max(dot(r, sd), 0.0); c *= 1.0 - 0.3 * cs; c += sc * (pow(sp, mix(260.0, 46.0, lost)) * mix(3.5, 0.75, lost) + pow(sp, 24.0) * 0.12) * (1.0 - 0.85 * cs);
+      vec3 refl = mix(mix(hz, mix(zn, vec3(0.64, 0.72, 0.74), 0.32), smoothstep(0.0, 0.16, r.y)), zn, smoothstep(0.06, 0.7, r.y));
+      vec3 c = mix(base, refl, fr * 0.72);
+      float sp = max(dot(r, sd), 0.0); c *= 1.0 - 0.3 * cs; c += sc * (pow(sp, mix(260.0, 46.0, lost)) * mix(1.85, 0.35, lost) + pow(sp, 24.0) * 0.075) * (1.0 - 0.85 * cs);
       float wc = smoothstep(0.64, 0.8, texture2D(nz, q * vec2(0.021, 0.0065) + tm * vec2(0.012, 0.004)).g) * smoothstep(0.52, 0.72, texture2D(nz, q * 0.0031 - tm * vec2(0.003, 0.002)).r) * (1.0 - smoothstep(400.0, 2400.0, dist)) * (1.0 - smoothstep(0.05, 0.3, s));
       c = mix(c, vec3(0.9) * (1.0 - 0.3 * cs), wc * 0.5); // whitecaps
       float foam = smoothstep(0.37, 0.5, s) * (0.55 + 0.45 * sin(s * 70.0 - tm * 1.6 + g.x * 9.0));
-      foam += smoothstep(0.17, 0.2, abs(g.x + g.y)) * 0.0;
       c = mix(c, vec3(0.86) * (1.0 - 0.3 * cs), clamp(foam, 0.0, 1.0) * 0.32);
       c = mix(c, fogC, smoothstep(fogN, fogF, dist));
       gl_FragColor = vec4(c, 1.0);
@@ -1486,7 +1488,7 @@ function buildTerrain(L) {
   HG = new Float32Array(p.count);
   for (let i = 0; i < p.count; i++) { HG[i] = heightAt(p.getX(i), p.getZ(i)); p.setY(i, HG[i]); }
   g.computeVertexNormals();
-  const nrm = g.attributes.normal, sand = col(L.sand), grass = col(L.grass), dark = col(L.dark), rock = col(L.rock), snow = L.snow ? col(L.snow) : null, mud = col(L.mud || '#5a4a38'), c = new T.Color();
+  const nrm = g.attributes.normal, sand = col(L.sand).lerp(col('#bea482'), .2), grass = col(L.grass).lerp(col('#737351'), .2), dark = col(L.dark).lerp(col('#484a37'), .17), rock = col(L.rock).lerp(col('#756d62'), .15), snow = L.snow ? col(L.snow) : null, mud = col(L.mud || '#5a4a38'), c = new T.Color();
   paint(g, (x, y, z) => { return c; }); const ca = g.attributes.color;
   const _rk = new T.Color(), fShare = /Pacific/.test(M.theatre || '') ? .28 : .85, fcols = [col('#c9b061'), mud.clone().multiplyScalar(1.05), grass.clone().multiplyScalar(1.22), dark.clone().multiplyScalar(1.12)];
   for (let i = 0; i < p.count; i++) {
@@ -1558,7 +1560,7 @@ const CLOUDM = new T.ShaderMaterial({ transparent: true, depthWrite: false, unif
   fragmentShader: 'uniform sampler2D map; uniform vec3 dim; varying vec2 vUv; varying vec4 vTint; void main() { gl_FragColor = vec4(vTint.rgb * dim, texture2D(map, vUv).a * vTint.a); \n#include <encodings_fragment>\n }' });
 let cloudMesh = null, SCEN = null, detail = 1;
 function buildClouds(C) {
-  const base = col(C.c), n = Math.round(C.n * (lite() ? .6 : 1)) * 7, off = new Float32Array(n * 3), sz = new Float32Array(n * 3), tint = new Float32Array(n * 4); let i = 0;
+  const base = col(C.c).lerp(col('#c5bfb1'), .14), n = Math.round(C.n * (lite() ? .6 : 1)) * 7, off = new Float32Array(n * 3), sz = new Float32Array(n * 3), tint = new Float32Array(n * 4); let i = 0;
   for (let q = 0; q < n / 7; q++) {
     const cx = rand(-5600, 5600), cz = rand(-5600, 5600), cy = rand(C.y[0], C.y[1]), w = rand(.8, 1.5);
     for (let k = 0; k < 7; k++, i++) { const sc = rand(220, 420) * w, sh = rand(.78, 1.05); off.set([cx + rand(-190, 190) * w, cy + rand(-22, 30), cz + rand(-150, 150) * w], i * 3); sz.set([sc, sc * .6, rand(0, 6)], i * 3); tint.set([base.r * sh, base.g * sh, base.b * sh, C.op * rand(.6, 1)], i * 4); }
@@ -1573,8 +1575,12 @@ function setDetail(d) { // 1 = everything, 0 = thinned scenery for a struggling 
   if (cloudMesh) cloudMesh.geometry.instanceCount = d ? cloudMesh.userData.full : Math.floor(cloudMesh.userData.full / 14) * 7;
 }
 function applyEnv(E) {
-  U.hz.value.copy(col(E.hz)); U.zn.value.copy(col(E.zn)); SUN.set(E.sun[0], E.sun[1], E.sun[2]).normalize(); U.sc.value.copy(col(E.sunC));
-  U.deep.value.copy(col(E.deep)); U.shal.value.copy(col(E.shal)); U.fogC.value.copy(col(E.hz)); U.fogN.value = E.fog[0]; U.fogF.value = E.fog[1];
+  const horizon = col(E.hz), zenith = col(E.zn), daylight = horizon.getHSL({}).l;
+  const seaTint = col('#43575b').multiplyScalar(.25 + daylight);
+  U.hz.value.copy(horizon).lerp(col('#b7b3a3'), .22 * daylight);
+  U.zn.value.copy(zenith).lerp(col('#657d88').multiplyScalar(daylight), .24);
+  SUN.set(E.sun[0], E.sun[1], E.sun[2]).normalize(); U.sc.value.copy(col(E.sunC));
+  U.deep.value.copy(col(E.deep)).lerp(seaTint, .16); U.shal.value.copy(col(E.shal)).lerp(seaTint, .22); U.fogC.value.copy(col(E.hz)); U.fogN.value = E.fog[0]; U.fogF.value = E.fog[1];
   scene.fog.color.copy(U.fogC.value); scene.fog.near = E.fog[0]; scene.fog.far = E.fog[1];
   hemi.color.copy(col(E.hemi[0])); hemi.groundColor.copy(col(E.hemi[1])); hemi.intensity = E.hemi[2];
   sunLight.color.copy(col(E.sunC)); sunLight.intensity = E.sunI * .4; sunLight.position.copy(SUN); hemi.intensity *= .58;
@@ -1585,7 +1591,7 @@ let PMREM = null, envRT = null; const envScene = new T.Scene();
 envScene.add(new T.Mesh(new T.SphereGeometry(40, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: U,
   vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sd; uniform vec3 sc; uniform vec3 deep; varying vec3 d;
-    void main(){ vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 c = mix(mix(hz, mix(zn, vec3(0.72, 0.9, 1.0), 0.5), smoothstep(0.0, 0.16, h)), zn, smoothstep(0.06, 0.7, h));
+    void main(){ vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 c = mix(mix(hz, mix(zn, vec3(0.64, 0.72, 0.74), 0.32), smoothstep(0.0, 0.16, h)), zn, smoothstep(0.06, 0.7, h));
       c += sc * (pow(max(dot(n, sd), 0.0), 60.0) * 2.5);
       c = mix(c, mix(deep, hz, 0.25), smoothstep(0.0, -0.12, n.y));
       gl_FragColor = vec4(c * 0.5, 1.0);
@@ -1702,7 +1708,6 @@ function buildShip(kind, foe) { // bow toward -Z, waterline at y = 0
 }
 
 /* ------------------------------------------------------------------ aircraft */
-const GEO = {};
 function fuse(root, skip, bake) { // bake: also fold every plain opaque material into this vertex-coloured one // merge the static meshes of a model by material: one draw call per material instead of one per part
   root.updateMatrixWorld(true); const inv = new T.Matrix4().copy(root.matrixWorld).invert(), by = new Map(), gone = [], m4 = new T.Matrix4();
   const walk = o => { if (skip.includes(o)) return; if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && o.visible) { const b = bake && o.material.isMeshStandardMaterial && !o.material.transparent && !o.material.map, k = b ? 'bake' : o.material.uuid; if (!by.has(k)) by.set(k, { mat: b ? bake : o.material, list: [] }); by.get(k).list.push(o); } for (const c of o.children) walk(c); };
@@ -1718,7 +1723,7 @@ function fuse(root, skip, bake) { // bake: also fold every plain opaque material
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(Pp, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); if (wantC) G.setAttribute('color', new T.Float32BufferAttribute(C, 3)); if (wantU) G.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
     root.add(new T.Mesh(G, mat));
   });
-  for (const o of gone) { o.parent.remove(o); if (o.geometry !== GEO.wing && !o.geometry.userData.keep) o.geometry.dispose(); }
+  for (const o of gone) { o.parent.remove(o); if (!o.geometry.userData.keep) o.geometry.dispose(); }
   return root;
 }
 const FLAT = {};
@@ -1736,31 +1741,124 @@ function insignia(type, size) { // flat decal in the XY plane, facing +Z
   else if (type === 'su') { g.add(mesh(star(size * 1.12, .4), flat('#f1efe6'), 0, 0, z += .006)); g.add(mesh(star(size * .94, .4), flat('#c0241f'), 0, 0, z += .006)); }
   return g;
 }
-function wingHalfGeo() {
-  if (GEO.wing) return GEO.wing;
-  const s = new T.Shape(); s.moveTo(0, -1.55); s.lineTo(5.6, -1.0); s.quadraticCurveTo(7.3, -.8, 7.25, .1); s.quadraticCurveTo(7.1, .75, 5.9, .85); s.lineTo(0, 1.25); s.lineTo(0, -1.55);
-  const g = new T.ExtrudeGeometry(s, { depth: .14, bevelEnabled: true, bevelThickness: .08, bevelSize: .1, bevelSegments: 2, curveSegments: 10 }); g.rotateX(Math.PI / 2); return GEO.wing = g;
+// A single shared map adds lap joints, flush rivets and scuffed paint to the vertex colours.
+const airframePanels = canvasTex(512, (g, size) => {
+  g.fillStyle = '#f3f2ee'; g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 4800; i++) {
+    const x = hash(i, 17) * size, y = hash(i, 39) * size;
+    g.fillStyle = i % 4 ? 'rgba(40,35,28,.085)' : 'rgba(255,255,255,.65)';
+    g.fillRect(x, y, 1 + hash(i, 53) * 3, 1);
+  }
+  for (const y of [40, 143, 250, 342, 456]) {
+    g.fillStyle = 'rgba(35,32,28,.23)'; g.fillRect(0, y, size, 2);
+    g.fillStyle = '#fff'; g.fillRect(0, y + 2, size, 1);
+    for (let x = 6; x < size; x += 10) {
+      g.fillStyle = 'rgba(35,32,28,.26)'; g.fillRect(x, y - 5, 2, 2);
+      g.fillStyle = '#fff'; g.fillRect(x + 1, y - 6, 1, 1);
+    }
+  }
+  for (const [x, y, h] of [[104, 40, 103], [310, 143, 107], [190, 250, 92], [379, 342, 114]]) {
+    g.fillStyle = 'rgba(35,32,28,.19)'; g.fillRect(x, y, 2, h);
+  }
+});
+const airframeRelief = airframePanels.clone();
+airframeRelief.encoding = T.LinearEncoding;
+const wingGeometries = new Map();
+const wingRise = (profile, x) => profile === 'gull' ? -.22 * Math.min(x, 2.6) + .19 * Math.max(0, x - 2.6) : 0;
+function wingHalfGeo(profile) {
+  if (wingGeometries.has(profile)) return wingGeometries.get(profile);
+  const outline = new T.Shape();
+  outline.moveTo(0, -1.55);
+  if (profile === 'elliptical') {
+    outline.bezierCurveTo(3.5, -1.56, 7.3, -.85, 7.3, .02);
+    outline.bezierCurveTo(7.2, .72, 3.7, 1.39, 0, 1.38);
+  } else {
+    const broad = profile === 'broad' || profile === 'carrier';
+    // The Corsair's bend needs an actual vertex on both edges of the wing.
+    if (profile === 'gull') outline.lineTo(2.6, -1.33);
+    outline.lineTo(5.8, broad ? -1.19 : -.78);
+    outline.quadraticCurveTo(7.3, broad ? -1.04 : -.62, 7.23, .06);
+    outline.quadraticCurveTo(7.05, broad ? .73 : .48, 5.9, broad ? .90 : .65);
+    if (profile === 'gull') outline.lineTo(2.6, .97);
+    outline.lineTo(0, 1.25);
+  }
+  outline.closePath();
+  const g = new T.ExtrudeGeometry(outline, { depth: .14, bevelEnabled: true, bevelThickness: .08, bevelSize: .1, bevelSegments: 2, curveSegments: 10 });
+  g.rotateX(Math.PI / 2);
+  const positions = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i);
+    positions.setY(i, positions.getY(i) + wingRise(profile, x));
+    uv.setXY(i, (x + .12) / 7.6, (positions.getZ(i) + 1.68) / 3.2);
+  }
+  if (profile === 'gull') g.computeVertexNormals();
+  wingGeometries.set(profile, g);
+  return g;
 }
 function buildWarbird(c, own) { // nose along -Z; own = the player's aircraft, which keeps its moving parts
   const g = new T.Group(), top = col(c.top), top2 = col(c.top2), under = col(c.under), nose = col(c.nose);
-  const skin = new T.MeshStandardMaterial({ vertexColors: true, roughness: c.metal ? .34 : .6, metalness: c.metal ? .6 : .08 }), dark = std('#1b1d1e', .6, .5), tmp = new T.Color();
+  const profile = c.wing || (c.radial ? 'carrier' : 'tapered');
+  const skin = new T.MeshStandardMaterial({ vertexColors: true, map: airframePanels, bumpMap: airframeRelief, bumpScale: .026,
+    roughness: c.metal ? .43 : .66, metalness: c.metal ? .61 : .13, envMapIntensity: .78 });
+  const dark = std('#272721', .74, .26), shade = new T.Color();
+  const trim = std(c.nose, .72, .12);
   const camo = (x, z) => noise(x * .45 + 7, z * .45 + 3) > .52 ? top2 : top;
   // fuselage
   const prof = c.radial ? [[.5, -6.25], [1.0, -6.0], [1.1, -4.6], [1.08, -1.5], [.95, .6], [.66, 2.6], [.34, 4.7], [.1, 5.5]] : [[.42, -6.5], [.72, -5.6], [.92, -3.6], [.98, -1.2], [.9, .6], [.62, 2.6], [.32, 4.7], [.1, 5.5]];
-  const fg = new T.LatheGeometry(prof.map(p => new T.Vector2(p[0], p[1])), 20); fg.rotateX(Math.PI / 2);
-  paint(fg, (x, y, z) => z < (c.radial ? -4.7 : -5.5) ? nose : y < -.34 ? under : camo(x, z));
+  const spine = new T.CatmullRomCurve3(prof.map(([r, z]) => new V3(r, z, 0)));
+  const ribs = spine.getPoints(34).map(({ x, y }) => new T.Vector2(x, y));
+  const fg = new T.LatheGeometry(ribs, 32);
+  fg.rotateX(Math.PI / 2);
+  const stations = fg.attributes.uv, shell = fg.attributes.position;
+  for (let i = 0; i < stations.count; i++) {
+    stations.setY(i, (shell.getZ(i) + 6.5) / 12);
+  }
+  paint(fg, (x, y, z) => {
+    const base = z < (c.radial ? -4.7 : -5.5) ? nose : y < -.34 ? under : camo(x, z);
+    const exhaust = !c.radial && z > -5.6 && z < -.8 ? Math.exp(-18 * (y - .22) ** 2) * Math.min(1, Math.abs(x)) : 0;
+    return shade.copy(base).multiplyScalar(1 - .25 * exhaust);
+  });
   const fus = new T.Mesh(fg, skin); fus.scale.set(.86, 1.06, 1); g.add(fus); g.userData.fus0 = fus;
-  if (c.radial) g.add(mesh(new T.CircleGeometry(.5, 16), dark, 0, 0, -6.26)).rotation.y = Math.PI;
+  if (c.radial) {
+    g.add(mesh(new T.CircleGeometry(.50, 24), dark, 0, 0, -6.25)).rotation.y = Math.PI;
+    const vanes = std('#605d52', .62, .42);
+    for (let i = 0; i < 9; i++) {
+      const a = i * Math.PI * 2 / 9;
+      const cylinder = box(.075, .21, .035, vanes, -.36 * Math.sin(a), .36 * Math.cos(a), -6.27);
+      cylinder.rotation.z = a;
+      g.add(cylinder);
+    }
+    g.add(mesh(new T.TorusGeometry(.49, .035, 6, 24), trim, 0, 0, -6.29));
+  }
   const sp = mesh(new T.ConeGeometry(c.radial ? .3 : .44, c.radial ? .8 : 1.5, 12).rotateX(-Math.PI / 2), std(c.spin, .45, .3), 0, 0, c.radial ? -6.6 : -7.2); g.add(sp);
-  if (!c.radial) { const rad = mesh(new T.BoxGeometry(.8, .55, 2.4), skin.clone(), 0, -1.0, -3.2); rad.material.vertexColors = false; rad.material.color = under; g.add(rad); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) g.add(cyl(.06, .06, .5, dark, s * .78, .25, -4.9 + i * .55, 6)).rotation.x = Math.PI / 2; }
+  if (!c.radial) {
+    const scoop = mesh(new T.SphereGeometry(1, 16, 10), std(c.under, .69, .14), 0, -.87, -3.16);
+    scoop.scale.set(.46, .46, 1.45);
+    g.add(scoop);
+    const inlet = mesh(new T.CircleGeometry(1, 18), dark, 0, -1.08, -4.21);
+    inlet.rotation.y = Math.PI; inlet.scale.set(.26, .12, 1); g.add(inlet);
+    const exhaust = std('#5d4b40', .8, .35);
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) {
+      const stack = cyl(.067, .05, .24, exhaust, s * (.64 + .023 * i), .24, -4.85 + i * .27, 8);
+      stack.rotation.set(Math.PI * .43, 0, -s * .62);
+      g.add(stack);
+    }
+  }
   // wings with insignia
-  const wg = wingHalfGeo().clone(); paint(wg, (x, y, z) => y > -.07 ? camo(x * 1.3, z * 1.3) : under);
+  const wg = wingHalfGeo(profile).clone();
+  paint(wg, (x, y, z) => y - wingRise(profile, x) > -.07 ? camo(x * 1.3, z * 1.3) : under);
+  const tail = wingHalfGeo('tapered').clone();
+  paint(tail, (x, y, z) => y > -.07 ? camo(x * 1.3, z * 1.3) : under);
   for (const s of [-1, 1]) {
     const h = new T.Group(); h.add(new T.Mesh(wg, skin));
-    const d = insignia(c.mark, .95); d.rotation.x = -Math.PI / 2; d.position.set(4.7, .1, .05); h.add(d);
-    for (const x of [2.5, 3.1]) { const b = cyl(.07, .07, 1.1, dark, x, -.1, -1.5 + x * -.02, 6); b.rotation.x = Math.PI / 2; h.add(b); }
+    const d = insignia(c.mark, .88);
+    d.rotation.set(-Math.PI / 2, 0, Math.atan(wingRise(profile, 5) - wingRise(profile, 4)), 'ZXY');
+    d.position.set(4.5, .085 + wingRise(profile, 4.5), 0); h.add(d);
+    const lamp = mesh(new T.SphereGeometry(.087, 8, 6), std(s < 0 ? '#8c3027' : '#457352', .26, .1), 7.08, -.055 + wingRise(profile, 7.08), .05);
+    h.add(lamp);
+    for (const x of [2.5, 3.1]) { const b = cyl(.07, .07, 1.1, dark, x, -.1 + wingRise(profile, x), -.99, 6); b.rotation.x = Math.PI / 2; h.add(b); }
     h.scale.x = s; h.rotation.z = s * .075; h.position.set(0, -.5, -1.5); g.add(h);
-    const t = new T.Group(); t.add(new T.Mesh(wg, skin)); t.scale.set(s * .38, .6, .4); t.position.set(0, .28, 4.35); g.add(t);
+    const t = new T.Group(); t.add(new T.Mesh(tail, skin)); t.scale.set(s * .38, .6, .4); t.position.set(0, .28, 4.35); g.add(t);
     const fd = insignia(c.mark, .62); fd.rotation.y = s * Math.PI / 2; fd.position.set(s * .64, .12, 2.3); g.add(fd);
   }
   // fin + rudder
@@ -1775,16 +1873,39 @@ function buildWarbird(c, own) { // nose along -Z; own = the player's aircraft, w
   head.add(mesh(new T.SphereGeometry(.2, 12, 10), skinM)); const helm = mesh(new T.SphereGeometry(.225, 12, 10, 0, Math.PI * 2, 0, Math.PI * .62), leather, 0, .015, .02); helm.rotation.x = .35; head.add(helm);
   for (const s of [-1, 1]) { head.add(mesh(new T.SphereGeometry(.07, 8, 6), leather, s * .21, -.03, .02)); const gl = cyl(.062, .062, .05, std('#101518', .2, .6), s * .08, .03, -.185, 10); gl.rotation.x = Math.PI / 2; head.add(gl); }
   head.add(box(.3, .05, .04, leather, 0, .03, -.17)); pilot.add(head); g.add(pilot);
-  const glass = new T.MeshStandardMaterial({ color: col('#bfe0ee'), transparent: true, opacity: .13, roughness: .06, metalness: .3, depthWrite: false, side: T.DoubleSide });
-  const can = mesh(new T.SphereGeometry(1, 16, 12, 0, Math.PI * 2, 0, Math.PI * .56), glass, 0, .98, -1.0); can.scale.set(.56, .74, 1.75); g.add(can);
-  const frame = std(c.top, .5, .3);
-  for (const [z, r] of [[-2.25, .42], [-1.55, .53], [-.35, .53]]) { const a = mesh(new T.TorusGeometry(r, .024, 6, 14, Math.PI), frame, 0, .98, z); a.scale.y = 1.3; g.add(a); }
-  g.add(box(.05, .05, 1.2, frame, 0, 1.69, -.95));
+  const glass = new T.MeshPhysicalMaterial({ color: col('#93a8ad'), transparent: true, opacity: .23, roughness: .15,
+    metalness: .12, clearcoat: .8, clearcoatRoughness: .15, depthWrite: false });
+  const canopyWidth = .57, canopyHeight = .72, canopyLength = 1.54, canopyZ = -1.02, sill = .99;
+  const can = mesh(new T.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), glass, 0, sill, canopyZ);
+  can.scale.set(canopyWidth, canopyHeight, canopyLength); g.add(can);
+  const frame = std(c.top, .63, .17);
+  for (const z of [-2.11, -1.52, -.46, .14]) {
+    const section = Math.sqrt(1 - ((z - canopyZ) / canopyLength) ** 2);
+    const arch = mesh(new T.TorusGeometry(canopyWidth * section, .021, 6, 18, Math.PI), frame, 0, sill, z);
+    arch.scale.y = canopyHeight / canopyWidth; g.add(arch);
+  }
+  for (const s of [-1, 1]) {
+    const rail = mesh(new T.TorusGeometry(1, .032, 5, 24, Math.PI), frame, 0, sill, canopyZ);
+    rail.scale.set(canopyLength, canopyWidth, .62); rail.rotation.set(s * Math.PI / 2, -Math.PI / 2, 0, 'YXZ'); g.add(rail);
+  }
   // propeller
   const prop = new T.Group(), pz = c.radial ? -6.75 : -6.9, bm = new T.MeshBasicMaterial({ color: 0x15171a, transparent: true, opacity: .28 });
-  for (let i = 0; i < 3; i++) { const b = mesh(new T.BoxGeometry(.3, 2.5, .05), bm, 0, 0, 0); b.geometry.translate(0, 1.25, 0); b.rotation.z = i * Math.PI * 2 / 3; prop.add(b); }
+  const bladeShape = new T.Shape();
+  bladeShape.moveTo(-.08, .12); bladeShape.quadraticCurveTo(-.28, 1.25, -.14, 2.25);
+  bladeShape.quadraticCurveTo(-.1, 2.56, .03, 2.52); bladeShape.quadraticCurveTo(.15, 2.48, .14, 2.24);
+  bladeShape.lineTo(.08, .12); bladeShape.closePath();
+  const blade = new T.ShapeGeometry(bladeShape), tip = new T.MeshBasicMaterial({ color: col('#d6ad50'), transparent: true, opacity: .55, side: T.DoubleSide });
+  bm.side = T.DoubleSide;
+  const bladeCount = ['gull', 'broad'].includes(profile) && (c.mark === 'us' || c.mark === 'raf') ? 4 : 3;
+  for (let i = 0; i < bladeCount; i++) {
+    const angle = i * Math.PI * 2 / bladeCount, b = mesh(blade, bm);
+    const end = mesh(new T.PlaneGeometry(.22, .14), tip, -Math.sin(angle) * 2.36, Math.cos(angle) * 2.36, -.005);
+    b.rotation.z = end.rotation.z = angle;
+    prop.add(b, end);
+  }
   prop.position.z = pz; g.add(prop);
-  g.add(mesh(new T.CircleGeometry(2.55, 28), new T.MeshBasicMaterial({ map: propTex, transparent: true, depthWrite: false, side: T.DoubleSide }), 0, 0, pz - .02));
+  const propBlur = new T.MeshBasicMaterial({ map: propTex, transparent: true, opacity: .66, depthWrite: false, side: T.DoubleSide });
+  prop.add(mesh(new T.CircleGeometry(2.55, 32), propBlur, 0, 0, -.02));
   // undercarriage: folds inward in flight
   const gear = new T.Group(), tyre = std('#17181a', .9), legM = std('#8d9396', .5, .5); gear.userData.legs = [];
   for (const s of [-1, 1]) { const l = new T.Group(); l.position.set(s * 1.9, -.6, -1.75); l.add(cyl(.07, .07, 1.8, legM, 0, -.9, 0, 6)); const w = cyl(.42, .42, .24, tyre, 0, -1.73, 0, 12); w.rotation.z = Math.PI / 2; l.add(w); l.add(box(.05, 1.3, .7, legM, s * .14, -.8, 0)); gear.add(l); gear.userData.legs.push(l); }
@@ -1797,12 +1918,12 @@ function buildWarbird(c, own) { // nose along -Z; own = the player's aircraft, w
 /* cockpit interior, shown only in the cockpit view */
 const pitTex = (() => {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#25282b'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#3b4044'; g.lineWidth = 3; g.strokeRect(4, 4, 504, 248);
+  g.fillStyle = '#30332a'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#5b5b49'; g.lineWidth = 3; g.strokeRect(4, 4, 504, 248);
   g.fillStyle = '#4a4f52'; for (let x = 20; x < 512; x += 59) for (const y of [13, 243]) { g.beginPath(); g.arc(x, y, 2.5, 0, 7); g.fill(); }
   const dial = (x, y, r, label, n, hand) => {
     g.fillStyle = '#0b0c0d'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#7d8380'; g.lineWidth = 3; g.stroke();
     g.strokeStyle = '#e6e0c8'; for (let i = 0; i < n; i++) { const a = -Math.PI * 1.25 + i * Math.PI * 1.5 / (n - 1), big = i % 2 === 0; g.lineWidth = big ? 2.4 : 1.2; g.beginPath(); g.moveTo(x + Math.cos(a) * r * .88, y + Math.sin(a) * r * .88); g.lineTo(x + Math.cos(a) * r * (big ? .68 : .76), y + Math.sin(a) * r * (big ? .68 : .76)); g.stroke(); }
-    g.fillStyle = '#cfc9b2'; g.font = '700 ' + Math.round(r * .2) + 'px sans-serif'; g.textAlign = 'center'; g.fillText(label, x, y + r * .52);
+    g.fillStyle = '#cfc9b2'; g.font = '700 ' + Math.round(r * .2) + 'px monospace'; g.textAlign = 'center'; g.fillText(label, x, y + r * .52);
     if (hand != null) { g.strokeStyle = '#f0ead2'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(hand) * r * .7, y + Math.sin(hand) * r * .7); g.stroke(); }
     g.fillStyle = '#8a8f8c'; g.beginPath(); g.arc(x, y, r * .08, 0, 7); g.fill();
   };
@@ -2474,7 +2595,7 @@ function landAid(dt) {
 function loadMission(i) {
   mIdx = i; M = MISSIONS[i]; ISL = M.islands; NET.peers.clear(); isleWorld = ISLE;
   if (ISLE) { const big = ISL.reduce((a, q) => (q.r > a.r ? q : a)); ISL = ISL.map(q => (q === big ? Object.assign({}, q, { r: q.r * 1.5 }) : q)); }
-  if (world) { scene.remove(world); world.traverse(o => { if (o.geometry && o.geometry !== GEO.wing && !o.geometry.userData.keep) o.geometry.dispose(); if (o.material && o.material.dispose && o.isSprite && o.material !== FOEGLOW) o.material.dispose(); }); }
+  if (world) { scene.remove(world); world.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.material && o.material.dispose && o.isSprite && o.material !== FOEGLOW) o.material.dispose(); }); }
   world = new T.Group(); scene.add(world); enemies = []; HG = null;
   START.set(M.start[0], M.start[1], M.start[2]); SHIP.set(M.ship[0], 0, M.ship[1]);
   if (M.home === 'carrier') { Object.assign(PAD, { x: SHIP.x, z: SHIP.z, y: 13.56, yaw: -.3, hw: 21, hl: 122, carrier: true, name: 'CARRIER', spot: 104, td: 78 }); AF = null; }
