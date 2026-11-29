@@ -482,7 +482,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       <div class="row pin"><button class="go" id="b-start" type="button">Take off</button><button class="ghost" id="b-hangar" type="button">Hangar</button><button class="ghost" id="b-pilot" type="button">Pilot</button></div>
       <div class="stamp" id="m-stamp">Restricted</div>
       <p class="build">Build 17 · verified scores</p>
-      <p class="build" data-raw>F6F Hellcat model: <a href="https://sketchfab.com/3d-models/f6f-hellcat-5b0151482fa745d5ade945be7963262e" target="_blank" rel="noopener">snrnsrk5</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · F4U Corsair model: <a href="https://sketchfab.com/3d-models/f4u-b042ee1ca0674810a7d05a7a568dd284" target="_blank" rel="noopener">manilov.ap</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · A6M3, Spitfire and Bf 109 models: <a href="https://sketchfab.com/manilov.ap" target="_blank" rel="noopener">manilov.ap</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · Boeing-Stearman Model 75 model: <a href="https://sketchfab.com/3d-models/boeing-stearman-model-75-57035fcd89e7496aa712ca1b522700fd" target="_blank" rel="noopener">Stéphane Agullo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted</p>
+      <p class="build" data-raw>AN-M64A1 bomb model: <a href="https://sketchfab.com/3d-models/an-m64a1-aerial-bomb-general-purpose-d825d21edf754f8fa56190e7bd1947d4" target="_blank" rel="noopener">Hineline</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · F6F Hellcat model: <a href="https://sketchfab.com/3d-models/f6f-hellcat-5b0151482fa745d5ade945be7963262e" target="_blank" rel="noopener">snrnsrk5</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · F4U Corsair model: <a href="https://sketchfab.com/3d-models/f4u-b042ee1ca0674810a7d05a7a568dd284" target="_blank" rel="noopener">manilov.ap</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · A6M3, Spitfire and Bf 109 models: <a href="https://sketchfab.com/manilov.ap" target="_blank" rel="noopener">manilov.ap</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · Boeing-Stearman Model 75 model: <a href="https://sketchfab.com/3d-models/boeing-stearman-model-75-57035fcd89e7496aa712ca1b522700fd" target="_blank" rel="noopener">Stéphane Agullo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted</p>
       <p class="build"><a href="privacy.html" target="_blank" rel="noopener">Privacy and your data</a> · <a href="#" id="b-fb">Send feedback</a></p>
     </div>
   </div>
@@ -1976,7 +1976,7 @@ function loadModel(name) {
     if (!d) return; const TL = new T.TextureLoader(), tex = {};
     for (const m of d.mats) if (m.tex && !tex[m.tex]) { const t = TL.load(dir + m.tex); t.flipY = false; t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; tex[m.tex] = t; }
     for (const p of d.parts) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(bin(p.p, Float32Array), 3)); g.setAttribute('normal', p.nq ? new T.BufferAttribute(bin(p.nq, Int8Array), 3, true) : new T.BufferAttribute(bin(p.nm, Float32Array), 3)); if (p.uq) g.setAttribute('uv', new T.BufferAttribute(bin(p.uq, Uint16Array), 2, true)); else if (p.uv) g.setAttribute('uv', new T.BufferAttribute(bin(p.uv, Float32Array), 2)); if (p.cq) g.setAttribute('color', new T.BufferAttribute(bin(p.cq, Uint8Array), 3, true)); g.setIndex(new T.BufferAttribute(bin(p.i, p.i32 ? Uint32Array : Uint16Array), 1)); g.userData.keep = true; p.geo = g; }
-    d.tex = tex; MODELS[name] = d; modelSwap();
+    d.tex = tex; MODELS[name] = d; if (name === 'bomb') bombsReal(); else modelSwap();
   }).catch(() => {});
 }
 function buildModelBird(c, own) {
@@ -2061,10 +2061,18 @@ function tickPit(dt) {
   u.asi.rotation.z = 2.35 - clamp(P.speed * 2.237 / 320, 0, 1) * 4.7; u.alt.rotation.z = -(ft % 1000) / 1000 * 6.283; u.alt2.rotation.z = -ft / 10000 * 6.283; u.turn.rotation.z = P.roll * .9;
   u.stick.rotation.x = -input.y * .22; u.stick.rotation.z = -input.x * .28; u.thr.rotation.x = input.boost ? -.6 : input.brake ? .5 : 0;
 }
+let BOMBMAT = null;
+function realBomb(b, flip) { // the modelled 500 lb bomb replaces the built-in shape once it has loaded
+  const d = MODELS.bomb; if (!d || b.userData.real) return; b.userData.real = 1;
+  BOMBMAT = BOMBMAT || new T.MeshStandardMaterial({ map: d.tex['bomb.jpg'], roughness: .62, metalness: .2 });
+  while (b.children.length) b.remove(b.children[0]);
+  const m = new T.Mesh(d.parts[0].geo, BOMBMAT); m.castShadow = true; if (flip) m.rotation.y = Math.PI; b.add(m);
+}
+function bombsReal() { for (const o of ord) realBomb(o.b, true); scene.traverse(x => { if (x.userData.bombs) for (const b of x.userData.bombs) realBomb(b); }); }
 function armPlane(g, rockets, bombs) {
   const steel = std('#4d5154', .5, .6), olive = std('#4a5236', .7, .2);
   for (let i = 0; i < rockets; i++) { const s = i % 2 ? -1 : 1, k = Math.floor(i / 2), r = new T.Group(); const b = cyl(.085, .085, 1.6, steel, 0, 0, 0, 8); b.rotation.x = Math.PI / 2; r.add(b); const t = mesh(new T.ConeGeometry(.13, .5, 8).rotateX(-Math.PI / 2), olive, 0, 0, -1.0); r.add(t); r.position.set(s * (2.3 + k * .62), -.72 + (2.3 + k * .62) * .075, -1.5); g.add(r); g.userData.rkt.push(r); }
-  for (let i = 0; i < bombs; i++) { const s = i % 2 ? -1 : 1, k = Math.floor(i / 2), b = new T.Group(); const body = mesh(new T.SphereGeometry(.3, 10, 8), olive); body.scale.z = 3; b.add(body); b.add(box(.5, .03, .4, steel, 0, 0, .85)); b.add(box(.03, .5, .4, steel, 0, 0, .85)); b.position.set(s * (.95 + k * .7), -1.05, -1.3); g.add(b); g.userData.bombs.push(b); }
+  for (let i = 0; i < bombs; i++) { const s = i % 2 ? -1 : 1, k = Math.floor(i / 2), b = new T.Group(); const body = mesh(new T.SphereGeometry(.3, 10, 8), olive); body.scale.z = 3; b.add(body); b.add(box(.5, .03, .4, steel, 0, 0, .85)); b.add(box(.03, .5, .4, steel, 0, 0, .85)); b.position.set(s * (.95 + k * .7), -1.05, -1.3); realBomb(b); g.add(b); g.userData.bombs.push(b); }
 }
 const FOEGLOW = new T.SpriteMaterial({ map: glowTex, color: 0xff2a1a, transparent: true, opacity: .42, depthWrite: false, fog: false, blending: T.AdditiveBlending });
 function buildFoe() { const g = new T.Group(), w = buildWarbird(M.foe.skin); w.rotation.y = Math.PI; g.add(w); g.userData = w.userData; g.scale.setScalar(1.15); const h = new T.Sprite(FOEGLOW); h.scale.setScalar(8); g.add(h); return g; }
@@ -2180,7 +2188,7 @@ const ord = []; // rockets and bombs in flight
     const g = new T.Group(), r = new T.Group(), b = new T.Group();
     const rb = cyl(.1, .1, 1.7, steel, 0, 0, 0, 8); rb.rotation.x = Math.PI / 2; r.add(rb); r.add(mesh(new T.ConeGeometry(.15, .55, 8).rotateX(Math.PI / 2), olive, 0, 0, 1.1));
     const bb = mesh(new T.SphereGeometry(.32, 10, 8), olive); bb.scale.z = 3; b.add(bb); b.add(box(.55, .03, .4, steel, 0, 0, -.85)); b.add(box(.03, .55, .4, steel, 0, 0, -.85));
-    g.add(r); g.add(b); g.visible = false; scene.add(g); ord.push({ g, r, b, on: false, bomb: false, vel: new V3(), dir: new V3(), speed: 0, life: 0, trailT: 0 });
+    realBomb(b, true); g.add(r); g.add(b); g.visible = false; scene.add(g); ord.push({ g, r, b, on: false, bomb: false, vel: new V3(), dir: new V3(), speed: 0, life: 0, trailT: 0 });
   }
 })();
 
@@ -4608,7 +4616,7 @@ $('n-link').onkeydown = e => e.stopPropagation(); $('n-link').onkeyup = e => e.s
 $('n-room').value = NET.room; $('n-room').oninput = e => { NET.room = e.target.value.slice(0, 12); try { localStorage.setItem('windfall-room', NET.room); } catch (er) {} lobbySync(); }; $('n-room').onkeydown = e => e.stopPropagation(); $('n-room').onkeyup = e => e.stopPropagation();
 netInit();
 loadMission(startAt); fillBoard(); show('s-menu'); $('fps').hidden = !CAR.fps;
-setTimeout(() => loadModel('stearman'), 3500); // the trainer is the larger file: fetched once the menu is up
+loadModel('bomb'); setTimeout(() => loadModel('stearman'), 3500); // the trainer is the larger file: fetched once the menu is up
 window.__game = { TRAINER, DRILL, MODELS, loadModel, modelSwap, PLANES, GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, CINE, cine, MED, MEDALS, medCheck, fillMedals, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); shadowSet(); shadowTick(); }, SHADOW, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
 requestAnimationFrame(frame);
 /* the logo holds the screen until the first frames are out, and for at least a second so it is seen */
