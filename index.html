@@ -1999,6 +1999,7 @@ function buildModelBird(c, own) {
   for (const p of d.parts) {
     const m = d.mats[p.mat];
     if (p.prop && d.propFade && !m.blend && p.n < 1060 && !/sphere|coc/.test(m.tex || '')) { const fm = mats[p.mat].clone(); fm.transparent = true; fm.opacity = .32; fm.depthWrite = false; prop.add(new T.Mesh(p.geo, fm)); continue; }
+    if (p.prop && m.blend && d.hideDisc) continue; // the model's own painted disc is too dark: the game's blur disc stands in for it
     if (p.prop) { prop.add(new T.Mesh(p.geo, !d.propRaw ? (p.mat === 0 ? blade : tip) : m.blend ? new T.MeshBasicMaterial({ map: d.tex[m.tex], color: /png$/.test(m.tex) ? 0x15171a : 0xffffff, transparent: true, opacity: /png$/.test(m.tex) ? .55 : m.a, depthWrite: false, side: T.DoubleSide }) : mats[p.mat])); continue; }
     if (p.gear) { gear.add(new T.Mesh(p.geo, mats[p.mat])); continue; }
     const me = new T.Mesh(m.paint ? tint(p) : p.geo, mats[p.mat]); if (m.blend) me.renderOrder = 1; (p.wing ? g : fus).add(me);
