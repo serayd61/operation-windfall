@@ -482,6 +482,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       <div class="row pin"><button class="go" id="b-start" type="button">Take off</button><button class="ghost" id="b-hangar" type="button">Hangar</button><button class="ghost" id="b-pilot" type="button">Pilot</button></div>
       <div class="stamp" id="m-stamp">Restricted</div>
       <p class="build">Build 17 · verified scores</p>
+      <p class="build" data-raw>F6F Hellcat model: <a href="https://sketchfab.com/3d-models/f6f-hellcat-5b0151482fa745d5ade945be7963262e" target="_blank" rel="noopener">snrnsrk5</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · F4U Corsair model: <a href="https://sketchfab.com/3d-models/f4u-b042ee1ca0674810a7d05a7a568dd284" target="_blank" rel="noopener">manilov.ap</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · A6M3, Spitfire and Bf 109 models: <a href="https://sketchfab.com/manilov.ap" target="_blank" rel="noopener">manilov.ap</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · Boeing-Stearman Model 75 model: <a href="https://sketchfab.com/3d-models/boeing-stearman-model-75-57035fcd89e7496aa712ca1b522700fd" target="_blank" rel="noopener">Stéphane Agullo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted</p>
       <p class="build"><a href="privacy.html" target="_blank" rel="noopener">Privacy and your data</a> · <a href="#" id="b-fb">Send feedback</a></p>
     </div>
   </div>
@@ -1278,16 +1279,16 @@ const PLANES = [
   { n: 'P-40 Kittyhawk', by: 'Desert Air Force', cost: 0, spd: 1, turn: 1.02, arm: 1.05, gun: 1, skin: MISSIONS[2].player },
   { n: 'Yak-9T', by: 'Red Air Force', cost: 0, spd: 1.03, turn: 1.1, arm: .94, gun: 1.15, skin: MISSIONS[3].player },
   { n: 'Hawker Hurricane', by: 'Royal Air Force', cost: 400, spd: .97, turn: 1.1, arm: 1.1, gun: 1.08, skin: { top: '#6b5a3c', top2: '#4f5f3f', under: '#c8d3d6', nose: '#c8d3d6', spin: '#c8d3d6', radial: false, mark: 'raf', jacket: '#5a4632' } },
-  { n: 'Supermarine Spitfire', by: 'Royal Air Force', cost: 600, spd: 1.04, turn: 1.2, arm: .96, gun: 1, skin: { top: '#5c6a52', top2: '#7b7f83', under: '#b9c4c9', nose: '#d9d48a', spin: '#b9c4c9', radial: false, mark: 'raf', jacket: '#5a4632' } },
+  { n: 'Supermarine Spitfire', by: 'Royal Air Force', cost: 600, spd: 1.04, turn: 1.2, arm: .96, gun: 1, skin: { top: '#5c6a52', top2: '#7b7f83', under: '#b9c4c9', nose: '#d9d48a', spin: '#b9c4c9', radial: false, mark: 'raf', jacket: '#5a4632', model: 'spitfire' } },
   { n: 'La-5FN', by: 'Red Air Force', cost: 700, spd: 1.05, turn: 1.1, arm: 1, gun: 1.1, skin: { top: '#5e6f66', top2: '#3d4a52', under: '#8fb4cc', nose: '#b62f29', spin: '#b62f29', radial: true, mark: 'su', jacket: '#4a3a2a' } },
-  { n: 'F4U Corsair', by: 'US Navy', cost: 900, spd: 1.08, turn: .95, arm: 1.16, gun: 1.1, skin: { top: '#27384f', top2: '#27384f', under: '#c9d0d2', nose: '#27384f', spin: '#1c2330', radial: true, mark: 'us', jacket: '#b39c66' } },
+  { n: 'F4U Corsair', by: 'US Navy', cost: 900, spd: 1.08, turn: .95, arm: 1.16, gun: 1.1, skin: { top: '#27384f', top2: '#27384f', under: '#c9d0d2', nose: '#27384f', spin: '#1c2330', radial: true, mark: 'us', jacket: '#b39c66', model: 'corsair' } },
   { n: 'P-51D Mustang', by: 'US Army Air Forces', cost: 1100, spd: 1.12, turn: 1.04, arm: 1, gun: 1.06, skin: { top: '#b9bfc4', top2: '#b9bfc4', under: '#c9ced2', nose: '#c9a227', spin: '#b3261e', radial: false, mark: 'us', jacket: '#7a5433', metal: true } },
   { n: 'Hawker Tempest', by: 'Royal Air Force', cost: 0, star: 15, spd: 1.1, turn: .98, arm: 1.06, gun: 1.1, skin: { top: '#5a6452', top2: '#6f777c', under: '#b4bfc4', nose: '#5a6452', spin: '#c9c7b4', radial: false, mark: 'raf', jacket: '#5a4632' } },
   { n: 'P-47D Thunderbolt', by: 'US Army Air Forces', cost: 0, star: 30, spd: 1.05, turn: .9, arm: 1.22, gun: 1.12, skin: { top: '#4f5438', top2: '#4f5438', under: '#9aa3a6', nose: '#e6e2d2', spin: '#4f5438', radial: true, mark: 'us', jacket: '#7a5433' } },
   { n: 'Yak-3', by: 'Red Air Force', cost: 0, star: 45, spd: 1.07, turn: 1.24, arm: .88, gun: 1.04, skin: { top: '#6c7a78', top2: '#434f55', under: '#93b6cc', nose: '#6c7a78', spin: '#e2dfd0', radial: false, mark: 'su', jacket: '#4a3a2a' } },
-  { n: 'A6M Zero', by: 'Imperial Japanese Navy', cost: 1000, spd: 1, turn: 1.3, arm: .8, gun: 1.02, skin: { top: '#8f9a8c', top2: '#8f9a8c', under: '#b9bdb6', nose: '#1c1d1e', spin: '#8a8f8a', radial: true, mark: 'jp', jacket: '#6a5a3a' } },
-  { n: 'Bf 109 G', by: 'Luftwaffe', cost: 1200, spd: 1.08, turn: 1.08, arm: .95, gun: 1.12, skin: { top: '#69737a', top2: '#4d5859', under: '#a7c1cf', nose: '#d8b037', spin: '#2a2c2d', radial: false, mark: 'de', jacket: '#3c3a36' } },
-  { n: 'F6F Hellcat', by: 'US Navy', cost: 1300, spd: 1.06, turn: 1.02, arm: 1.2, gun: 1.08, skin: { top: '#1f2f4a', top2: '#1f2f4a', under: '#d7dcdc', nose: '#1f2f4a', spin: '#161d2a', radial: true, mark: 'us', jacket: '#b39c66' } },
+  { n: 'A6M Zero', by: 'Imperial Japanese Navy', cost: 1000, spd: 1, turn: 1.3, arm: .8, gun: 1.02, skin: { top: '#8f9a8c', top2: '#8f9a8c', under: '#b9bdb6', nose: '#1c1d1e', spin: '#8a8f8a', radial: true, mark: 'jp', jacket: '#6a5a3a', model: 'zero' } },
+  { n: 'Bf 109 G', by: 'Luftwaffe', cost: 1200, spd: 1.08, turn: 1.08, arm: .95, gun: 1.12, skin: { top: '#69737a', top2: '#4d5859', under: '#a7c1cf', nose: '#d8b037', spin: '#2a2c2d', radial: false, mark: 'de', jacket: '#3c3a36', model: 'bf109' } },
+  { n: 'F6F Hellcat', by: 'US Navy', cost: 1300, spd: 1.06, turn: 1.02, arm: 1.2, gun: 1.08, skin: { top: '#1f2f4a', top2: '#1f2f4a', under: '#d7dcdc', nose: '#1f2f4a', spin: '#161d2a', radial: true, mark: 'us', jacket: '#b39c66', model: 'hellcat' } },
   { n: 'Fw 190 A', by: 'Luftwaffe', cost: 1400, spd: 1.1, turn: .98, arm: 1.1, gun: 1.2, skin: { top: '#5d6a5c', top2: '#3f4a45', under: '#a9c0cc', nose: '#c9a227', spin: '#e2dfd0', radial: true, mark: 'de', jacket: '#3c3a36' } }
 ]; // sixteen types at most: the type rides in four bits of what each aircraft tells the others
 /* the airframe of each type in three numbers: the most lift the wing gives (a higher one stalls later and turns tighter when slow), the drag she carries
@@ -1420,7 +1421,21 @@ scene.fog = new T.Fog(0xffffff, 900, 9500);
 const camera = new T.PerspectiveCamera(62, 1, .5, 24000);
 const SUN = new V3(0, 1, 0);
 const hemi = new T.HemisphereLight(0xffffff, 0x444444, 1); scene.add(hemi);
-const sunLight = new T.DirectionalLight(0xffffff, 2); scene.add(sunLight);
+const sunLight = new T.DirectionalLight(0xffffff, 2); scene.add(sunLight); scene.add(sunLight.target);
+/* sun shadows: one map that follows the player's aircraft, wide enough for the deck around her. Aircraft and ships cast and receive; the terrain and the sea have their own shaders and take none. */
+const SHADOW = { on: false, r: 62, p: new V3() };
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+{ const c = sunLight.shadow.camera; c.left = c.bottom = -SHADOW.r; c.right = c.top = SHADOW.r; c.near = 1; c.far = 520; c.updateProjectionMatrix(); sunLight.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sunLight.shadow.bias = -.0006; sunLight.shadow.normalBias = .06; }
+function sunShade(g) { g.traverse(o => { if (!o.isMesh) return; const m = o.material; if (!m || m.isShaderMaterial || m.isMeshBasicMaterial || m.isSpriteMaterial) return; o.receiveShadow = true; if (!m.transparent) o.castShadow = true; }); return g; }
+function shadowSet() { // on with full quality and a sun high enough to throw one; off for a struggling device
+  const on = !!(CAR.q && detail > 0 && SUN.y > .1); if (on === SHADOW.on) return; SHADOW.on = on; renderer.shadowMap.enabled = on; sunLight.castShadow = on;
+  scene.traverse(o => { if (o.isMesh && o.receiveShadow && o.material) o.material.needsUpdate = true; });
+}
+function shadowTick() {
+  if (!SHADOW.on || !plane) { if (!SHADOW.on) { sunLight.position.copy(SUN); sunLight.target.position.set(0, 0, 0); } return; }
+  plane.getWorldPosition(SHADOW.p); const k = SHADOW.r * 2 / sunLight.shadow.mapSize.x * 4; SHADOW.p.set(Math.round(SHADOW.p.x / k) * k, Math.round(SHADOW.p.y / k) * k, Math.round(SHADOW.p.z / k) * k); // moved in steps so the edges do not crawl
+  sunLight.target.position.copy(SHADOW.p); sunLight.position.copy(SHADOW.p).addScaledVector(SUN, 260); sunLight.target.updateMatrixWorld();
+}
 const U = { hz: { value: new T.Color() }, zn: { value: new T.Color() }, sd: { value: SUN }, sc: { value: new T.Color() }, tm: { value: 0 }, deep: { value: new T.Color() }, shal: { value: new T.Color() },
   fogC: { value: new T.Color() }, fogN: { value: 900 }, fogF: { value: 9500 }, hmap: { value: null }, nz: { value: null } };
 const sky = new T.Mesh(new T.SphereGeometry(18000, 32, 20), new T.ShaderMaterial({
@@ -1738,7 +1753,7 @@ function buildShip(kind, foe) { // bow toward -Z, waterline at y = 0
     cy(stl, .07, 3, 0, at(-L * .49)[1] + 1.5, -L * .49); cy(stl, .07, 3.4, 0, dy + 1.7, L * .49); rails(at, -L * .47, L * .485, 34);
   }
   g.add(new T.Mesh(B.geo(), SHIPM));
-  return g;
+  return sunShade(g);
 }
 
 /* ------------------------------------------------------------------ aircraft */
@@ -1773,7 +1788,7 @@ function insignia(type, size) { // flat decal in the XY plane, facing +Z
   else if (type === 'de') { bar(2.1, .78, '#f1efe6'); bar(2.1, .78, '#f1efe6', Math.PI / 2); bar(1.95, .5, '#131414'); bar(1.95, .5, '#131414', Math.PI / 2); }
   else if (type === 'it') { disc(1, '#f1efe6'); for (const x of [-.4, 0, .4]) { const m = mesh(new T.PlaneGeometry(.17 * size, 1.3 * size), flat('#131414'), x * size, 0, z + .006); g.add(m); } }
   else if (type === 'su') { g.add(mesh(star(size * 1.12, .4), flat('#f1efe6'), 0, 0, z += .006)); g.add(mesh(star(size * .94, .4), flat('#c0241f'), 0, 0, z += .006)); }
-  return g;
+  return sunShade(g);
 }
 // A single shared map adds lap joints, flush rivets and scuffed paint to the vertex colours.
 const airframePanels = canvasTex(512, (g, size) => {
@@ -1830,6 +1845,7 @@ function wingHalfGeo(profile) {
   return g;
 }
 function buildWarbird(c, own) { // nose along -Z; own = the player's aircraft, which keeps its moving parts
+  if (c.model && (own || CAR.q)) { if (MODELS[c.model]) return buildModelBird(c, own); loadModel(c.model); } // a model not yet here is fetched; the built-in shape stands in meanwhile
   const g = new T.Group(), top = col(c.top), top2 = col(c.top2), under = col(c.under), nose = col(c.nose);
   const profile = c.wing || (c.radial ? 'carrier' : 'tapered');
   const skin = new T.MeshStandardMaterial({ vertexColors: true, map: airframePanels, bumpMap: airframeRelief, bumpScale: .026,
@@ -1947,7 +1963,64 @@ function buildWarbird(c, own) { // nose along -Z; own = the player's aircraft, w
   gear.visible = false; if (own) g.add(gear);
   g.userData = { prop, head, pilot, fus, rkt: [], bombs: [], gear };
   fuse(g, own ? [prop, head, gear, fus] : [prop], own ? null : skin); if (!own) fuse(prop, []);
-  return g;
+  return sunShade(g);
+}
+/* real aircraft models: converted offline into models/<name>/<name>.json, already in this frame (nose along -Z, propeller hub on the axis).
+   The built-in shape above stays as the fallback until the file has arrived, and for every type without a model. */
+const MODELS = {}, MODELQ = {}, FOEMODEL = { jp: 'zero', de: 'bf109' };
+for (const m of MISSIONS) if (m.foe && m.foe.skin && FOEMODEL[m.foe.skin.mark]) m.foe.skin.model = FOEMODEL[m.foe.skin.mark];
+function loadModel(name) {
+  if (MODELQ[name]) return; MODELQ[name] = 1;
+  const dir = 'models/' + name + '/', bin = (s, A) => new A(Uint8Array.from(atob(s), ch => ch.charCodeAt(0)).buffer);
+  fetch(dir + name + '.json').then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return; const TL = new T.TextureLoader(), tex = {};
+    for (const m of d.mats) if (m.tex && !tex[m.tex]) { const t = TL.load(dir + m.tex); t.flipY = false; t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; tex[m.tex] = t; }
+    for (const p of d.parts) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(bin(p.p, Float32Array), 3)); g.setAttribute('normal', p.nq ? new T.BufferAttribute(bin(p.nq, Int8Array), 3, true) : new T.BufferAttribute(bin(p.nm, Float32Array), 3)); if (p.uq) g.setAttribute('uv', new T.BufferAttribute(bin(p.uq, Uint16Array), 2, true)); else if (p.uv) g.setAttribute('uv', new T.BufferAttribute(bin(p.uv, Float32Array), 2)); if (p.cq) g.setAttribute('color', new T.BufferAttribute(bin(p.cq, Uint8Array), 3, true)); g.setIndex(new T.BufferAttribute(bin(p.i, p.i32 ? Uint32Array : Uint16Array), 1)); g.userData.keep = true; p.geo = g; }
+    d.tex = tex; MODELS[name] = d; modelSwap();
+  }).catch(() => {});
+}
+function buildModelBird(c, own) {
+  const d = MODELS[c.model], g = new T.Group(), fus = new T.Group(), prop = new T.Group(), body = col(c.top), under = col(c.under), key = c.top + c.under;
+  const tint = p => { // the airframe takes the paint scheme: upper colour above, lower colour on what faces down
+    p.tint = p.tint || {}; if (p.tint[key]) return p.tint[key];
+    const ge = p.geo.clone(), n = ge.attributes.normal, q = ge.attributes.position, a = new Float32Array(n.count * 3), uv = new Float32Array(n.count * 2), k = new T.Color(), flat = p.wing;
+    for (let i = 0; i < n.count; i++) { k.copy(body).lerp(under, clamp((-n.getY(i) - .3) / .35, 0, 1)); a[i * 3] = k.r; a[i * 3 + 1] = k.g; a[i * 3 + 2] = k.b;
+      uv[i * 2] = flat ? q.getX(i) / 7.5 : Math.atan2(q.getX(i), q.getY(i)) / (Math.PI * 2) + .5; uv[i * 2 + 1] = (q.getZ(i) + 6.5) / 12; } // panel lines: the built-in airframe sheet, laid along the length
+    ge.setAttribute('color', new T.BufferAttribute(a, 3)); ge.setAttribute('uv', new T.BufferAttribute(uv, 2)); ge.userData.keep = true; return p.tint[key] = ge;
+  };
+  const mats = d.mats.map((m, i) => {
+    if (m.tex) return new T.MeshStandardMaterial({ map: d.tex[m.tex], color: new T.Color(m.c[0], m.c[1], m.c[2]), roughness: Math.max(.3, m.r), metalness: m.blend ? .1 : .3, side: T.DoubleSide, transparent: m.blend, alphaTest: m.blend ? .08 : 0, depthWrite: !m.blend, polygonOffset: m.blend, polygonOffsetFactor: -2, polygonOffsetUnits: -2, envMapIntensity: .7 });
+    if (m.vcol) return new T.MeshStandardMaterial({ vertexColors: true, roughness: Math.max(.45, m.r), metalness: .12, side: T.DoubleSide, envMapIntensity: .7 });
+    const own0 = !!m.paint; return new T.MeshStandardMaterial({ transparent: !!m.blend, opacity: m.blend ? m.a : 1, depthWrite: !m.blend, color: own0 ? 0xffffff : new T.Color(m.c[0], m.c[1], m.c[2]), vertexColors: own0, map: own0 ? airframePanels : null, bumpMap: own0 ? airframeRelief : null, bumpScale: .026, roughness: own0 ? .5 : Math.max(.3, m.r), metalness: own0 ? .34 : .2, side: T.DoubleSide, envMapIntensity: .78 });
+  });
+  const gear = new T.Group(); gear.userData.legs = [];
+  const blade = new T.MeshBasicMaterial({ color: 0x15171a, transparent: true, opacity: .3, side: T.DoubleSide }), tip = new T.MeshBasicMaterial({ color: col('#d6ad50'), transparent: true, opacity: .55, side: T.DoubleSide });
+  for (const p of d.parts) {
+    const m = d.mats[p.mat];
+    if (p.prop && d.propFade && !m.blend && p.n < 1060 && !/sphere|coc/.test(m.tex || '')) { const fm = mats[p.mat].clone(); fm.transparent = true; fm.opacity = .32; fm.depthWrite = false; prop.add(new T.Mesh(p.geo, fm)); continue; }
+    if (p.prop) { prop.add(new T.Mesh(p.geo, !d.propRaw ? (p.mat === 0 ? blade : tip) : m.blend ? new T.MeshBasicMaterial({ map: d.tex[m.tex], color: /png$/.test(m.tex) ? 0x15171a : 0xffffff, transparent: true, opacity: /png$/.test(m.tex) ? .55 : m.a, depthWrite: false, side: T.DoubleSide }) : mats[p.mat])); continue; }
+    if (p.gear) { gear.add(new T.Mesh(p.geo, mats[p.mat])); continue; }
+    const me = new T.Mesh(m.paint ? tint(p) : p.geo, mats[p.mat]); if (m.blend) me.renderOrder = 1; (p.wing ? g : fus).add(me);
+  }
+  g.add(fus); if (Array.isArray(d.hub)) prop.position.fromArray(d.hub); else prop.position.z = d.hub; g.add(prop);
+  if (d.disc) prop.add(mesh(new T.CircleGeometry(d.disc, 32), new T.MeshBasicMaterial({ map: propTex, transparent: true, opacity: .6, depthWrite: false, side: T.DoubleSide }), 0, 0, (d.blades || 0) - .03));
+  const head = new T.Group(), pilot = new T.Group(); g.add(pilot);
+  const tyre = std('#17181a', .9), legM = std('#8d9396', .5, .5);
+  if (!d.fixedGear && !d.ownGear) { // a model with a fixed undercarriage carries its own wheels
+  for (const s of [-1, 1]) { const l = new T.Group(); l.position.set(s * 1.9, -.6, -1.75); l.add(cyl(.07, .07, 1.8, legM, 0, -.9, 0, 6)); const w = cyl(.42, .42, .24, tyre, 0, -1.73, 0, 12); w.rotation.z = Math.PI / 2; l.add(w); l.add(box(.05, 1.3, .7, legM, s * .14, -.8, 0)); gear.add(l); gear.userData.legs.push(l); }
+  gear.add(cyl(.05, .05, .4, legM, 0, -.3, 4.2, 6)); const tw = cyl(.16, .16, .12, tyre, 0, -.5, 4.2, 10); tw.rotation.z = Math.PI / 2; gear.add(tw); }
+  gear.visible = false; if (own) g.add(gear);
+  g.userData = { prop, head, pilot, fus, rkt: [], bombs: [], gear, real: true };
+  return sunShade(g);
+}
+/* the deck-landing drill is flown in the yellow primary trainer, whatever is parked in the hangar */
+const TRAINER = { top: '#e3bd2f', top2: '#e3bd2f', under: '#e3bd2f', nose: '#27408a', spin: '#1b1c1e', radial: true, mark: 'us', jacket: '#7a5433', model: 'stearman' };
+const craftSkin = () => DRILL.on ? TRAINER : skinNow(), unarm = g => { for (const r of g.userData.rkt.concat(g.userData.bombs)) r.scale.setScalar(.001); }; // the trainer carries no stores: the pylons stay, too small to see
+function modelSwap(force) { // a model that arrives after the aircraft was built replaces it where it stands; also the change into and out of the trainer
+  if (!plane || !force && (plane.userData.real || !craftSkin().model || !MODELS[craftSkin().model])) return;
+  const old = plane, n = buildWarbird(craftSkin(), true); armPlane(n, M.rockets, M.bombs); if (DRILL.on) unarm(n); n.userData.pit = buildPit(craftSkin()); n.add(n.userData.pit); n.userData.tr = DRILL.on;
+  n.position.copy(old.position); n.quaternion.copy(old.quaternion); n.visible = old.visible; world.remove(old); world.add(n); plane = n; LOOK.cache.clear();
+  if (wing && wing.mesh) { const m = buildWarbird(skinNow()); m.position.copy(wing.mesh.position); m.quaternion.copy(wing.mesh.quaternion); m.visible = wing.mesh.visible; world.remove(wing.mesh); world.add(m); wing.mesh = m; }
 }
 /* cockpit interior, shown only in the cockpit view */
 const pitTex = (() => {
@@ -2647,13 +2720,14 @@ function loadMission(i) {
   PADV.set(PAD.x, PAD.y, PAD.z); setGate(1); homeMark = { name: PAD.name, aim: new V3(PAD.x, PAD.y + 30, PAD.z), home: true };
   objs = M.targets.map(buildObjective); buildFront();
   PM = CAR.plane >= 0 ? PLANES[CAR.plane] : { spd: 1, turn: 1, arm: 1, gun: 1 };
-  plane = buildWarbird(skinNow(), true); armPlane(plane, M.rockets, M.bombs); plane.userData.pit = buildPit(skinNow()); plane.add(plane.userData.pit); world.add(plane); buildWing(); BUILT.pi = CAR.plane; BUILT.pa = CAR.paint; LOOK.mesh = null; LOOK.cache.clear();
+  plane = buildWarbird(craftSkin(), true); armPlane(plane, M.rockets, M.bombs); if (DRILL.on) unarm(plane); plane.userData.pit = buildPit(craftSkin()); plane.add(plane.userData.pit); plane.userData.tr = DRILL.on; world.add(plane); buildWing(); BUILT.pi = CAR.plane; BUILT.pa = CAR.paint; LOOK.mesh = null; LOOK.cache.clear();
   setDetail(detail);
   $('pips').innerHTML = '<i></i>'.repeat(goalN()) + '<span id="obj-n"></span>';
   $('a-rkt').hidden = !M.rockets; $('a-bomb').hidden = !M.bombs; $('t-rkt').hidden = !M.rockets; $('t-bomb').hidden = !M.bombs; $('gun-k').textContent = M.gun.name;
   reset();
 }
 function reset() {
+  if (plane && !!plane.userData.tr !== DRILL.on) modelSwap(true);
   pkSet(); contd = false; endBan();
   for (const e of enemies) world.remove(e.mesh); enemies = [];
   for (const b of bullets) { b.on = false; b.m.visible = false; }
@@ -4286,7 +4360,7 @@ function tune() {
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; if (CINE.hold) return; // a recorder is stepping the game frame by frame
-  tick(dt, now); renderer.render(scene, camera);
+  tick(dt, now); shadowSet(); shadowTick(); renderer.render(scene, camera);
   if (state === 'play' && raw < .5) { fpsN++; fpsT += raw; if (fpsT >= 1) { fpsNow = fpsN / fpsT; fpsN = fpsT = 0; tune(); } }
 }
 function tick(dt, now) {
@@ -4534,7 +4608,8 @@ $('n-link').onkeydown = e => e.stopPropagation(); $('n-link').onkeyup = e => e.s
 $('n-room').value = NET.room; $('n-room').oninput = e => { NET.room = e.target.value.slice(0, 12); try { localStorage.setItem('windfall-room', NET.room); } catch (er) {} lobbySync(); }; $('n-room').onkeydown = e => e.stopPropagation(); $('n-room').onkeyup = e => e.stopPropagation();
 netInit();
 loadMission(startAt); fillBoard(); show('s-menu'); $('fps').hidden = !CAR.fps;
-window.__game = { GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, CINE, cine, MED, MEDALS, medCheck, fillMedals, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); }, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
+setTimeout(() => loadModel('stearman'), 3500); // the trainer is the larger file: fetched once the menu is up
+window.__game = { TRAINER, DRILL, MODELS, loadModel, modelSwap, PLANES, GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, CINE, cine, MED, MEDALS, medCheck, fillMedals, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); shadowSet(); shadowTick(); }, SHADOW, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
 requestAnimationFrame(frame);
 /* the logo holds the screen until the first frames are out, and for at least a second so it is seen */
 setTimeout(() => requestAnimationFrame(() => { const b = $('boot'); if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 500); } }), 700);
