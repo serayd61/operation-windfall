@@ -367,6 +367,15 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
 @media (max-width: 480px) { .stamp { display: none; } .sheet { padding: 18px 18px; } }
 @media (prefers-reduced-motion: reduce) { .warn.on, .cue.on { animation-duration: .01s; animation-iteration-count: 1; opacity: 1; } }
 #boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #040d1c; transition: opacity .45s ease; } #boot img { width: min(62vw, 92vh, 520px); height: auto; } #boot.out { opacity: 0; pointer-events: none; }
+.medhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .medhead span { font: 700 12px/1 var(--f-hud); letter-spacing: .12em; color: var(--type-dim); }
+.medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.medal { display: grid; gap: 3px; padding: 8px 10px; border: 1px solid rgba(41, 40, 31, .35); opacity: .62; } .medal b { font: 700 13px/1.1 var(--f-hud); letter-spacing: .08em; text-transform: uppercase; } .medal small { font: 400 12px/1.25 var(--f-type); color: var(--type-dim); } .medal em { font: 700 11px/1 var(--f-hud); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--type-dim); }
+.medal.got { opacity: 1; background: var(--olive); border-color: var(--olive); color: var(--paper); } .medal.got small, .medal.got em { color: var(--paper); }
+#medal { position: absolute; left: 50%; top: max(14px, env(safe-area-inset-top, 0px)); transform: translate(-50%, -140%); z-index: 60; display: grid; gap: 3px; padding: 9px 16px 8px; background: rgba(18, 22, 20, .92); border-left: 4px solid #ffc86a; color: #fff; text-align: left; pointer-events: none; transition: transform .35s ease; max-width: min(86vw, 420px); }
+#medal.on { transform: translate(-50%, 0); } #medal span { font: 700 11px/1 var(--f-hud); letter-spacing: .18em; text-transform: uppercase; color: #ffc86a; } #medal b { font: 700 16px/1.15 var(--f-hud); letter-spacing: .08em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { #medal { transition: none; } }
+body.cine #medal { visibility: hidden !important; }
+body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gloc { visibility: hidden !important; }
 </style>
 </head>
 <body>
@@ -375,6 +384,7 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
 <div id="app">
   <canvas id="view" tabindex="0" aria-label="Flight view"></canvas>
   <div class="film"></div><div class="gloc" id="gloc"></div>
+  <div id="medal" role="status" aria-live="polite"><span>Achievement</span><b id="medal-n"></b></div>
 
   <div id="hud">
     <div id="fps" hidden></div>
@@ -484,6 +494,9 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
       <p class="note" id="pl-msg" hidden></p>
       <div class="tree" id="pl-tree"></div>
       <div class="pl-info" id="pl-info" aria-live="polite"><b id="pl-n"></b><p id="pl-d"></p><button class="go" id="b-train" type="button">Train</button></div>
+      <div class="medhead"><div class="lab2">Achievements</div><span id="pl-medn" data-raw></span></div>
+      <p class="note">Earned by flying. They carry no points and cannot be bought.</p>
+      <div class="medals" id="pl-med"></div>
       <div class="lab2">Flying kit</div>
       <p class="note">One piece on the head, one on the body, one carried. Tap a piece to buy it or put it on.</p>
       <div id="pl-gear"></div>
@@ -957,6 +970,7 @@ const DICT = {
   "Touchdown speed": ["Temas hızı", "Aufsetzgeschwindigkeit"], "Sink rate": ["Alçalma hızı", "Sinkrate"], "Off the centreline": ["Merkezden sapma", "Abstand zur Mittellinie"], "Landings": ["İniş", "Landungen"], "attempts": ["deneme", "Versuche"],
   "Practice starts on the final approach every time.": ["Prova her seferinde son yaklaşmadan başlar.", "Die Übung beginnt jedes Mal im Endanflug."], "It pays no requisition points.": ["Tahsis puanı kazandırmaz.", "Sie bringt keine Zuteilungspunkte."],
   "Practice approach.": ["Prova yaklaşması.", "Übungsanflug."], "The deck is dead ahead.": ["Güverte tam önünde.", "Das Deck liegt genau voraus."], "Wheels down, throttle back, and let her settle.": ["Tekerleri aç, gazı kes ve bırak otursun.", "Fahrwerk raus, Gas weg, und lass sie sinken."],
+  "Achievement": ["Başarım", "Erfolg"], "Achievements": ["Başarımlar", "Erfolge"], "Earned by flying. They carry no points and cannot be bought.": ["Uçarak kazanılır. Puan vermez, satın alınamaz.", "Im Flug verdient. Sie bringen keine Punkte und sind nicht käuflich."], "First sortie": ["İlk sorti", "Erster Einsatz"], "Win a sortie and bring her home.": ["Bir sortiyi kazan ve uçağı eve getir.", "Gewinne einen Einsatz und bring sie nach Hause."], "Seasoned": ["Tecrübeli", "Erfahren"], "Win 10 sorties.": ["10 sorti kazan.", "Gewinne 10 Einsätze."], "Campaign veteran": ["Harekât gazisi", "Feldzugsveteran"], "Win every sortie on the board.": ["Tahtadaki her sortiyi kazan.", "Gewinne jeden Einsatz auf der Tafel."], "First blood": ["İlk av", "Erster Abschuss"], "Shoot down an enemy fighter.": ["Bir düşman avcısı düşür.", "Schieße einen feindlichen Jäger ab."], "Shoot down 5 enemy fighters.": ["5 düşman avcısı düşür.", "Schieße 5 feindliche Jäger ab."], "Scourge of the sky": ["Göklerin belası", "Schrecken des Himmels"], "Shoot down 50 enemy fighters.": ["50 düşman avcısı düşür.", "Schieße 50 feindliche Jäger ab."], "Raid breaker": ["Akın bozan", "Angriffsbrecher"], "Shoot down 10 bombers.": ["10 bombardıman uçağı düşür.", "Schieße 10 Bomber ab."], "Ship hunter": ["Gemi avcısı", "Schiffsjäger"], "Sink 10 gunboats.": ["10 hücumbot batır.", "Versenke 10 Kanonenboote."], "Tank buster": ["Tank avcısı", "Panzerknacker"], "Destroy 20 tanks or lorries.": ["20 tank ya da kamyon imha et.", "Zerstöre 20 Panzer oder Lastwagen."], "Through the line": ["Hattı yaran", "Durch die Linie"], "Break the enemy line at a beach.": ["Bir kumsalda düşman hattını yar.", "Durchbrich die feindliche Linie an einem Strand."], "Ahead of schedule": ["Vaktinden önce", "Vor der Zeit"], "Earn a time star.": ["Bir süre yıldızı kazan.", "Verdiene einen Zeitstern."], "Not a scratch": ["Çizik bile yok", "Kein Kratzer"], "Win a sortie with almost no damage.": ["Bir sortiyi neredeyse hasarsız kazan.", "Gewinne einen Einsatz fast ohne Schaden."], "Marksman": ["Keskin nişancı", "Scharfschütze"], "Win a sortie with 40% of your rounds on target.": ["Bir sortiyi mermilerinin %40'ını isabet ettirerek kazan.", "Gewinne einen Einsatz mit 40 % Treffern."], "Deck landing": ["Güverteye iniş", "Decklandung"], "Land on the carrier.": ["Uçak gemisine in.", "Lande auf dem Träger."], "Deck hand": ["Güverte kurdu", "Deckprofi"], "Land on the carrier 10 times.": ["Uçak gemisine 10 kez in.", "Lande 10-mal auf dem Träger."], "Three wire": ["Üçüncü tel", "Drittes Seil"], "Fly a textbook trap.": ["Kitap gibi bir iniş yap.", "Fliege eine Landung wie im Lehrbuch."], "Old hand": ["Eski kurt", "Alter Hase"], "Fly 5 textbook traps.": ["5 kez kitap gibi iniş yap.", "Fliege 5 Landungen wie im Lehrbuch."], "Duellist": ["Düellocu", "Duellant"], "Win an online match.": ["Bir çevrimiçi maç kazan.", "Gewinne ein Online-Gefecht."],
   "Back": ["Geri", "Zurück"], "Settings": ["Ayarlar", "Einstellungen"], "Engine": ["Motor", "Motor"], "Guns": ["Toplar", "Bordwaffen"], "Ordnance": ["Mühimmat", "Abwurfwaffen"],
   "More speed on emergency power, 4% a step": ["Acil güçte daha çok hız, kademe başına %4", "Mehr Fahrt bei Notleistung, 4 % je Stufe"], "Armour plate and sealed tanks, 12% less damage a step": ["Zırh levha ve sızdırmaz depolar, kademe başına %12 daha az hasar", "Panzerplatten und dichte Tanks, 12 % weniger Schaden je Stufe"],
   "Harder-hitting, cooler-running guns, 12% a step": ["Daha sert vuran, daha serin çalışan toplar, kademe başına %12", "Härter treffende, kühler laufende Waffen, 12 % je Stufe"], "Heavier rocket and bomb warheads, 15% a step": ["Daha ağır roket ve bomba başlıkları, kademe başına %15", "Schwerere Raketen- und Bombenköpfe, 15 % je Stufe"],
@@ -2596,6 +2610,7 @@ function touchdown() {
   if (phase !== 'extract') { feed('Down. Turning you round'); return; }
   const q = Math.abs(l[0]) < 4 && vs > -6 && Math.abs(dy) < .12 ? 2 : Math.abs(l[0]) < 9 && vs > -9 ? 1 : 0;
   if (DRILL.on) DRILL.td.q = q;
+  if (PAD.carrier) { MED.n.ld++; if (q === 2) MED.n.tx++; medCheck(); }
   addScore([100, 250, 400][q]); feed(['Rough landing', 'Good landing', 'Perfect landing'][q]);
   radio(PAD.carrier ? ['You are aboard. Not pretty, but aboard.', 'Good trap. Welcome aboard.', 'Caught the three wire. Textbook.'][q] : ['You are down. We will straighten the airframe later.', 'Good landing. Taxi in.', 'Greased it on. Tea is waiting.'][q]);
 }
@@ -3164,9 +3179,32 @@ function updateFx(dt) {
 
 /* ------------------------------------------------------------------ camera */
 let snapCam = true, menuA = .5;
+/* cinematic camera: for recording trailers and store previews. window.__game.cine('side') picks a shot, cine(null) hands the camera back.
+   Shots ride with the aircraft (side, front, low, high, orbit) or stand still in the world and watch her pass (fix). The HUD is hidden unless ui is true. */
+const CINE = { on: false, shot: 'side', t: 0, hold: false, ui: false, p: new THREE.Vector3(), set: false, o: null, fov: 0,
+  shots: { side: [5, 15, 1.6, 2, 36], front: [19, 5.5, 1.4, 0, 38], low: [-10, -6.5, -2.6, 8, 52], high: [-16, 7, 7.5, 12, 46], wing: [-1.5, 6.4, 1.1, 40, 58] } };
+function cine(shot, o) { CINE.on = !!shot; CINE.shot = shot || 'side'; CINE.t = 0; CINE.set = false; CINE.o = o || null; CINE.ui = !!(o && o.ui); CINE.fov = 0; snapCam = true; document.body.classList.toggle('cine', CINE.on && !CINE.ui); }
+function cineCam(dt) {
+  plane.userData.head.visible = true; camera.up.set(0, 1, 0); CINE.t += dt;
+  const o = CINE.o || {}, f = _a.set(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), r = _b.set(-f.z, 0, f.x); let fov = 40;
+  if (CINE.shot === 'orbit') {
+    const a = (o.a0 || 0) + CINE.t * (o.w || .3), rad = o.r || 17;
+    camera.position.set(P.pos.x + Math.sin(a) * rad, P.pos.y + (o.h === undefined ? 3 : o.h), P.pos.z + Math.cos(a) * rad); camera.lookAt(P.pos); fov = o.fov || 40;
+  } else if (CINE.shot === 'fix') { // a camera standing in the world: placed once ahead of the aircraft, then it only turns its head
+    if (!CINE.set) { CINE.set = true; const a = o.at || [140, 22, -3]; CINE.p.copy(P.pos).addScaledVector(f, a[0]).addScaledVector(r, a[1]); CINE.p.y = Math.max(o.abs === undefined ? 1.2 : -1e9, o.abs === undefined ? P.pos.y + a[2] : o.abs); }
+    camera.position.copy(CINE.p); camera.lookAt(P.pos); const d = camera.position.distanceTo(P.pos); fov = clamp(2 * Math.atan((o.span || 16) / Math.max(8, d)) * 180 / Math.PI, o.fmin || 9, o.fmax || 55);
+  } else {
+    const c = o.at || CINE.shots[CINE.shot] || CINE.shots.side, k = o.drift ? CINE.t * o.drift : 0;
+    camera.position.copy(P.pos).addScaledVector(f, c[0] + k).addScaledVector(r, c[1]); camera.position.y += c[2];
+    camera.lookAt(_c.copy(P.pos).addScaledVector(f, c[3])); fov = c[4] || 40;
+  }
+  if (camera.position.y < .8) camera.position.y = .8;
+  CINE.fov = CINE.fov ? lerp(CINE.fov, fov, 1 - Math.exp(-6 * dt)) : fov; if (Math.abs(camera.fov - CINE.fov) > .01) { camera.fov = CINE.fov; camera.updateProjectionMatrix(); }
+}
 const CAM = [[19, 5.5, 45], [10.5, 3.1, 60]];
 function updateCamera(dt) {
   const head = plane.userData.head; tickPit(dt);
+  if (CINE.on && state !== 'menu') return cineCam(dt);
   if (state === 'menu') {
     menuA += dt * .08; camera.up.set(0, 1, 0); head.visible = true;
     let rad = 12.5, sh = W > 760 ? 4.6 : 0;
@@ -3862,6 +3900,7 @@ function duelTick(dt) {
 function duelDone() { // the match is over: both sides' sheets, then fly again or go home
   const tb = DUEL.tb, won = DUEL.us > DUEL.them, tie = DUEL.us === DUEL.them, me = tb.find(r => r[0] === DUEL.id);
   DUEL.on = false; DUEL.over = 0; hush(); skyLeave(); state = 'menu'; reset();
+  if (won) MED.n.dw++; medCheck();
   const st0 = starsAll();
   { const ch = DUEL.ch, got = ch && DUEL.stars != null ? DUEL.stars : 0, old = ch ? CAMP.st[ch - 1] : 0, gain = ch && campOpenF((ch - 1) / 5 | 0) ? starN(old | got) - starN(old) : 0; // a chapter pays in stars, not in the ranking
     $('du-next').textContent = starLine(st0);
@@ -3964,7 +4003,7 @@ function fillPilot() {
   $('pl-n').textContent = SKILLS[k].n + ' · ' + (i + 1) + ' · ' + st[0]; $('pl-d').textContent = st[1];
   btn.textContent = i < have ? 'Trained' : i > have ? 'Earlier steps first' : free ? 'Train' : 'No points left'; btn.disabled = i !== have || !free || pilotOff();
   btn.onclick = () => { if (i !== CAR.sk[k] || !skFree()) return; pilotCall('skill_up', { p_key: k }, () => { CAR.sk[k]++; }); };
-  $('b-preset').disabled = !skSpent() || pilotOff(); fillGear();
+  $('b-preset').disabled = !skSpent() || pilotOff(); fillGear(); fillMedals();
 }
 /* spending points takes two taps: the first turns the button into the question, the second within four seconds answers it */
 function sure(b, rp) {
@@ -3975,6 +4014,30 @@ function sure(b, rp) {
 function uiSnd(buy) { // a switch click for fitting and wearing, two rising notes for a purchase
   initAudio(); if (!ac || muted) return; const t = ac.currentTime;
   for (const [f, at, dur, v] of buy ? [[1319, 0, .09, .16], [1976, .08, .32, .14]] : [[420, 0, .035, .14]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = buy ? 'triangle' : 'square'; o.frequency.value = f; g.gain.setValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + dur); o.connect(g); g.connect(master); o.start(t + at); o.stop(t + at + dur + .02); }
+}
+/* achievements: counted across every sortie, kept on this device. They pay nothing and unlock nothing: a record of what the pilot has done. */
+const MEDALS = [['win', 'First sortie', 'Win a sortie and bring her home.', 'wins', 1], ['w10', 'Seasoned', 'Win 10 sorties.', 'wins', 10], ['camp', 'Campaign veteran', 'Win every sortie on the board.', 'camp', 0],
+  ['fk1', 'First blood', 'Shoot down an enemy fighter.', 'fk', 1], ['fk5', 'Ace', 'Shoot down 5 enemy fighters.', 'fk', 5], ['fk50', 'Scourge of the sky', 'Shoot down 50 enemy fighters.', 'fk', 50],
+  ['bk10', 'Raid breaker', 'Shoot down 10 bombers.', 'bk', 10], ['bt10', 'Ship hunter', 'Sink 10 gunboats.', 'bt', 10], ['tk20', 'Tank buster', 'Destroy 20 tanks or lorries.', 'tk', 20],
+  ['ln', 'Through the line', 'Break the enemy line at a beach.', 'ln', 1], ['ft', 'Ahead of schedule', 'Earn a time star.', 'ft', 1], ['cl', 'Not a scratch', 'Win a sortie with almost no damage.', 'cl', 1], ['sh', 'Marksman', 'Win a sortie with 40% of your rounds on target.', 'sh', 1],
+  ['ld1', 'Deck landing', 'Land on the carrier.', 'ld', 1], ['ld10', 'Deck hand', 'Land on the carrier 10 times.', 'ld', 10], ['tx1', 'Three wire', 'Fly a textbook trap.', 'tx', 1], ['tx5', 'Old hand', 'Fly 5 textbook traps.', 'tx', 5], ['dw', 'Duellist', 'Win an online match.', 'dw', 1]];
+const MED = { got: {}, n: { wins: 0, fk: 0, bk: 0, bt: 0, tk: 0, ln: 0, ft: 0, cl: 0, sh: 0, ld: 0, tx: 0, dw: 0 }, q: [], tm: 0 };
+try { const j = JSON.parse(localStorage.getItem('windfall-medals') || 'null'); if (j && typeof j === 'object') { if (j.got && typeof j.got === 'object') for (const m of MEDALS) if (j.got[m[0]]) MED.got[m[0]] = 1; if (j.n) for (const k in MED.n) if (typeof j.n[k] === 'number' && isFinite(j.n[k])) MED.n[k] = Math.max(0, Math.floor(j.n[k])); } } catch (e) {}
+const medVal = k => k === 'camp' ? done.length : MED.n[k], medNeed = m => m[3] === 'camp' ? MISSIONS.length : m[4];
+function medSave() { try { localStorage.setItem('windfall-medals', JSON.stringify({ got: MED.got, n: MED.n })); } catch (e) {} }
+function medShow() { // one at a time at the top of the screen
+  if (MED.tm || !MED.q.length) return; const el = $('medal'); $('medal-n').textContent = MED.q.shift(); el.classList.add('on'); uiSnd(1);
+  MED.tm = setTimeout(() => { el.classList.remove('on'); MED.tm = setTimeout(() => { MED.tm = 0; medShow(); }, 450); }, 3400);
+}
+function medCheck(quiet) { // what was earned before achievements existed is credited from the record already kept
+  MED.n.wins = Math.max(MED.n.wins, done.length); if (CAR.stars.some(v => v & 2)) MED.n.ln = Math.max(MED.n.ln, 1); if (CAR.stars.some(v => v & 4)) MED.n.ft = Math.max(MED.n.ft, 1);
+  for (const m of MEDALS) if (!MED.got[m[0]] && medVal(m[3]) >= medNeed(m)) { MED.got[m[0]] = 1; if (!quiet) MED.q.push(m[1]); }
+  medSave(); if (!quiet) medShow();
+}
+function fillMedals() {
+  medCheck(true); let n = 0;
+  $('pl-med').innerHTML = MEDALS.map(m => { const got = !!MED.got[m[0]], need = medNeed(m); if (got) n++; return '<div class="medal' + (got ? ' got' : '') + '"><b>' + m[1] + '</b><small>' + m[2] + '</small>' + (got ? '<em>Earned</em>' : '<em data-raw>' + Math.min(medVal(m[3]), need) + ' / ' + need + '</em>') + '</div>'; }).join('');
+  $('pl-medn').textContent = n + ' / ' + MEDALS.length;
 }
 function fillGear() {
   $('pl-gear').innerHTML = ['h', 'b', 'k'].map(sl => '<div class="gslot"><span>' + GEAR_SLOT[sl] + '</span><div class="gitems">' + GEAR.map((q, i) => { if (!q || q.slot !== sl) return ''; const own = gearOk(i), on = worn(sl) === i, poor = !own && CAR.rp < q.rp;
@@ -4068,6 +4131,9 @@ function finish() {
   if (rankOf(CAR.xp) > rk0) $('end-lede').textContent += ' Promoted to ' + RANKS[rankOf(CAR.xp)][1] + '.';
   if (fleetHits && !failed) $('end-lede').textContent += ' The fleet took ' + fleetHits + (fleetHits > 1 ? ' bomb hits.' : ' bomb hit.');
   $('st-time').textContent = fmtTime(time); $('st-kills').textContent = kills; $('st-boats').textContent = boatKills; $('st-tanks').textContent = (tankKills + truckKills) + ' / ' + troopKills; $('st-acc').textContent = (shots ? Math.round(hits / shots * 100) : 0) + '%'; $('st-best').textContent = best ? fmtTime(best) : '–';
+  MED.n.fk += kills; MED.n.bk += bomberKills; MED.n.bt += boatKills; MED.n.tk += tankKills + truckKills;
+  if (endWon) { MED.n.wins++; if (siteBreaks > 0) MED.n.ln = 1; if (got & 4) MED.n.ft = 1; if (LOG.dmg <= 15) MED.n.cl = 1; if (shots > 60 && hits / shots >= .4) MED.n.sh = 1; }
+  medCheck();
   debrief();
   show('s-end'); $('b-again').focus();
 }
@@ -4219,7 +4285,7 @@ function tune() {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now;
+  const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; if (CINE.hold) return; // a recorder is stepping the game frame by frame
   tick(dt, now); renderer.render(scene, camera);
   if (state === 'play' && raw < .5) { fpsN++; fpsT += raw; if (fpsT >= 1) { fpsNow = fpsN / fpsT; fpsN = fpsT = 0; tune(); } }
 }
@@ -4230,7 +4296,7 @@ function tick(dt, now) {
     coachTick(dt); sideTick(dt); // the step-by-step lesson has taken over from the timed tips of the first sortie
     if (mIdx === 0 && touchMode && !P.toldT && !P.gnd && P.airT > 1.5) { P.toldT = true; radio('Your left thumb flies her, anywhere on the left half of the screen. FIRE is under your right thumb.'); }
     updatePlayer(dt); updateEnemies(dt); updateObjs(dt); if (!(DUEL.on && DUEL.mates)) updateWing(dt); updateRaid(dt); updateMode(dt); homeFlak(dt); updatePals(dt); updateBullets(dt); updateOrd(dt); updateGround(dt); updateFx(dt); scanThreats(dt); tickRadio(dt); chatTick(dt); skyTick(dt);
-    beacon.rotation.y += dt * .4; beacon.material.opacity = .15 + Math.sin(now / 300) * .05;
+    beacon.rotation.y += dt * .4; beacon.material.opacity = CINE.on && !CINE.ui ? 0 : .15 + Math.sin(now / 300) * .05;
     updateCamera(dt); shipCam(dt); updateHud(dt);
     engTick(dt);
     if (endT > 0) { endT -= dt; if (endT <= 0) { endT = 0; finish(); } }
@@ -4468,7 +4534,7 @@ $('n-link').onkeydown = e => e.stopPropagation(); $('n-link').onkeyup = e => e.s
 $('n-room').value = NET.room; $('n-room').oninput = e => { NET.room = e.target.value.slice(0, 12); try { localStorage.setItem('windfall-room', NET.room); } catch (er) {} lobbySync(); }; $('n-room').onkeydown = e => e.stopPropagation(); $('n-room').onkeyup = e => e.stopPropagation();
 netInit();
 loadMission(startAt); fillBoard(); show('s-menu'); $('fps').hidden = !CAR.fps;
-window.__game = { GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); }, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
+window.__game = { GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, CINE, cine, MED, MEDALS, medCheck, fillMedals, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); }, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
 requestAnimationFrame(frame);
 /* the logo holds the screen until the first frames are out, and for at least a second so it is seen */
 setTimeout(() => requestAnimationFrame(() => { const b = $('boot'); if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 500); } }), 700);
