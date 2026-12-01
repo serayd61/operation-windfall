@@ -232,6 +232,8 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
 .seg span small { display: block; margin-top: 4px; font: 400 11px/1 var(--f-type); letter-spacing: .02em; text-transform: none; opacity: .75; }
 .seg label + label { border-left: 1.5px solid var(--type); }
 .seg input:checked + span { background: var(--type); color: var(--paper); }
+.seg label.era { border-left-width: 4px; }
+.seg label.shut { cursor: default; } .seg label.shut input { cursor: default; } .seg label.shut span { opacity: .45; }
 .seg input:focus-visible + span { outline: 2px solid var(--stamp); outline-offset: 2px; }
 .go { padding: 13px 24px 11px; border: 0; background: var(--olive); color: var(--paper); font: 700 19px/1 var(--f-stencil); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
 .go:hover { background: var(--type); }
@@ -248,6 +250,10 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
 .brf { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 14px; align-items: start; } .brf canvas { width: 200px; height: 200px; border: 1px solid rgba(41, 40, 31, .45); background: rgba(41, 40, 31, .04); }
 .brf h3 { margin: 10px 0 3px; font: 700 12px/1 var(--f-hud); letter-spacing: .16em; text-transform: uppercase; color: var(--stamp); } .brf h3:first-child { margin-top: 0; } .brf .side { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font: 700 12px/1 var(--f-hud); letter-spacing: .14em; text-transform: uppercase; color: var(--type-dim); }
 .brf p, .brf li { margin: 0; font: 400 15px/1.4 var(--f-type); color: var(--type); } .brf ul { margin: 0; padding-left: 18px; } .brf .sign { margin-top: 10px; font-style: italic; color: var(--type-dim); }
+.brf.vis { grid-template-columns: 1fr; gap: 10px; } .brf.vis canvas { width: 100%; max-width: 440px; height: auto; aspect-ratio: 1; justify-self: center; } .brf.vis .side { margin-bottom: 8px; }
+.brf .order { font: 700 19px/1.25 var(--f-type); } .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { padding: 6px 9px 5px; border: 1.5px solid var(--type); font: 700 12px/1 var(--f-hud); letter-spacing: .12em; text-transform: uppercase; color: var(--type); white-space: nowrap; }
+.chips .hot { background: var(--stamp); border-color: var(--stamp); color: var(--paper); } .chips .opt { border-style: dashed; color: var(--type-dim); } .chips .tip { flex: 1 1 100%; border: 0; padding: 4px 0 0; font: 400 15px/1.35 var(--f-type); letter-spacing: 0; text-transform: none; white-space: normal; }
 .more summary { cursor: pointer; font: 700 12px/1 var(--f-hud); letter-spacing: .16em; text-transform: uppercase; color: var(--type-dim); } .more p { margin-top: 8px; }
 @media (max-width: 620px) { .brf { grid-template-columns: 1fr; } .brf canvas { justify-self: center; } }
 .kit { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; } .kit > span { font: 700 12px/1 var(--f-hud); letter-spacing: .14em; text-transform: uppercase; color: var(--type-dim); } .kit .seg input:disabled + span { opacity: .38; text-decoration: line-through; }
@@ -460,7 +466,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       </div>
       <div class="seg" id="m-pick" role="radiogroup" aria-label="Choose a sortie"></div>
       <h1 id="m-title">Operation Windfall</h1>
-      <div class="brf"><div id="m-brf"></div><canvas id="m-map" width="440" height="440" aria-hidden="true"></canvas></div>
+      <div class="brf"><div id="m-brf"></div><canvas id="m-map" width="440" height="440" aria-hidden="true"></canvas><div class="chips" id="m-chips" hidden></div></div>
       <details class="more"><summary>Full orders</summary><p class="lede" id="m-brief"></p></details>
       <div class="lab2">Loadout</div>
       <div class="kit"><span>Guns</span><div class="seg" id="o-kg" role="radiogroup" aria-label="Guns"></div><span>Wings</span><div class="seg" id="o-load" role="radiogroup" aria-label="Ordnance"></div><span>Fitting</span><div class="seg" id="o-kk" role="radiogroup" aria-label="Fitting"></div></div>
@@ -483,7 +489,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       <label class="opt" for="o-inv"><input type="checkbox" id="o-inv"> Pilot-style pitch (pull back to climb)</label>
       <div class="row pin"><button class="go" id="b-start" type="button">Take off</button><button class="ghost" id="b-hangar" type="button">Hangar</button><button class="ghost" id="b-pilot" type="button">Pilot</button></div>
       <div class="stamp" id="m-stamp">Restricted</div>
-      <p class="build">Build 17 · verified scores</p>
+      <p class="build">Build 18 · verified scores</p>
       <p class="build" data-raw>Aircraft models (F6F, F4U, A6M3, Spitfire, Bf 109, P-40, Hurricane, Tempest, Yak-3, Yak-9, P-47, P-51): <a href="https://sketchfab.com/manilov.ap" target="_blank" rel="noopener">manilov.ap</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · Boeing-Stearman Model 75: <a href="https://sketchfab.com/3d-models/boeing-stearman-model-75-57035fcd89e7496aa712ca1b522700fd" target="_blank" rel="noopener">Stéphane Agullo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · AN-M64A1 bomb: <a href="https://sketchfab.com/3d-models/an-m64a1-aerial-bomb-general-purpose-d825d21edf754f8fa56190e7bd1947d4" target="_blank" rel="noopener">Hineline</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted</p>
       <p class="build"><a href="privacy.html" target="_blank" rel="noopener">Privacy and your data</a> · <a href="#" id="b-fb">Send feedback</a></p>
     </div>
@@ -852,7 +858,7 @@ const DICT = {
   "Fleet hit by bombers": ["Filo bombalandı", "Flotte von Bombern getroffen"], "Bomber lost": ["Bombardıman uçağı kaybedildi", "Bomber verloren"], "Bombs away": ["Bombalar bırakıldı", "Bomben los"], "Wingman engaging": ["Kanat arkadaşın saldırıyor", "Flügelmann greift an"],
   "Fleet guns covering you": ["Filo topları seni koruyor", "Flottengeschütze decken dich"], "Airfield guns covering you": ["Meydan topları seni koruyor", "Platzflak deckt dich"],
   // radio
-  "Homeplate": ["Anayuva", "Heimatbasis"], "Sector Control": ["Sektör Kontrol", "Sektorleitung"], "Bastion": ["Burç", "Bastion"], "Granite": ["Granit", "Granit"],
+  "Homeplate": ["Anayuva", "Heimatbasis"], "Sector Control": ["Sektör Kontrol", "Sektorleitung"], "Bastion": ["Burç", "Bastion"], "Granite": ["Granit", "Granit"], "Lighthouse": ["Fener", "Leuchtturm"],
   "The Marines": ["Deniz piyadeleri", "Die Marines"], "The commandos": ["Komandolar", "Die Kommandos"], "Eighth Army": ["Sekizinci Ordu", "Die 8. Armee"], "The Guards": ["Muhafızlar", "Die Garde"],
   "The armour is knocked out.": ["Zırhlılar devre dışı.", "Die Panzer sind ausgeschaltet."], "Good shooting": ["İyi atıştı", "Gut geschossen"],
   "Strafe them or put a bomb in the middle.": ["Makineliyle tara ya da ortalarına bir bomba bırak.", "Nimm sie unter Beschuss oder wirf eine Bombe mitten hinein."],
@@ -950,7 +956,17 @@ const DICT = {
   "Rookie": ["Acemi", "Anfänger"], "Veteran": ["Tecrübeli", "Veteran"], "Ace": ["As", "Ass"], "forgiving": ["hoşgörülü", "nachsichtig"], "standard": ["standart", "normal"], "score ×1.5": ["puan ×1,5", "Punkte ×1,5"],
   "Pilot Officer": ["Asteğmen", "Leutnant"], "Flying Officer": ["Teğmen", "Oberleutnant"], "Flight Lieutenant": ["Yüzbaşı", "Hauptmann"], "Squadron Leader": ["Binbaşı", "Major"], "Wing Commander": ["Yarbay", "Oberstleutnant"], "Group Captain": ["Albay", "Oberst"],
   "Pacific": ["Pasifik", "Pazifik"], "Channel": ["Manş", "Kanal"], "Med": ["Akdeniz", "Mittelmeer"], "Baltic": ["Baltık", "Ostsee"], "Sweep": ["Av", "Jagd"], "Defence": ["Savunma", "Abwehr"], "Escort": ["Refakat", "Geleit"],
-  "South Pacific": ["Güney Pasifik", "Südpazifik"], "English Channel": ["Manş Denizi", "Ärmelkanal"], "Mediterranean": ["Akdeniz", "Mittelmeer"], "Baltic Sea": ["Baltık Denizi", "Ostsee"],
+  "South Pacific": ["Güney Pasifik", "Südpazifik"], "English Channel": ["Manş Denizi", "Ärmelkanal"], "Mediterranean": ["Akdeniz", "Mittelmeer"], "Baltic Sea": ["Baltık Denizi", "Ostsee"], "Korea": ["Kore", "Korea"], "Burn both fuel dumps and silence the battery.": ["İki yakıt deposunu yak, bataryayı sustur.", "Brenn beide Treibstofflager nieder und bring die Batterie zum Schweigen."], "Rockets for the battery and the tanks.": ["Roketler batarya ve tanklar için.", "Raketen für die Batterie und die Panzer."],
+  "Fighters: light": ["Avcı: az", "Jäger: wenige"], "+ Tanks": ["+ Tanklar", "+ Panzer"], "+ E-boats": ["+ Hücumbotlar", "+ S-Boote"], "+ Escort fighters": ["+ Refakat avcıları", "+ Begleitjäger"],
+  "Knock out the three radar stations.": ["Üç radar istasyonunu sustur.", "Schalte die drei Radarstationen aus."], "Silence both batteries and the radar post.": ["İki bataryayı ve radar mevziini sustur.", "Bring beide Batterien und den Radarposten zum Schweigen."],
+  "Sink both freighters and burn the depot.": ["İki şilebi batır, depoyu yak.", "Versenke beide Frachter und brenn das Lager nieder."], "Destroy the radar, the battery, the fuel dump and the cruiser.": ["Radarı, bataryayı, yakıt deposunu ve kruvazörü yok et.", "Zerstöre Radar, Batterie, Treibstofflager und Kreuzer."],
+  "Shoot down eight fighters.": ["Sekiz avcı düşür.", "Schieß acht Jäger ab."], "Stop three bomber raids before they reach the carrier.": ["Üç bombardıman akınını uçak gemisine varmadan durdur.", "Halte drei Bomberangriffe auf, bevor sie den Träger erreichen."],
+  "Bring two of the three bombers to the depot.": ["Üç bombardıman uçağından ikisini depoya ulaştır.", "Bring zwei der drei Bomber zum Lager."], "+ Infantry camps": ["+ Piyade kampları", "+ Infanterielager"], "Fighters: medium": ["Avcı: orta", "Jäger: mittel"], "Fighters: heavy": ["Avcı: yoğun", "Jäger: viele"], "Locked": ["Kilitli", "Gesperrt"],
+  "you are off the strip.": ["pistten kalktın.", "du bist von der Piste weg."], "Fuel dumps Willow and Cedar inland, battery Flint on the river.": ["Yakıt depoları Willow ve Cedar içeride, batarya Flint nehrin üstünde.", "Die Treibstofflager Willow und Cedar im Hinterland, Batterie Flint am Fluss."], "The line is counting on you.": ["Hat sana güveniyor.", "Die Front zählt auf dich."],
+  "Both dumps are burning and the crossing is quiet.": ["İki depo da yanıyor, geçit sustu.", "Beide Lager brennen und am Übergang ist es still."], "The line around the port holds.": ["Limanın çevresindeki hat tutuyor.", "Die Front um den Hafen hält."],
+  "The enemy armour runs on those two dumps. Burn them and the push on the port stalls.": ["Düşman zırhı o iki depoyla yürüyor. Onları yak, limana yürüyüş durur.", "Die feindlichen Panzer leben von diesen zwei Lagern. Brenn sie nieder, und der Vorstoß auf den Hafen bleibt stecken."],
+  "Tanks facing Eighth Army": ["Sekizinci Ordu'nun karşısındaki tanklar", "Panzer vor der 8. Armee"], "A few fighters, flown hard.": ["Az sayıda avcı, ama sert uçuyorlar.", "Wenige Jäger, aber hart geflogen."], "Rockets for the battery and the tanks. Aim at the red lead ring.": ["Roketler batarya ve tanklar için. Kırmızı önleme halkasına nişan al.", "Raketen für die Batterie und die Panzer. Ziele auf den roten Vorhaltering."],
+  "US Air Force": ["ABD Hava Kuvvetleri", "US Air Force"],
   "W A S D / arrows": ["W A S D / ok tuşları", "W A S D / Pfeile"], "Climb, dive, bank left and right": ["Tırman, dal, sola ve sağa yat", "Steigen, sinken, links und rechts rollen"], "Space / click": ["Boşluk / tık", "Leertaste / Klick"], "Guns. Long bursts overheat the barrels": ["Toplar. Uzun atışlar namluyu ısıtır", "Bordwaffen. Lange Feuerstöße überhitzen die Rohre"],
   "War emergency power": ["Acil savaş gücü", "Notleistung"], "F / right click": ["F / sağ tık", "F / Rechtsklick"], "Fire a rocket": ["Roket at", "Rakete abfeuern"], "Rudder, for fine aim": ["Dümen, ince nişan için", "Seitenruder zum Feinzielen"], "Air brake, tightens the turn": ["Hava freni, dönüşü daraltır", "Luftbremse, engt die Kurve ein"],
   "Release a bomb at the dashed pipper": ["Kesik çizgili halkaya bomba bırak", "Bombe auf den gestrichelten Zielkreis werfen"], "Undercarriage: wheels down to land": ["İniş takımı: inmek için tekerleri aç", "Fahrwerk: zum Landen ausfahren"], "Chase, close and cockpit views": ["Takip, yakın ve kokpit bakışı", "Verfolger-, Nah- und Cockpitsicht"], "Pause": ["Duraklat", "Pause"],
@@ -1096,7 +1112,9 @@ const BRIEFS = [
   ["Düşman görev kuvvetini buldu. Kuzeyden üç bombardıman akını geliyor; her biri bir öncekinden büyük ve avcı korumalı. Bombardımancıları uçak gemisine varmadan durdur. Üç bomba isabetinde gemi kaybedilir.",
    "Der Feind hat den Verband gefunden. Drei Bomberangriffe kommen aus Norden, jeder größer als der vorige und jeder mit Jagdschutz. Halte die Bomber auf, bevor sie den Träger erreichen. Drei Bombentreffer und er ist verloren."],
   ["Üç orta bombardıman uçağı büyük yakıt deposuna gidiyor; depo artık yalnızca senin bombalarınla vurulamayacak kadar iyi korunuyor. Yanlarında kal ve avcıları uzak tut: depoyu bitirmek için iki bombardımancının hedefe varması gerek. Üçünü de kaybedersen sorti başarısız olur.",
-   "Drei mittlere Bomber fliegen das große Treibstofflager an, das inzwischen zu gut geschützt ist für deine Bomben allein. Bleib bei ihnen und halte die Jäger fern: Zwei Bomber müssen das Ziel erreichen, um es zu erledigen. Verlierst du alle drei, ist der Einsatz gescheitert."]
+   "Drei mittlere Bomber fliegen das große Treibstofflager an, das inzwischen zu gut geschützt ist für deine Bomben allein. Bleib bei ihnen und halte die Jäger fern: Zwei Bomber müssen das Ziel erreichen, um es zu erledigen. Verlierst du alle drei, ist der Einsatz gescheitert."],
+  ["Ağustos; limanın çevresindeki hat, kötü geçecek tek bir günde kırılacak durumda. İki yakıt deposu düşman zırhını besliyor, bir top bataryası da nehir geçidini tutuyor. Depoları yak, bataryayı sustur, sonra piste dön. Sekizinci Ordu her hedefin altındaki sırtları tanklara karşı tutuyor: roketlerin ve iki bomban onlar için. Nişangâh senin yerine önleme vermiyor: nişanı kırmızı önleme halkasına getir. Birkaç düşman avcısı hâlâ uçuyor; birinin arkana geçmesine izin verme.",
+   "August, und die Front um den Hafen ist einen schlechten Tag vom Zusammenbruch entfernt. Zwei Treibstofflager versorgen die feindlichen Panzer, und eine Geschützbatterie deckt den Flussübergang. Brenn die Lager nieder, bring die Batterie zum Schweigen und komm dann zur Piste zurück. Die 8. Armee hält die Höhen unter jedem Ziel gegen Panzer: Deine Raketen und beide Bomben sind für sie. Das Visier hält nicht für dich vor: Leg das Fadenkreuz auf den roten Vorhaltering. Ein paar Feindjäger fliegen noch; lass keinen hinter dich kommen."]
 ];
 document.documentElement.lang = LANGS[LI][0]; trTree(app, true);
 function fatal(msg) { const f = $('fatal'); f.hidden = false; f.textContent = 'The game could not start: ' + msg; }
@@ -1141,8 +1159,8 @@ function canvasTex(size, draw, repeat) {
 const RANKS = [[0, 'Pilot Officer'], [2500, 'Flying Officer'], [7000, 'Flight Lieutenant'], [14000, 'Squadron Leader'], [24000, 'Wing Commander'], [38000, 'Group Captain']];
 const DIFFS = [{ n: 'Rookie', note: 'forgiving', dmg: .6, hp: .8, turn: .85, sc: .75 }, { n: 'Veteran', note: 'standard', dmg: 1, hp: 1, turn: 1, sc: 1 }, { n: 'Ace', note: 'score ×1.5', dmg: 1.45, hp: 1.3, turn: 1.15, sc: 1.5 }];
 const UPG = { eng: ['Engine', 'More speed on emergency power, 4% a step'], arm: ['Airframe', 'Armour plate and sealed tanks, 12% less damage a step'], gun: ['Guns', 'Harder-hitting, cooler-running guns, 12% a step'], ord: ['Ordnance', 'Heavier rocket and bomb warheads, 15% a step'] };
-const COST = [300, 700, 1200], PAR = [365, 410, 455, 500, 320, 365, 335], SENS = [.72, 1, 1.3];
-const CAR = { xp: 0, rp: 0, up: { eng: 0, arm: 0, gun: 0, ord: 0 }, stars: [0, 0, 0, 0, 0, 0, 0], diff: 1, sens: 1, vol: 2, q: 1, plane: -1, paint: 0, own: [], mus: 1, voice: 1, aid: 1, fps: 0, coach: 1, ctl: 0, sh: 0, sp: 0 };
+const COST = [300, 700, 1200], PAR = [365, 410, 455, 500, 320, 365, 335, 470], SENS = [.72, 1, 1.3];
+const CAR = { xp: 0, rp: 0, up: { eng: 0, arm: 0, gun: 0, ord: 0 }, stars: [0, 0, 0, 0, 0, 0, 0, 0], diff: 1, sens: 1, vol: 2, q: 1, plane: -1, paint: 0, own: [], mus: 1, voice: 1, aid: 1, fps: 0, coach: 1, ctl: 0, sh: 0, sp: 0 };
 try { const j = JSON.parse(localStorage.getItem('windfall-career') || 'null'); if (j && typeof j === 'object') { if (Array.isArray(j.own)) CAR.own = j.own.filter(n => Number.isInteger(n) && n >= 4 && n < 9); for (const k of ['xp', 'rp', 'diff', 'sens', 'q', 'plane', 'paint', 'mus', 'voice', 'aid', 'fps', 'coach', 'ctl', 'sh', 'sp']) if (typeof j[k] === 'number' && isFinite(j[k])) CAR[k] = j[k]; if (j.up) for (const k in CAR.up) CAR.up[k] = clamp(j.up[k] | 0, 0, 3); if (Array.isArray(j.stars)) for (let i = 0; i < CAR.stars.length; i++) CAR.stars[i] = (j.stars[i] | 0) & 7; } } catch (e) {}
 CAR.diff = clamp(CAR.diff | 0, 0, 2); CAR.sens = clamp(CAR.sens | 0, 0, 2); CAR.vol = CAR.vol == null ? 2 : clamp(CAR.vol | 0, 0, 2); CAR.q = CAR.q ? 1 : 0; CAR.mus = CAR.mus ? 1 : 0; CAR.voice = CAR.voice ? 1 : 0; CAR.aid = CAR.aid ? 1 : 0; CAR.fps = CAR.fps ? 1 : 0; CAR.paint = clamp(CAR.paint | 0, 0, 6); CAR.plane = Number.isInteger(CAR.plane) && (CAR.plane < 4 || CAR.plane > 8 || CAR.own.includes(CAR.plane)) ? clamp(CAR.plane, -1, 11) : -1;
 CAR.load = clamp(CAR.load | 0, 0, 3); CAR.night = CAR.night ? 1 : 0; CAR.coach = clamp(CAR.coach | 0, 0, 2);
@@ -1273,6 +1291,29 @@ MISSIONS.push(
   special(2, { tab: 'Escort', code: 'Operation Mistral', mode: 'escort', targets: [{ kind: 'depot', isl: 0, name: 'OLIVE', hp: 2600 }],
     brief: 'Three medium bombers are going for the big fuel depot, which is now too well protected for your own bombs alone. Stay with them and keep the fighters off: two bombers must reach the target to finish it. Lose all three and the sortie fails.',
     intro: 'the bombers are ahead of you and low on patience. Stay close. Fighters will come for them, not for you.', win: 'The depot is a column of smoke and the bombers are on their way home, thanks to you.' }));
+// the picture briefing of each sortie: the one order, and what else is worth a pass. The tip is the one in ORDERS.
+[{ order: 'Knock out the three radar stations.', also: ['+ Tanks', '+ Infantry camps'] }, { order: 'Silence both batteries and the radar post.', also: ['+ Tanks', '+ E-boats'] },
+  { order: 'Sink both freighters and burn the depot.', also: ['+ Tanks'] }, { order: 'Destroy the radar, the battery, the fuel dump and the cruiser.', also: ['+ Tanks'] },
+  { order: 'Shoot down eight fighters.', also: [], fight: 'Fighters: medium' }, { order: 'Stop three bomber raids before they reach the carrier.', also: ['+ Escort fighters'], fight: 'Fighters: medium' },
+  { order: 'Bring two of the three bombers to the depot.', also: [], fight: 'Fighters: medium' }].forEach((v, i) => { MISSIONS[i].vis = v; });
+// 1950: a second campaign on the same board, open once the four theatres are flown. Propeller types only, all of them already in the park.
+MISSIONS.push({ tab: 'Pusan', era: 1950, vis: { order: 'Burn both fuel dumps and silence the battery.', also: ['+ Tanks', '+ Infantry camps'], tip: 'Rockets for the battery and the tanks.' }, code: 'Operation Breakwater', theatre: 'Korea', year: 1950, craft: 'F-51D Mustang · US Air Force', cs: 'Harbor Lead', ctl: 'Lighthouse', home: 'flotilla', homeName: 'FLOTILLA',
+    brief: 'August, and the line around the port is one bad day from breaking. Two fuel dumps feed the enemy armour and a gun battery covers the river crossing. Burn the dumps, silence the battery, then come home to the strip. Eighth Army is holding the ridges below each target against tanks: your rockets and both bombs are for them. The gunsight does not lead for you: put the reticle on the red lead ring. A few enemy fighters are still flying; do not let one get behind you.',
+    intro: 'you are off the strip. Fuel dumps Willow and Cedar inland, battery Flint on the river. The line is counting on you.',
+    win: 'Both dumps are burning and the crossing is quiet. The line around the port holds.',
+    keys: ['fly', 'gun', 'rkt', 'bomb', 'rud', 'brk', 'wep', 'gear', 'cam', 'pause'], fresh: [], patrol: 2,
+    flight: 4, v0: 88, vmax: 136, assist: 0, gun: { name: '.50 cal', dmg: 11, cd: .075, heat: .022, speed: 500, size: 1 }, rockets: 6, bombs: 2,
+    player: { model: 'p51', top: '#b9bfc4', top2: '#b9bfc4', under: '#c9ced2', nose: '#2c3a66', spin: '#c9a227', radial: false, mark: 'us', jacket: '#7a5433', metal: true },
+    foe: { skin: { model: 'yak9', top: '#5d6b4a', top2: '#46523c', under: '#9fb6c4', nose: '#5d6b4a', spin: '#b62f29', radial: false, mark: 'kp', jacket: '#4a3a2a' }, hp: 36, turn: 1.0, v: [80, 90], cone: .976, spread: .03, dmg: 6, flak: 8.5, flakCd: 1.0 },
+    waves: { seen: [2, 0], steps: [[2, 1], [3, 1]], last: [3, 0] },
+    islands: [{ x: -1150, z: -1500, r: 900, h: 150, pad: 1 }, { x: 1150, z: -1750, r: 880, h: 170, pad: 1 }, { x: 150, z: -250, r: 520, h: 90, pad: 1 }, { x: -2250, z: 350, r: 380, h: 80 }, { x: 2150, z: 250, r: 340, h: 70 }, { x: -550, z: 1150, r: 220, h: 40 }],
+    targets: [{ kind: 'depot', isl: 0, name: 'WILLOW', hp: 400 }, { kind: 'depot', isl: 1, name: 'CEDAR', hp: 400 }, { kind: 'battery', isl: 2, name: 'FLINT', hp: 380 }],
+    front: { ally: 'us', foe: 'kp', men: 'Eighth Army', armour: .3, tankHp: 130, sites: [{ isl: 0, off: 0, village: 1, crash: 1 }, { isl: 1, off: .2, village: -1 }, { isl: 2, off: -.25 }] },
+    start: [0, 200, 2700], ship: [650, 2350],
+    env: { hz: '#e6dcc0', zn: '#5f8fc4', sun: [.2, .8, -.5], sunC: '#fff3d6', sunI: 2.8, hemi: ['#d4e0ee', '#6f7350', 1.1], fog: [800, 8200], deep: '#1d4a5c', shal: '#5fa89a', exp: 1.0,
+      clouds: { n: 34, c: '#f6efe2', y: [400, 640], op: .88 }, land: { sand: '#cdbd8c', grass: '#7c9a4a', dark: '#4b6a3a', rock: '#8d806a', tree: '#35532f', trees: 1600, mud: '#8a7350', wall: '#c9bfa6', roof: '#6f6a60', church: 0 } } });
+// a later campaign opens when the four theatres are flown
+const locked = i => !!MISSIONS[i].era && ![0, 1, 2, 3].every(k => done.includes(k)), nextOk = i => i < MISSIONS.length - 1 && !locked(i + 1);
 MISSIONS.forEach((m, i) => { DICT[m.brief] = BRIEFS[i]; });
 // the aircraft park: the four mission types are free, the rest are bought with requisition points
 const PLANES = [
@@ -1337,29 +1378,84 @@ const ORDERS = [
   { why: 'The ships at anchor cover the enemy retreat. Break them and the coast is ours.', second: ['Tanks dug in on the slope'], foe: 'Veteran fighters.', tip: 'Aim at the red lead ring. Rockets for the battery, bombs for the cruiser.' },
   { why: 'The enemy fighter force on this coast is to be worn down before the next operation.', second: [], foe: 'Fighters, three at a time.', tip: 'Stay with your wingman and keep your speed. Do not turn with three at once.' },
   { why: 'Lose the carrier and there is no deck to come home to.', second: ['The escorting fighters'], foe: 'Bombers with fighter cover, from the north.', tip: 'Bombers first. Hit them from above before they reach the ships.' },
-  { why: 'The depot is now too well protected for fighter-bombers. The bombers can finish it, if they arrive.', second: ['Fighters that break away'], foe: 'Fighters going for the bombers.', tip: 'Stay close to the bombers. Do not chase a fighter that runs.' }
+  { why: 'The depot is now too well protected for fighter-bombers. The bombers can finish it, if they arrive.', second: ['Fighters that break away'], foe: 'Fighters going for the bombers.', tip: 'Stay close to the bombers. Do not chase a fighter that runs.' },
+  { why: 'The enemy armour runs on those two dumps. Burn them and the push on the port stalls.', second: ['Tanks facing Eighth Army', 'Infantry camps behind the line'], foe: 'A few fighters, flown hard.', tip: 'Rockets for the battery and the tanks. Aim at the red lead ring.' }
 ];
 const KIND_N = { radar: 'Radar station', battery: 'Gun battery', depot: 'Fuel depot', freighter: 'Freighter', cruiser: 'Cruiser' };
 const mainGoals = m => (m.mode === 'dogfight' ? ['Shoot down eight fighters'] : m.mode === 'defend' ? ['Stop three bomber raids', 'Keep the carrier afloat'] : m.mode === 'escort' ? ['Bring two of the three bombers to the depot'] : m.targets.map(t => KIND_N[t.kind] + ' · ' + t.name));
 const flakWord = m => (m.mode === 'dogfight' || m.mode === 'defend' ? 'Flak: none' : m.foe.flak >= 9 ? 'Flak: heavy' : m.foe.flak >= 7.5 ? 'Flak: medium' : 'Flak: light');
+const fightWord = m => { const n = Math.max(m.waves.last[0], ...m.waves.steps.map(q => q[0])); return n >= 5 ? 'Fighters: heavy' : n >= 4 ? 'Fighters: medium' : 'Fighters: light'; };
+// the picture briefing (sorties marked vis): one order, the map, and badges for what is up there. The reasons come over the radio.
+function briefChips() {
+  const el = $('m-chips'), b = ORDERS[mIdx] || ORDERS[0]; $('m-brf').parentNode.classList.toggle('vis', !!M.vis); el.hidden = !M.vis; if (!M.vis) { el.innerHTML = ''; return; }
+  const hot = w => /heavy|medium/.test(w) ? ' class="hot"' : '';
+  el.innerHTML = [M.vis.fight || fightWord(M), flakWord(M)].map(w => '<span' + hot(w) + '>' + w + '</span>').join('') + (M.vis.also || b.second).map(t => '<span class="opt">' + t + '</span>').join('') + '<span class="tip">' + (M.vis.tip || b.tip) + '</span>';
+}
 function briefHtml() {
   const f = FACTIONS[M.f], h = f.brief, b = ORDERS[mIdx] || ORDERS[0], ul = a => '<ul>' + a.map(t => '<li>' + t + '</li>').join('') + '</ul>';
+  if (M.vis) return '<div class="side"><i class="fmark ' + M.f + '">' + f.glyph + '</i><span>' + f.n + '</span></div><p class="order">' + M.vis.order + '</p>';
   return '<div class="side"><i class="fmark ' + M.f + '">' + f.glyph + '</i><span>' + f.n + '</span></div><h3>' + h[0] + '</h3><p>' + b.why + '</p><h3>' + h[1] + '</h3>' + ul(mainGoals(M)) + (b.second.length ? '<h3>' + h[2] + '</h3>' + ul(b.second) : '') +
     '<h3>' + h[3] + '</h3><p>' + b.foe + '</p><p>' + flakWord(M) + '</p><h3>' + h[4] + '</h3><p>' + b.tip + '</p><p class="sign">' + h[5] + '</p>';
 }
 /* the sortie on a square of paper: the islands, the targets by name and the way home */
+/* the chart in the orders is painted from the terrain itself: height tints in the colours of the theatre, washed out toward the paper, with hill shading,
+   contour lines and a coastline. It is worked out once for a sortie and kept. */
+const MAPC = { key: '', cv: null };
+const hex3 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], PAPER3 = [231, 220, 192], soft3 = (h, t) => hex3(h).map((v, q) => v + (PAPER3[q] - v) * t);
+function briefLand(x0, z0, span, W) {
+  const key = [mIdx, isleWorld, Math.round(x0), Math.round(z0), Math.round(span), Math.round(PAD.x), Math.round(PAD.z)].join('|'); if (MAPC.key === key) return MAPC.cv;
+  const cv = MAPC.cv || document.createElement('canvas'); cv.width = cv.height = W; const g = cv.getContext('2d'), im = g.createImageData(W, W), d = im.data, H = new Float32Array(W * W), L = M.env.land, px = span / W;
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) H[j * W + i] = heightAt(x0 + (i + .5) * px, z0 + (j + .5) * px);
+  const hi = Math.max(60, ...ISL.map(q => q.h)), step = hi > 140 ? 40 : 30;
+  const stops = [[0, soft3(L.sand, .2)], [.05, soft3(L.sand, .2)], [.13, soft3(L.grass, .3)], [.5, soft3(L.dark, .38)], [.82, soft3(L.rock, .3)], [1, soft3(L.snow || L.rock, L.snow ? .05 : .15)]];
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    const o = j * W + i, h = H[o]; if (h <= 0) continue; // the sea stays clear
+    const t = Math.min(1, h / hi); let a = stops[0], b = stops[stops.length - 1]; for (let q = 1; q < stops.length; q++) if (t <= stops[q][0]) { a = stops[q - 1]; b = stops[q]; break; }
+    const f = (t - a[0]) / Math.max(1e-6, b[0] - a[0]), hr = H[o + (i < W - 1 ? 1 : 0)], hd = H[o + (j < W - 1 ? W : 0)], hl = H[o - (i ? 1 : 0)], hu = H[o - (j ? W : 0)];
+    let sh = 1 + clamp(((hr - hl) + (hd - hu)) / px * .2, -.28, .24); // lit from the north-west
+    const c = Math.floor(h / step); if (c !== Math.floor(hr / step) || c !== Math.floor(hd / step)) sh *= .8; // a contour line
+    if (hr <= 0 || hd <= 0 || hl <= 0 || hu <= 0) sh = .4; // the coastline
+    for (let q = 0; q < 3; q++) d[o * 4 + q] = clamp((a[1][q] + (b[1][q] - a[1][q]) * f) * sh, 0, 255); d[o * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); MAPC.key = key; MAPC.cv = cv; return cv;
+}
 function briefMap() {
-  const c = $('m-map'), g = c.getContext('2d'), W = c.width, pts = M.islands.map(q => [q.x, q.z, q.r]).concat([[PAD.x, PAD.z, 60]], M.targets.filter(t => t.at).map(t => [t.at[0], t.at[1], 60]));
+  const c = $('m-map'), g = c.getContext('2d'), W = c.width, INK = '#29281f', RED = '#a8372b', pts = ISL.map(q => [q.x, q.z, q.r * .86]).concat([[PAD.x, PAD.z, 280]], M.targets.filter(t => t.at).map(t => [t.at[0], t.at[1], 160]));
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of pts) { x0 = Math.min(x0, q[0] - q[2]); x1 = Math.max(x1, q[0] + q[2]); z0 = Math.min(z0, q[1] - q[2]); z1 = Math.max(z1, q[1] + q[2]); }
-  const k = (W - 56) / Math.max(x1 - x0, z1 - z0), ox = W / 2 - (x0 + x1) / 2 * k, oz = W / 2 - (z0 + z1) / 2 * k, X = x => ox + x * k, Z = z => oz + z * k;
-  g.clearRect(0, 0, W, W); g.strokeStyle = 'rgba(41,40,31,.12)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * W / 4, 0); g.lineTo(i * W / 4, W); g.moveTo(0, i * W / 4); g.lineTo(W, i * W / 4); g.stroke(); }
-  for (const q of M.islands) { g.beginPath(); g.arc(X(q.x), Z(q.z), q.r * k, 0, 7); g.fillStyle = 'rgba(71,85,47,.32)'; g.fill(); g.strokeStyle = 'rgba(41,40,31,.5)'; g.lineWidth = 1.5; g.stroke(); }
-  g.font = '700 22px ' + getComputedStyle(document.body).getPropertyValue('--f-hud'); g.textBaseline = 'middle';
-  const tag = (x, y, s, col) => { const w = g.measureText(s).width, left = x + 14 + w > W - 4; g.fillStyle = col; g.fillText(s, left ? x - 14 - w : x + 14, y); };
-  M.targets.forEach(t => { const q = t.at ? { x: t.at[0], z: t.at[1] } : M.islands[t.isl], x = X(q.x), y = Z(q.z); g.strokeStyle = '#a8372b'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 8, y - 8); g.lineTo(x + 8, y + 8); g.moveTo(x + 8, y - 8); g.lineTo(x - 8, y + 8); g.stroke(); tag(x, y, t.name, '#a8372b'); });
-  if (CAR.sk.tac >= 1 || worn('k') === 10) for (const S of SITES) { const x = X(S.cx), y = Z(S.cz); g.fillStyle = '#b07a1e'; g.fillRect(x - 6, y - 6, 12, 12); }
-  const hx = X(PAD.x), hy = Z(PAD.z); g.strokeStyle = '#29281f'; g.lineWidth = 3; g.beginPath(); g.arc(hx, hy, 9, 0, 7); g.stroke(); g.fillStyle = '#29281f'; g.beginPath(); g.arc(hx, hy, 3, 0, 7); g.fill(); tag(hx, hy, tr(PAD.name), '#29281f');
-  g.fillStyle = 'rgba(41,40,31,.6)'; g.fillText('N', W - 26, 34); g.beginPath(); g.moveTo(W - 20, 6); g.lineTo(W - 26, 20); g.lineTo(W - 14, 20); g.fill();
+  const span = Math.max(x1 - x0, z1 - z0) * 1.06, X0 = (x0 + x1) / 2 - span / 2, Z0 = (z0 + z1) / 2 - span / 2, k = W / span, X = x => (x - X0) * k, Z = z => (z - Z0) * k, land = briefLand(X0, Z0, span, W);
+  const sea = soft3(M.env.shal, .55); g.setLineDash([]); g.fillStyle = 'rgb(' + sea.map(Math.round) + ')'; g.fillRect(0, 0, W, W);
+  g.save(); g.shadowColor = 'rgba(236,236,216,.95)'; g.shadowBlur = 18; g.drawImage(land, 0, 0); g.restore(); g.drawImage(land, 0, 0); // pale shallows round every shore
+  g.strokeStyle = 'rgba(41,40,31,.13)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * W / 4, 0); g.lineTo(i * W / 4, W); g.moveTo(0, i * W / 4); g.lineTo(W, i * W / 4); g.stroke(); }
+  const F1 = '700 22px ' + getComputedStyle(document.body).getPropertyValue('--f-hud'), F2 = getComputedStyle(document.body).getPropertyValue('--f-type'); g.font = F1; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const tag = (x, y, s, col, off) => { const w = g.measureText(s).width, left = x + off + w > W - 6, tx = left ? x - off - w : x + off; g.strokeStyle = 'rgba(236,228,204,.9)'; g.lineWidth = 5; g.strokeText(s, tx, y); g.fillStyle = col; g.fillText(s, tx, y); };
+  const mid = (x, y, s, col) => { const w = g.measureText(s).width, tx = clamp(x - w / 2, 8, W - 8 - w); g.strokeStyle = 'rgba(236,228,204,.9)'; g.lineWidth = 5; g.strokeText(s, tx, y); g.fillStyle = col; g.fillText(s, tx, y); };
+  const hx = X(PAD.x), hy = Z(PAD.z), spots = M.targets.map(t => { const q = t.at ? { x: t.at[0], z: t.at[1] } : M.islands[t.isl]; return { t, x: X(q.x), y: Z(q.z) }; });
+  if (spots.length) { // the route: out to the nearest target, round the rest, and home
+    const left = spots.slice(), leg = [[hx, hy]]; while (left.length) { const p = leg[leg.length - 1]; left.sort((a, b) => Math.hypot(a.x - p[0], a.y - p[1]) - Math.hypot(b.x - p[0], b.y - p[1])); const n = left.shift(); leg.push([n.x, n.y]); }
+    g.lineWidth = 2.5; g.setLineDash([9, 7]); g.strokeStyle = 'rgba(41,40,31,.75)'; g.beginPath(); leg.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke();
+    g.strokeStyle = 'rgba(41,40,31,.3)'; g.beginPath(); g.moveTo(leg[leg.length - 1][0], leg[leg.length - 1][1]); g.lineTo(hx, hy); g.stroke(); g.setLineDash([]);
+  }
+  if (M.mode === 'defend') { const ay = Math.max(54, hy - 190); g.strokeStyle = RED; g.fillStyle = RED; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.moveTo(hx, ay); g.lineTo(hx, hy - 40); g.stroke(); g.setLineDash([]); g.beginPath(); g.moveTo(hx, hy - 26); g.lineTo(hx - 9, hy - 44); g.lineTo(hx + 9, hy - 44); g.fill(); mid(hx, ay - 16, tr('Bombers inbound'), RED); }
+  if (CAR.sk.tac >= 1 || worn('k') === 10) for (const S of SITES) { const x = X(S.cx), y = Z(S.cz); g.fillStyle = '#b07a1e'; g.fillRect(x - 6, y - 6, 12, 12); g.strokeStyle = INK; g.lineWidth = 1.5; g.strokeRect(x - 6, y - 6, 12, 12); }
+  g.save(); g.translate(hx, hy); g.rotate(-PAD.yaw); g.fillStyle = INK; // home: the strip to scale, or the carrier's deck
+  if (PAD.carrier) { g.beginPath(); g.moveTo(0, -16); g.lineTo(5, -9); g.lineTo(5, 14); g.lineTo(-5, 14); g.lineTo(-5, -9); g.closePath(); g.fill(); g.strokeStyle = 'rgba(236,228,204,.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8); g.lineTo(0, 11); g.stroke(); }
+  else { const hl = Math.max(15, PAD.hl * k), hw = Math.max(3.5, PAD.hw * k); g.fillRect(-hw, -hl, hw * 2, hl * 2); g.strokeStyle = 'rgba(236,228,204,.9)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(0, -hl + 3); g.lineTo(0, hl - 3); g.stroke(); g.setLineDash([]); }
+  g.restore(); tag(hx, hy, tr(PAD.name), INK, 16);
+  const glyph = { // what each target is, drawn small in its ring
+    radar: () => { g.beginPath(); g.moveTo(0, 7); g.lineTo(0, -1); g.moveTo(-4, 7); g.lineTo(4, 7); g.stroke(); g.beginPath(); g.arc(0, -3, 5.5, Math.PI * .1, Math.PI * .9); g.stroke(); },
+    battery: () => { g.fillRect(-6, 1, 9, 5); g.beginPath(); g.moveTo(-1, 2); g.lineTo(7, -6); g.stroke(); },
+    depot: () => { for (const [x, y] of [[-4, 3], [4, 3], [0, -4]]) { g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill(); } },
+    freighter: () => { g.beginPath(); g.moveTo(-8, 0); g.lineTo(8, 0); g.lineTo(5, 5); g.lineTo(-6, 5); g.closePath(); g.fill(); g.fillRect(-2, -5, 4, 5); },
+    cruiser: () => { g.beginPath(); g.moveTo(-9, 1); g.lineTo(9, 1); g.lineTo(6, 5); g.lineTo(-7, 5); g.closePath(); g.fill(); g.fillRect(-3, -4, 5, 5); g.beginPath(); g.moveTo(2, -2); g.lineTo(8, -5); g.stroke(); }
+  };
+  for (const q of spots) {
+    g.fillStyle = '#f1e9d2'; g.strokeStyle = RED; g.lineWidth = 2.5; g.beginPath(); g.arc(q.x, q.y, 14, 0, 7); g.fill(); g.stroke();
+    g.save(); g.translate(q.x, q.y); g.fillStyle = RED; g.lineWidth = 2; g.lineCap = 'round'; (glyph[q.t.kind] || glyph.depot)(); g.restore();
+    g.font = F1; if (!M.vis) { tag(q.x, q.y, q.t.name, RED, 20); continue; }
+    const ly = q.y > W - 70 ? q.y - 47 : q.y + 30; mid(q.x, ly, q.t.name, RED); g.font = '400 15px ' + F2; mid(q.x, ly + 19, tr(KIND_N[q.t.kind]), INK); g.font = F1; // on the big chart: the name and the kind, under the ring
+  }
+  g.fillStyle = 'rgba(41,40,31,.75)'; g.strokeStyle = 'rgba(236,228,204,.9)'; g.lineWidth = 4; g.strokeText('N', W - 28, 38); g.fillText('N', W - 28, 38); g.beginPath(); g.moveTo(W - 21, 8); g.lineTo(W - 28, 24); g.lineTo(W - 14, 24); g.fill();
+  g.strokeStyle = 'rgba(41,40,31,.55)'; g.lineWidth = 2; g.strokeRect(5, 5, W - 10, W - 10);
 }
 /* paint goes over whatever type is flown; like the last three types it is opened by stars (sorties and campaign together), never bought */
 const PAINTS = [
@@ -1607,9 +1703,11 @@ function buildTerrain(L) {
   if (hmapTex) hmapTex.dispose();
   hmapTex = new T.DataTexture(data, S, S, T.LuminanceFormat); hmapTex.minFilter = hmapTex.magFilter = T.LinearFilter; hmapTex.needsUpdate = true; U.hmap.value = hmapTex;
 }
-const CLOUDM = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: puffTex }, dim: { value: new T.Color(1, 1, 1) } },
-  vertexShader: 'attribute vec3 off; attribute vec3 sz; attribute vec4 tint; varying vec2 vUv; varying vec4 vTint; void main() { vUv = uv; vTint = tint; vec4 mv = modelViewMatrix * vec4(off, 1.0); vec2 p = position.xy * sz.xy; float c = cos(sz.z), s = sin(sz.z); mv.xy += vec2(p.x * c - p.y * s, p.x * s + p.y * c); gl_Position = projectionMatrix * mv; }',
-  fragmentShader: 'uniform sampler2D map; uniform vec3 dim; varying vec2 vUv; varying vec4 vTint; void main() { gl_FragColor = vec4(vTint.rgb * dim, texture2D(map, vUv).a * vTint.a); \n#include <encodings_fragment>\n }' });
+/* each puff is lit from the sun's side and blue-grey on the other, with a little of the sun's own colour in the light; within 190 m of the camera it thins to nothing,
+   so flying through one never pops. sunV is the sun's direction in view space, set every frame. */
+const CLOUDM = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: puffTex }, dim: { value: new T.Color(1, 1, 1) }, sunV: { value: new V3(0, 1, 0) }, sunC: { value: new T.Color(1, 1, 1) } },
+  vertexShader: 'attribute vec3 off; attribute vec3 sz; attribute vec4 tint; varying vec2 vUv; varying vec4 vTint; varying vec2 vP; varying float vD; void main() { vUv = uv; vTint = tint; vec4 mv = modelViewMatrix * vec4(off, 1.0); vec2 p = position.xy * sz.xy; float c = cos(sz.z), s = sin(sz.z); vP = vec2(position.x * c - position.y * s, position.x * s + position.y * c); mv.xy += vec2(p.x * c - p.y * s, p.x * s + p.y * c); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform sampler2D map; uniform vec3 dim; uniform vec3 sunV; uniform vec3 sunC; varying vec2 vUv; varying vec4 vTint; varying vec2 vP; varying float vD; void main() { vec3 n = normalize(vec3(vP * 2.0, 0.55)); float l = smoothstep(0.15, 0.85, dot(n, sunV) * 0.5 + 0.5); vec3 c = vTint.rgb * mix(vec3(0.68, 0.74, 0.86), vec3(1.14, 1.12, 1.08), l) + sunC * (0.05 * l * l); gl_FragColor = vec4(c * dim, texture2D(map, vUv).a * vTint.a * smoothstep(30.0, 190.0, vD)); \n#include <encodings_fragment>\n }' });
 let cloudMesh = null, SCEN = null, detail = 1;
 function buildClouds(C) {
   const base = col(C.c).lerp(col('#c5bfb1'), .14), n = Math.round(C.n * (lite() ? .6 : 1)) * 7, off = new Float32Array(n * 3), sz = new Float32Array(n * 3), tint = new Float32Array(n * 4); let i = 0;
@@ -1790,6 +1888,7 @@ function insignia(type, size) { // flat decal in the XY plane, facing +Z
   else if (type === 'jp') { disc(1, '#f1efe6'); disc(.86, '#b3231f'); }
   else if (type === 'de') { bar(2.1, .78, '#f1efe6'); bar(2.1, .78, '#f1efe6', Math.PI / 2); bar(1.95, .5, '#131414'); bar(1.95, .5, '#131414', Math.PI / 2); }
   else if (type === 'it') { disc(1, '#f1efe6'); for (const x of [-.4, 0, .4]) { const m = mesh(new T.PlaneGeometry(.17 * size, 1.3 * size), flat('#131414'), x * size, 0, z + .006); g.add(m); } }
+  else if (type === 'kp') { disc(1, '#b3231f'); disc(.86, '#f1efe6'); disc(.78, '#22408a'); disc(.62, '#f1efe6'); g.add(mesh(star(size * .58, .4), flat('#b3231f'), 0, 0, z += .006)); }
   else if (type === 'su') { g.add(mesh(star(size * 1.12, .4), flat('#f1efe6'), 0, 0, z += .006)); g.add(mesh(star(size * .94, .4), flat('#c0241f'), 0, 0, z += .006)); }
   return sunShade(g);
 }
@@ -1970,7 +2069,7 @@ function buildWarbird(c, own) { // nose along -Z; own = the player's aircraft, w
 }
 /* real aircraft models: converted offline into models/<name>/<name>.json, already in this frame (nose along -Z, propeller hub on the axis).
    The built-in shape above stays as the fallback until the file has arrived, and for every type without a model. */
-const MODELS = {}, MODELQ = {}, FOEMODEL = { jp: 'zero', de: 'bf109' };
+const MODELS = {}, MODELQ = {}, FOEMODEL = { jp: 'zero', de: 'bf109', kp: 'yak9' };
 for (const m of MISSIONS) if (m.foe && m.foe.skin && FOEMODEL[m.foe.skin.mark]) m.foe.skin.model = FOEMODEL[m.foe.skin.mark];
 function loadModel(name) {
   if (MODELQ[name]) return; MODELQ[name] = 1;
@@ -2202,7 +2301,7 @@ const ARMY = {
   us: { a: '#5a6140', b: '#474d34', inf: '#737a55', mark: '#e8e8e0' }, jp: { a: '#8b7d4c', b: '#566038', inf: '#9c9163', mark: '#b3261e' },
   uk: { a: '#6a6848', b: '#4d4c38', inf: '#8a8059', mark: '#e8e8e0' }, de: { a: '#8f8767', b: '#5b6150', inf: '#6d736b', mark: '#1c1c1c' },
   it: { a: '#b8a36f', b: '#77794d', inf: '#8f927c', mark: '#e8e8e0' }, su: { a: '#46583b', b: '#35432f', inf: '#8b7f5d', mark: '#c22a22' },
-  dw: { a: '#d5d8d6', b: '#8f8767', inf: '#b9beb9', mark: '#1c1c1c' }
+  dw: { a: '#d5d8d6', b: '#8f8767', inf: '#b9beb9', mark: '#1c1c1c' }, kp: { a: '#4f5c3c', b: '#3a4530', inf: '#8f8458', mark: '#c22a22' }
 };
 let HN = 301; let HG = null, SITES = [];
 function groundAt(x, z) { // height of the rendered terrain mesh, so that things sit on it exactly
@@ -3168,7 +3267,7 @@ function updatePlayer(dt) {
   if (bst && P.wep > .75) shake = Math.max(shake, (P.wep - .75) * .5); if (P.wepHot) { P.wepS = (P.wepS || 0) - dt; if (P.wepS <= 0) { P.wepS = .09; spawnFx(_c.copy(P.pos).addScaledVector(P.fwd, 3), rand(1.6, 2.6), 'rtrail'); } }
   const sens = SENS[CAR.sens], lc = P.gear && P.autoUp; // wheels down: gentler controls for the approach
   // the airframe: every type turns best near its own corner speed, stalls sooner the harder it is pulled, and flies worse when shot up
-  const A = PM.aero || AERO[[0, 1, 2, 3, 1, 0, 2][mIdx] || 0], NMAX = 2.1, vs = 47 * Math.sqrt(1.42 / A[0]), vc = vs * Math.sqrt(NMAX); // stall speed from the lift of the wing; corner speed is where that lift first reaches the most the airframe is pulled to
+  const A = PM.aero || AERO[[0, 1, 2, 3, 1, 0, 2, 8][mIdx] || 0], NMAX = 2.1, vs = 47 * Math.sqrt(1.42 / A[0]), vc = vs * Math.sqrt(NMAX); // stall speed from the lift of the wing; corner speed is where that lift first reaches the most the airframe is pulled to
   const dmgK = PK.dk + (1 - PK.dk) * clamp(P.hp / 60, 0, 1), fT = v => (v < vc ? v / (vs * vs) : NMAX / vc * Math.pow(vc / v, .8)); // turn rate: held back by lift below the corner speed, by the load limit above it
   const ld = 1 + Math.abs(input.y) * .35 + Math.abs(P.roll) * .22, vsE = vs * (1 + (Math.sqrt(ld) - 1) * (fl >= 4 ? 1 : .5)); // stall speed, and what the load makes of it
   const mush = fl >= 3 && !P.gear ? clamp((P.speed - vsE * .92) / (vsE * .3), .4 + PK.auth, 1) : 1; P.vc = vc;
@@ -4014,9 +4113,9 @@ function duelSend() { // hits ride along with the position beat
 function show(id) { for (const s of ['s-menu', 's-pause', 's-end', 's-hangar', 's-rank', 's-duel', 's-online', 's-camp', 's-log', 's-fb', 's-pilot', 's-ctl', 's-drill']) $(s).hidden = s !== id; $('hud').classList.toggle('on', state === 'play'); $('touch').hidden = !(touchMode && state === 'play'); if (state !== 'play') { $('vig').style.opacity = 0; $('gloc').style.opacity = 0; } }
 function fillBoard() {
   $('m-intro').hidden = done.length > 0; $('comp').classList.toggle('later', !NET.me && done.length === 0);
-  $('m-pick').innerHTML = MISSIONS.map((m, i) => '<label><input type="radio" name="sortie" id="s-' + i + '" value="' + i + '"' + (i === mIdx ? ' checked' : '') + '><span>' + (i + 1) + ' · ' + m.tab + '<small>' + (CAR.stars[i] ? '★★★'.slice(0, bits(CAR.stars[i])) + '☆☆☆'.slice(0, 3 - bits(CAR.stars[i])) : m.year) + '</small></span></label>').join('');
+  $('m-pick').innerHTML = MISSIONS.map((m, i) => '<label' + (m.era ? ' class="era' + (locked(i) ? ' shut' : '') + '"' : '') + '><input type="radio" name="sortie" id="s-' + i + '" value="' + i + '"' + (i === mIdx ? ' checked' : '') + (locked(i) ? ' disabled' : '') + '><span>' + (i + 1) + ' · ' + m.tab + '<small>' + (locked(i) ? 'Locked' : CAR.stars[i] ? '★★★'.slice(0, bits(CAR.stars[i])) + '☆☆☆'.slice(0, 3 - bits(CAR.stars[i])) : m.year) + '</small></span></label>').join('');
   MISSIONS.forEach((m, i) => { $('s-' + i).onchange = () => { DUEL.on = false; loadMission(i); fillBoard(); }; });
-  $('m-no').textContent = 'Mission orders no. ' + (mIdx + 1); $('m-when').textContent = M.theatre + ' · ' + M.year; $('m-title').textContent = M.code; $('m-brief').textContent = M.brief; $('m-brf').innerHTML = briefHtml(); briefMap(); fillKit(); $('m-stamp').textContent = done.includes(mIdx) ? 'Flown' : 'Restricted';
+  $('m-no').textContent = 'Mission orders no. ' + (mIdx + 1); $('m-when').textContent = M.theatre + ' · ' + M.year; $('m-title').textContent = M.code; $('m-brief').textContent = M.brief; $('m-brf').innerHTML = briefHtml(); briefChips(); briefMap(); fillKit(); $('m-stamp').textContent = done.includes(mIdx) ? 'Flown' : 'Restricted';
   if (touchMode || MOBILE) $('m-keys').innerHTML = '<dt>Aircraft</dt><dd>' + craftName() + '</dd>' + [['Left thumb', KEY.fly[1]], ['FIRE', KEY.gun[1]], ['BOOST', KEY.wep[1]]].concat(M.rockets ? [['RKT', KEY.rkt[1]]] : [], M.bombs ? [['BOMB', KEY.bomb[1]]] : [], [['GEAR', KEY.gear[1]], ['SLOW', 'Close the throttle: slower for the approach, tighter in the turn'], ['VIEW', KEY.cam[1]]]).map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('');
   else $('m-keys').innerHTML = '<dt>Aircraft</dt><dd>' + craftName() + '</dd>' + M.keys.map(k => '<dt' + (M.fresh.includes(k) ? ' class="new"' : '') + '>' + KEY[k][0] + '</dt><dd>' + KEY[k][1] + (M.fresh.includes(k) ? ' <span class="new">(new)</span>' : '') + '</dd>').join('') + '<dt>Touch</dt><dd>Left thumb flies; FIRE, BOOST' + (M.rockets ? ', RKT' : '') + (M.bombs ? ', BOMB' : '') + ' and GEAR on the right</dd>';
   $('p-cs').textContent = M.cs;
@@ -4195,7 +4294,7 @@ function drillEnd() {
 }
 function finish() {
   if (DRILL.on) return drillEnd();
-  endBan(); hush(); state = 'end'; let best = null; const bk = 'windfall-best-m' + mIdx, lastM = mIdx === MISSIONS.length - 1;
+  endBan(); hush(); state = 'end'; let best = null; const bk = 'windfall-best-m' + mIdx, lastM = !nextOk(mIdx);
   try { best = parseFloat(localStorage.getItem(bk)) || null; } catch (e) {}
   if (endWon) {
     if (!done.includes(mIdx)) { done.push(mIdx); try { localStorage.setItem('windfall-done', JSON.stringify(done)); } catch (e) {} }
@@ -4286,7 +4385,7 @@ $('b-cont').onclick = () => { const k = CK; if (!k || k.m !== mIdx) return start
   objs.forEach((o, i) => { if (!k.dead[i]) return; o.alive = false; o.hp = 0; o.boomT = 0; cut++; if (o.kind === 'radar') { o.top.scale.y = .5; o.top.rotation.z = .55; if (o.group.userData.spin) o.group.userData.spin.visible = false; } else if (o.ship) o.group.visible = false; else o.top.visible = false; });
   if (cut >= objs.length) toExtract('Welcome back.', 0); else radio('Welcome back, ' + M.cs + '. ' + (objs.length - cut === 1 ? 'One more.' : (objs.length - cut) + ' to go.'));
   updateObjective(); };
-$('b-again').onclick = () => { if (!endWon) return startGame(); if (mIdx === MISSIONS.length - 1) return board(); loadMission(mIdx + 1); fillBoard(); startGame(); };
+$('b-again').onclick = () => { if (!endWon) return startGame(); if (!nextOk(mIdx)) return board(); loadMission(mIdx + 1); fillBoard(); startGame(); };
 $('b-mute').onclick = () => setMuted(!muted); $('b-cam').onclick = nextCam; $('coach-x').onclick = () => { $('coach-q').hidden = !$('coach-q').hidden; canvas.focus(); }; $('coach-n').onclick = () => { $('coach-q').hidden = true; canvas.focus(); }; $('coach-y').onclick = () => { coach.on = false; $('coach').hidden = true; canvas.focus(); }; $('b-map').onclick = () => mapSet(!mapOn); $('tmap').onclick = () => mapSet(false);
 $('o-lang').innerHTML = LANGS.map((l, i) => '<label><input type="radio" name="lang" value="' + i + '"' + (i === LI ? ' checked' : '') + '><span>' + l[1] + '</span></label>').join(''); $('o-lang').querySelectorAll('input').forEach(el => { el.onchange = () => setLang(+el.value); });
 function setInv(v) { invertY = !!v; $('o-inv').checked = invertY; try { localStorage.setItem('windfall-inv', invertY ? '1' : '0'); } catch (er) {} invSegs(); if (!$('s-ctl').hidden) ctlRows(); }
@@ -4356,8 +4455,41 @@ function readInput() {
   input.rkt = !!(keys.KeyF || rktMouse || rktTouch || gb(1)); input.bomb = !!(keys.KeyB || bombTouch || gb(2));
 }
 
+/* ------------------------------------------------------------------ picture: glow and grade
+   With the Sharp setting the scene is drawn to a target first (multisampled on a desktop, so the edges stay smooth), in the same sRGB bytes the screen would get.
+   What is brighter than .82 is taken out at a quarter of the size, blurred, and screened back over the picture at .6; then a slight S-curve and a little more colour.
+   Fast, and a device the game has already thinned the scenery for, draw straight to the screen as before. */
+const POST = { rt: null, a: null, b: null, w: 0, h: 0, bad: false, cam: new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene: new T.Scene(), size: new T.Vector2() };
+{
+  const vs = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', L = 'vec3(0.2126, 0.7152, 0.0722)';
+  const mk = (fs, u) => new T.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, depthTest: false, depthWrite: false, fog: false });
+  POST.bright = mk('uniform sampler2D map; uniform vec2 px; varying vec2 vUv; void main() { vec3 c = (texture2D(map, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(map, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(map, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(map, vUv + px).rgb) * 0.25; float t = smoothstep(0.82, 1.0, dot(c, ' + L + ')); gl_FragColor = vec4(c * t * t, 1.0); }', { map: { value: null }, px: { value: new T.Vector2() } });
+  POST.blur = mk('uniform sampler2D map; uniform vec2 dir; varying vec2 vUv; void main() { vec3 c = texture2D(map, vUv).rgb * 0.227027; c += (texture2D(map, vUv + dir).rgb + texture2D(map, vUv - dir).rgb) * 0.194595; c += (texture2D(map, vUv + dir * 2.0).rgb + texture2D(map, vUv - dir * 2.0).rgb) * 0.121622; c += (texture2D(map, vUv + dir * 3.0).rgb + texture2D(map, vUv - dir * 3.0).rgb) * 0.054054; c += (texture2D(map, vUv + dir * 4.0).rgb + texture2D(map, vUv - dir * 4.0).rgb) * 0.016216; gl_FragColor = vec4(c, 1.0); }', { map: { value: null }, dir: { value: new T.Vector2() } });
+  POST.mix = mk('uniform sampler2D map; uniform sampler2D glow; varying vec2 vUv; void main() { vec3 c = texture2D(map, vUv).rgb, b = min(texture2D(glow, vUv).rgb * 0.6, 1.0); c = 1.0 - (1.0 - c) * (1.0 - b); c = mix(c, c * c * (3.0 - 2.0 * c), 0.18); c = mix(vec3(dot(c, ' + L + ')), c, 1.1); gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }', { map: { value: null }, glow: { value: null } });
+  POST.quad = new T.Mesh(new T.PlaneGeometry(2, 2), POST.bright); POST.quad.frustumCulled = false; POST.scene.add(POST.quad);
+}
+const postOn = () => !!(CAR.q && detail > 0) && !POST.bad;
+function postSize() { // the targets follow the drawing buffer: the window, and the resolution the game settles on
+  const z = renderer.getDrawingBufferSize(POST.size), w = Math.max(4, z.x | 0), h = Math.max(4, z.y | 0); if (POST.rt && POST.w === w && POST.h === h) return;
+  POST.w = w; POST.h = h; const qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2);
+  if (!POST.rt) {
+    const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, encoding: T.sRGBEncoding }, q = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, depthBuffer: false };
+    POST.rt = !MOBILE && renderer.capabilities.isWebGL2 ? new T.WebGLMultisampleRenderTarget(w, h, o) : new T.WebGLRenderTarget(w, h, o); POST.a = new T.WebGLRenderTarget(qw, qh, q); POST.b = new T.WebGLRenderTarget(qw, qh, q);
+  } else { POST.rt.setSize(w, h); POST.a.setSize(qw, qh); POST.b.setSize(qw, qh); }
+}
+function draw() {
+  CLOUDM.uniforms.sunV.value.copy(SUN).transformDirection(camera.matrixWorldInverse); CLOUDM.uniforms.sunC.value.copy(sunLight.color);
+  if (!postOn()) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
+  try {
+    postSize(); renderer.setRenderTarget(POST.rt); renderer.render(scene, camera);
+    const pass = (m, to) => { POST.quad.material = m; renderer.setRenderTarget(to); renderer.render(POST.scene, POST.cam); }, A = POST.a, B = POST.b, bl = POST.blur.uniforms;
+    POST.bright.uniforms.map.value = POST.rt.texture; POST.bright.uniforms.px.value.set(1 / POST.w, 1 / POST.h); pass(POST.bright, A);
+    for (let i = 1, n = MOBILE ? 2 : 3; i <= n; i++) { bl.map.value = A.texture; bl.dir.value.set(i / A.width, 0); pass(POST.blur, B); bl.map.value = B.texture; bl.dir.value.set(0, i / A.height); pass(POST.blur, A); }
+    POST.mix.uniforms.map.value = POST.rt.texture; POST.mix.uniforms.glow.value = A.texture; pass(POST.mix, null);
+  } catch (e) { POST.bad = true; renderer.setRenderTarget(null); renderer.render(scene, camera); } // a device that cannot do it draws as it always did
+}
 /* ------------------------------------------------------------------ loop */
-function resize() { W = app.clientWidth || 1; H = app.clientHeight || 1; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); }
+function resize() { W = app.clientWidth || 1; H = app.clientHeight || 1; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); if (POST.rt) postSize(); }
 addEventListener('resize', resize); resize();
 let last = performance.now(), clock = 0;
 let RS = 1, resCap = 1, fpsN = 0, fpsT = 0, fpsNow = 60, slowN = 0, fastN = 0, sinceUp = 99;
@@ -4372,7 +4504,7 @@ function tune() {
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; if (CINE.hold) return; // a recorder is stepping the game frame by frame
-  tick(dt, now); shadowSet(); shadowTick(); renderer.render(scene, camera);
+  tick(dt, now); shadowSet(); shadowTick(); draw();
   if (state === 'play' && raw < .5) { fpsN++; fpsT += raw; if (fpsT >= 1) { fpsNow = fpsN / fpsT; fpsN = fpsT = 0; tune(); } }
 }
 function tick(dt, now) {
@@ -4397,7 +4529,7 @@ function tick(dt, now) {
    Without a connection, or before a pilot has joined, the game runs exactly as it does offline.
    Once joined, points and equipment live on the server and the device only mirrors them. */
 const NET = { url: 'https://cefpfihmzyqxrskltylk.supabase.co', key: 'sb_publishable_-OokMVXmREjldxfZaoijyw_D7hPawvh', sb: null, me: null, uid: null, sky: 0, room: '', ch: null, peers: new Map(), sendT: 0, listT: 0, busy: false, sortie: null, lob: null };
-const BUILD = 17;
+const BUILD = 18;
 try { NET.sky = localStorage.getItem('windfall-sky') === '1' ? 1 : 0; NET.room = (localStorage.getItem('windfall-room') || '').slice(0, 12); } catch (e) {}
 let invited = false;
 try { // an invite link carries the squadron code and the sortie: ?sq=CODE&m=3
@@ -4514,7 +4646,7 @@ async function fillRank() {
   } catch (e) { ol.innerHTML = '<li class="k-wait">No connection to the competition server.</li>'; }
 }
 // shared sky: everyone in the same sortie and squadron sees each other; each pilot still fights their own enemies
-const skyPlane = () => (CAR.plane >= 0 ? CAR.plane : [0, 1, 2, 3, 1, 0, 2][mIdx] || 0) | CAR.paint << 4, skySkin = k => Number.isInteger(k) && k >= 0 ? painted(PLANES[(k & 15) < PLANES.length ? k & 15 : 0].skin, k >> 4) : PLANES[0].skin;
+const skyPlane = () => (CAR.plane >= 0 ? CAR.plane : [0, 1, 2, 3, 1, 0, 2, 8][mIdx] || 0) | CAR.paint << 4, skySkin = k => Number.isInteger(k) && k >= 0 ? painted(PLANES[(k & 15) < PLANES.length ? k & 15 : 0].skin, k >> 4) : PLANES[0].skin;
 const roomKey = () => (NET.room || '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'open';
 // squadron lobby: who else has this squadron code open right now, and which sortie they are flying
 function lobbyLeave() { if (NET.lob) { try { NET.sb.removeChannel(NET.lob); } catch (e) {} NET.lob = null; } NET.lobKey = ''; $('n-lobby').hidden = true; }
@@ -4619,9 +4751,9 @@ $('b-invite').onclick = () => {
 $('n-link').onkeydown = e => e.stopPropagation(); $('n-link').onkeyup = e => e.stopPropagation();
 $('n-room').value = NET.room; $('n-room').oninput = e => { NET.room = e.target.value.slice(0, 12); try { localStorage.setItem('windfall-room', NET.room); } catch (er) {} lobbySync(); }; $('n-room').onkeydown = e => e.stopPropagation(); $('n-room').onkeyup = e => e.stopPropagation();
 netInit();
-loadMission(startAt); fillBoard(); show('s-menu'); $('fps').hidden = !CAR.fps;
+if (locked(startAt)) startAt = 0; loadMission(startAt); fillBoard(); show('s-menu'); $('fps').hidden = !CAR.fps;
 loadModel('bomb'); setTimeout(() => loadModel('stearman'), 3500); // the trainer is the larger file: fetched once the menu is up
-window.__game = { TRAINER, DRILL, MODELS, loadModel, modelSwap, PLANES, GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, CINE, cine, MED, MEDALS, medCheck, fillMedals, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); shadowSet(); shadowTick(); }, SHADOW, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
+window.__game = { TRAINER, DRILL, MODELS, loadModel, modelSwap, PLANES, GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, postOff: v => { POST.bad = !!v; }, post: () => ({ on: postOn(), bad: POST.bad, w: POST.w, h: POST.h, msaa: !!(POST.rt && POST.rt.isWebGLMultisampleRenderTarget) }), perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, CINE, cine, MED, MEDALS, medCheck, fillMedals, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); shadowSet(); shadowTick(); }, SHADOW, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
 requestAnimationFrame(frame);
 /* the logo holds the screen until the first frames are out, and for at least a second so it is seen */
 setTimeout(() => requestAnimationFrame(() => { const b = $('boot'); if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 500); } }), 700);
