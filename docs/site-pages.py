@@ -7,9 +7,10 @@ and people who arrive from a search can read what the game is before they fly it
 Run from the repository root:   python3 docs/site-pages.py
 Edit the text below, run it again, commit the pages it writes. Add new URLs to sitemap.xml by hand.
 """
-import html, json, os
+import html, json, os, re
 
 SITE = 'https://www.operationwindfall.online'
+PLAY = 'https://play.google.com/store/apps/details?id=com.operationwindfall.app'
 LANGS = ['en', 'tr', 'de']
 # page key -> slug per language ('' is the language's home page)
 SLUG = {
@@ -25,9 +26,9 @@ def path(lang, page):
 
 
 UI = {
-    'en': dict(play='Play now', nav=['The game', 'Aircraft', 'How to play'], privacy='Privacy', foot='Operation Windfall runs in the browser. No adverts, no purchases, no account needed.', other='In other languages'),
-    'tr': dict(play='Hemen oyna', nav=['Oyun', 'Uçaklar', 'Nasıl oynanır'], privacy='Gizlilik', foot='Operation Windfall tarayıcıda çalışır. Reklam yok, satın alma yok, hesap gerekmez.', other='Diğer diller'),
-    'de': dict(play='Jetzt spielen', nav=['Das Spiel', 'Flugzeuge', 'Steuerung'], privacy='Datenschutz', foot='Operation Windfall läuft im Browser. Keine Werbung, keine Käufe, kein Konto nötig.', other='In anderen Sprachen'),
+    'en': dict(play='Play now', nav=['The game', 'Aircraft', 'How to play'], privacy='Privacy', store='Get it on Google Play', foot='Operation Windfall runs in the browser. No adverts, no purchases, no account needed.', other='In other languages'),
+    'tr': dict(play='Hemen oyna', nav=['Oyun', 'Uçaklar', 'Nasıl oynanır'], privacy='Gizlilik', store="Google Play'den indir", foot='Operation Windfall tarayıcıda çalışır. Reklam yok, satın alma yok, hesap gerekmez.', other='Diğer diller'),
+    'de': dict(play='Jetzt spielen', nav=['Das Spiel', 'Flugzeuge', 'Steuerung'], privacy='Datenschutz', store='Bei Google Play laden', foot='Operation Windfall läuft im Browser. Keine Werbung, keine Käufe, kein Konto nötig.', other='In anderen Sprachen'),
 }
 LANG_NAME = {'en': 'English', 'tr': 'Türkçe', 'de': 'Deutsch'}
 
@@ -47,6 +48,7 @@ p,ul,ol,dl{margin:12px 0 0}ul,ol{padding-left:22px}li{margin-top:6px}
 .lede{font-size:19px;max-width:60ch}
 .go{display:inline-block;margin-top:22px;padding:14px 26px 12px;background:var(--olive);color:#f3eede;text-decoration:none;font:700 19px/1 'Saira Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
 .go:hover{background:#39451f}
+.go.alt{background:none;color:var(--type);box-shadow:inset 0 0 0 2px var(--type)}.go{margin-right:10px}.go.alt:hover{background:rgba(41,40,31,.1)}
 figure{margin:26px 0 0}figure img{display:block;width:100%;height:auto;border:1.5px solid var(--type)}figcaption{font-size:14px;color:var(--dim);margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:18px}
 .card{border:1.5px solid var(--type);padding:14px 16px;background:rgba(255,255,255,.22)}.card h3{margin-top:0}
@@ -126,7 +128,7 @@ HOME['en'] = dict(
 <h2>Questions</h2>
 <h3>Is it free?</h3><p>Yes. There are no adverts and no purchases.</p>
 <h3>Do I need to install anything?</h3><p>No. It runs in a current browser with WebGL. You can add it to the home screen of a phone or install it from the address bar on a computer, and it then opens full screen.</p>
-<h3>Does it work on a phone?</h3><p>Yes, with touch controls: the left thumb steers, buttons on the right fire and drop.</p>
+<h3>Does it work on a phone?</h3><p>Yes, with touch controls: the left thumb steers, buttons on the right fire and drop. On Android you can also install it as an app from <a href="{PLAY}&amp;hl=en" rel="noopener">Google Play</a>.</p>
 <p><a href="/en/how-to-play">Controls and first-flight tips</a></p>
 <a class="go" href="/?lang=en">Take off</a>
 """)
@@ -181,7 +183,7 @@ HOME['tr'] = dict(
 <h2>Sorular</h2>
 <h3>Ücretsiz mi?</h3><p>Evet. Reklam da yok, satın alma da.</p>
 <h3>Bir şey kurmam gerekiyor mu?</h3><p>Hayır. WebGL destekleyen güncel bir tarayıcıda çalışır. Telefonda ana ekrana ekleyebilir, bilgisayarda adres çubuğundan kurabilirsin; o zaman tam ekran açılır.</p>
-<h3>Telefonda oynanır mı?</h3><p>Evet, dokunmatik kontrollerle: sol başparmak yönlendirir, sağdaki düğmeler ateş eder ve bomba bırakır.</p>
+<h3>Telefonda oynanır mı?</h3><p>Evet, dokunmatik kontrollerle: sol başparmak yönlendirir, sağdaki düğmeler ateş eder ve bomba bırakır. Android'de uygulama olarak <a href="{PLAY}&amp;hl=tr" rel="noopener">Google Play</a>'den de kurabilirsin.</p>
 <p><a href="/tr/nasil-oynanir">Kontroller ve ilk uçuş için ipuçları</a></p>
 <a class="go" href="/?lang=tr">Havalan</a>
 """)
@@ -236,7 +238,7 @@ HOME['de'] = dict(
 <h2>Fragen</h2>
 <h3>Ist es kostenlos?</h3><p>Ja. Es gibt keine Werbung und keine Käufe.</p>
 <h3>Muss ich etwas installieren?</h3><p>Nein. Es läuft in einem aktuellen Browser mit WebGL. Auf dem Handy kannst du es zum Startbildschirm hinzufügen, am Computer über die Adressleiste installieren; dann öffnet es im Vollbild.</p>
-<h3>Läuft es auf dem Handy?</h3><p>Ja, mit Touch-Steuerung: der linke Daumen steuert, die Tasten rechts feuern und werfen ab.</p>
+<h3>Läuft es auf dem Handy?</h3><p>Ja, mit Touch-Steuerung: der linke Daumen steuert, die Tasten rechts feuern und werfen ab. Auf Android kannst du es auch als App bei <a href="{PLAY}&amp;hl=de" rel="noopener">Google Play</a> installieren.</p>
 <p><a href="/de/steuerung">Steuerung und Tipps für den ersten Flug</a></p>
 <a class="go" href="/?lang=de">Starten</a>
 """)
@@ -476,7 +478,7 @@ PAGES = {'home': lambda l: (HOME[l], HOME[l]['body']()), 'planes': lambda l: (PL
 
 def game_ld(lang, desc):
     return {'@context': 'https://schema.org', '@type': 'VideoGame', 'name': 'Operation Windfall', 'url': SITE + '/', 'description': desc, 'inLanguage': ['en', 'tr', 'de'],
-            'genre': ['Flight simulation', 'Action', 'Air combat'], 'gamePlatform': ['Web browser'], 'applicationCategory': 'Game', 'operatingSystem': 'Any',
+            'genre': ['Flight simulation', 'Action', 'Air combat'], 'gamePlatform': ['Web browser', 'Android'], 'installUrl': PLAY, 'applicationCategory': 'Game', 'operatingSystem': 'Any',
             'playMode': ['SinglePlayer', 'MultiPlayer'], 'numberOfPlayers': {'@type': 'QuantitativeValue', 'minValue': 1, 'maxValue': 8},
             'image': SITE + '/img/og.jpg', 'screenshot': [SITE + f'/img/shots/{s}.webp' for s in SHOTS],
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock'}}
@@ -490,6 +492,8 @@ def render(lang, page):
     nav = ''.join(f'<a href="{path(lang, p)}"{CUR if p == page else ""}>{ui["nav"][k]}</a>' for k, p in enumerate(['home', 'planes', 'howto']))
     langs = ''.join(f'<a href="{path(l, page)}" lang="{l}" hreflang="{l}">{LANG_NAME[l]}</a>' for l in LANGS if l != lang)
     crumb = '' if page == 'home' else f'<p class="crumb"><a href="{path(lang, "home")}">Operation Windfall</a> › {e(meta["h1"])}</p>'
+    store = f'{PLAY}&amp;hl={lang}'
+    body = re.sub(r'(<a class="go" [^>]*>[^<]*</a>)', lambda m: m.group(1) + f'<a class="go alt" href="{store}" rel="noopener">{ui["store"]}</a>', body)
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -523,7 +527,7 @@ def render(lang, page):
 {crumb}<h1>{e(meta['h1'])}</h1>
 {body.strip()}
 </main>
-<footer><p>{ui['foot']} · <a href="/privacy">{ui['privacy']}</a> · <a href="/?lang={lang}">{ui['play']}</a></p></footer>
+<footer><p>{ui['foot']} · <a href="/privacy">{ui['privacy']}</a> · <a href="/?lang={lang}">{ui['play']}</a> · <a href="{store}" rel="noopener">{ui['store']}</a></p></footer>
 </body>
 </html>
 """
