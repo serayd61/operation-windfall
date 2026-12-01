@@ -1,7 +1,7 @@
 # Operation Windfall
 
 A WWII air-combat game that runs in the browser. Take off from a carrier or an airstrip, fight enemy patrols,
-bomb and strafe ground targets, and land again. Seven sorties across four theatres.
+bomb and strafe ground targets, and land again. Seven sorties across four theatres, and four more over Korea in 1950.
 
 - Languages: English, Türkçe, Deutsch (chosen on the sortie board; the browser language is used on first visit)
 - Controls: keyboard and mouse, touch, or a gamepad

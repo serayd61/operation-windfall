@@ -39,6 +39,16 @@ gerekiyor. Tarihe sadık kalmak için karşıda tank yok: hedef bataryalar, depo
 Telsizde yerdeki ileri hava kontrolörü Türkçe aksanlı İngilizce (TR dilinde doğrudan Türkçe) konuşur.
 Kazanınca: "Yol açık. Tugay yürüyor."
 
+## Durum
+
+Dört sorti de oyunda: 8 Pusan, 9 İnçon (Gelgit), 10 Kuzey (Uzun yol), 11 Kunu-ri (Tugay). Taslaktan sapmalar:
+
+- **Tugay'da karşıda zırh var.** Yerdeki çarpışma mekaniği baştan sona zırha dayanıyor (hat, düşman tankları vurulunca kırılıyor);
+  tanksız bir cephe ayrı bir iş. Tugay yerde görünsün diye mekanik olduğu gibi kullanıldı, yalnız çıkarma botları kaldırıldı.
+- **Gelgit'te süre şartı yok**, klasik sorti.
+- **Kunu-ri'de pist ayrı bir burunda**, kara parçasının güneyinde; aynı karada değil.
+- **Tugay'ın telsizinde kontrolörün çağrı adı "Kartal"**; ayrı seslendirme yok.
+
 ## Mevcut oyunda hazır olanlar
 
 - Corsair, Mustang ve Yak-9 modelleri; bomba ve roket.
