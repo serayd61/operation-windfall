@@ -19,8 +19,12 @@
 <meta property="og:title" content="Operation Windfall – WWII Air Combat Game">
 <meta property="og:url" content="https://www.operationwindfall.online/">
 <meta property="og:description" content="A WWII air-combat game in the browser: carrier take-offs and landings, dogfights, bombing and ground attack across four theatres. English, Türkçe, Deutsch.">
-<meta property="og:image" content="icons/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="Operation Windfall">
+<meta property="og:image" content="https://www.operationwindfall.online/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Operation Windfall", "url": "https://www.operationwindfall.online/", "description": "A WWII air-combat game in the browser: carrier take-offs and landings, dogfights, bombing and ground attack across four theatres. English, Türkçe, Deutsch.", "inLanguage": ["en", "tr", "de"], "genre": ["Flight simulation", "Action", "Air combat"], "gamePlatform": ["Web browser"], "applicationCategory": "Game", "operatingSystem": "Any", "playMode": ["SinglePlayer", "MultiPlayer"], "image": "https://www.operationwindfall.online/img/og.jpg", "screenshot": ["https://www.operationwindfall.online/img/shots/dogfight.webp", "https://www.operationwindfall.online/img/shots/carrier.webp", "https://www.operationwindfall.online/img/shots/ground-attack.webp", "https://www.operationwindfall.online/img/shots/winter.webp"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@700&family=Special+Elite&family=Saira+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=Courier+Prime:wght@400;700&display=swap">
@@ -491,6 +495,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       <div class="stamp" id="m-stamp">Restricted</div>
       <p class="build">Build 18 · verified scores</p>
       <p class="build" data-raw>Aircraft models (F6F, F4U, A6M3, Spitfire, Bf 109, P-40, Hurricane, Tempest, Yak-3, Yak-9, P-47, P-51): <a href="https://sketchfab.com/manilov.ap" target="_blank" rel="noopener">manilov.ap</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · Boeing-Stearman Model 75: <a href="https://sketchfab.com/3d-models/boeing-stearman-model-75-57035fcd89e7496aa712ca1b522700fd" target="_blank" rel="noopener">Stéphane Agullo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted · AN-M64A1 bomb: <a href="https://sketchfab.com/3d-models/an-m64a1-aerial-bomb-general-purpose-d825d21edf754f8fa56190e7bd1947d4" target="_blank" rel="noopener">Hineline</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted</p>
+      <p class="build" data-raw><a href="https://www.operationwindfall.online/en" target="_blank" rel="noopener">About the game</a> · <a href="https://www.operationwindfall.online/tr" target="_blank" rel="noopener" lang="tr">Oyun hakkında</a> · <a href="https://www.operationwindfall.online/de" target="_blank" rel="noopener" lang="de">Über das Spiel</a></p>
       <p class="build"><a href="privacy.html" target="_blank" rel="noopener">Privacy and your data</a> · <a href="#" id="b-fb">Send feedback</a></p>
     </div>
   </div>
@@ -731,6 +736,7 @@ const app = $('app'), canvas = $('view');
 const LANGS = [['en', 'English'], ['tr', 'Türkçe'], ['de', 'Deutsch']];
 let LI = 0;
 try { const l = localStorage.getItem('windfall-lang'), n = (navigator.language || 'en').slice(0, 2).toLowerCase(); LI = Math.max(0, LANGS.findIndex(x => x[0] === (l || n))); } catch (e) {}
+try { const q = LANGS.findIndex(x => x[0] === new URLSearchParams(location.search).get('lang')); if (q >= 0) LI = q; } catch (e) {} // a link can ask for a language: /?lang=tr
 const DICT = {
   // HUD
   "Objective": ["Görev", "Auftrag"], "Destroy the targets": ["Hedefleri yok et", "Ziele zerstören"], "Destroy the last target": ["Son hedefi yok et", "Letztes Ziel zerstören"],
