@@ -36,6 +36,8 @@ When you release a new version, bump `VERSION` in `sw.js` so installed copies fe
 | `manifest.webmanifest`, `icons/` | Web-app manifest and icons |
 | `sw.js` | Service worker for offline play |
 | `vercel.json` | Hosting headers |
+| `en/`, `tr/`, `de/` | Information pages for search engines and first-time visitors, written by `docs/site-pages.py` |
+| `img/shots/`, `img/og.jpg` | Screenshots for those pages and the picture shown when a link is shared |
 
 ## Adding a language
 

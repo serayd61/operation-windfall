@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steuerung und Tipps für den ersten Flug | Operation Windfall</title>
+<meta name="description" content="Steuerung von Operation Windfall mit Tastatur, Touch und Gamepad, dazu Tipps für Kurvenkampf, Bombenwurf und die Landung auf dem Träger.">
+<link rel="canonical" href="https://www.operationwindfall.online/de/steuerung">
+<link rel="alternate" hreflang="en" href="https://www.operationwindfall.online/en/how-to-play">
+<link rel="alternate" hreflang="tr" href="https://www.operationwindfall.online/tr/nasil-oynanir">
+<link rel="alternate" hreflang="de" href="https://www.operationwindfall.online/de/steuerung">
+<link rel="alternate" hreflang="x-default" href="https://www.operationwindfall.online/en/how-to-play">
+<meta name="theme-color" content="#0c1210">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Operation Windfall">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Steuerung und Tipps für den ersten Flug | Operation Windfall">
+<meta property="og:description" content="Steuerung von Operation Windfall mit Tastatur, Touch und Gamepad, dazu Tipps für Kurvenkampf, Bombenwurf und die Landung auf dem Träger.">
+<meta property="og:url" content="https://www.operationwindfall.online/de/steuerung">
+<meta property="og:image" content="https://www.operationwindfall.online/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira+Stencil+One&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#e7dcc0;--edge:#cfc19c;--type:#29281f;--dim:#5d5a48;--olive:#47552f;--stamp:#a8372b;--ink:#0c1210}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--type);font:17px/1.6 'Courier Prime','Courier New',Courier,monospace}
+a{color:inherit}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:14px max(18px,env(safe-area-inset-left));color:#f3eede;font:600 15px/1 'Saira Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.top a{text-decoration:none;padding:6px 0}.top a[aria-current]{border-bottom:2px solid #ffc86a}.top .brand{font-weight:700;margin-right:auto}
+.top .langs{display:flex;gap:12px;opacity:.8;letter-spacing:.08em}
+main{max-width:880px;margin:0 auto 40px;padding:34px clamp(18px,5vw,56px) 44px;background:var(--paper) repeating-linear-gradient(0deg,transparent 0 27px,rgba(41,40,31,.05) 27px 28px);border:1px solid var(--edge)}
+h1,h2,h3{font-family:'Saira Stencil One','Impact','Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,7vw,54px)}h2{font-size:clamp(23px,4.4vw,31px);margin-top:44px;padding-top:20px;border-top:2px solid var(--type)}
+h3{font-size:20px;margin-top:26px}
+p,ul,ol,dl{margin:12px 0 0}ul,ol{padding-left:22px}li{margin-top:6px}
+.lede{font-size:19px;max-width:60ch}
+.go{display:inline-block;margin-top:22px;padding:14px 26px 12px;background:var(--olive);color:#f3eede;text-decoration:none;font:700 19px/1 'Saira Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.go:hover{background:#39451f}
+figure{margin:26px 0 0}figure img{display:block;width:100%;height:auto;border:1.5px solid var(--type)}figcaption{font-size:14px;color:var(--dim);margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:18px}
+.card{border:1.5px solid var(--type);padding:14px 16px;background:rgba(255,255,255,.22)}.card h3{margin-top:0}
+.by{font-size:14px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.in{border-left:3px solid var(--olive);padding-left:10px}
+dl.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 18px}dl.keys dt{font-weight:700;white-space:nowrap}dl.keys dd{margin:0}
+.crumb{font-size:14px;color:var(--dim);margin:0 0 14px}
+footer{max-width:880px;margin:0 auto;padding:0 18px 44px;color:rgba(243,238,222,.75);font-size:14px}footer a{color:#f3eede}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Operation Windfall", "item": "https://www.operationwindfall.online/de"}, {"@type": "ListItem", "position": 2, "name": "Steuerung und erste Flüge", "item": "https://www.operationwindfall.online/de/steuerung"}]}</script>
+</head>
+<body>
+<nav class="top"><a class="brand" lang="en" href="/de">Operation Windfall</a><a href="/de">Das Spiel</a><a href="/de/flugzeuge">Flugzeuge</a><a href="/de/steuerung" aria-current="page">Steuerung</a><a href="/?lang=de">Jetzt spielen ›</a><span class="langs" aria-label="In anderen Sprachen"><a href="/en/how-to-play" lang="en" hreflang="en">English</a><a href="/tr/nasil-oynanir" lang="tr" hreflang="tr">Türkçe</a></span></nav>
+<main>
+<p class="crumb"><a href="/de">Operation Windfall</a> › Steuerung und erste Flüge</p><h1>Steuerung und erste Flüge</h1>
+<p class="lede">Du musst vorher nichts lesen: Eine Flugstunde zeigt dir die Steuerung in der Luft, Schritt für Schritt. Diese Seite ist für den Fall, dass du alles auf einen Blick haben willst.</p>
+<h2>Tastatur</h2>
+<dl class="keys">
+<dt>W / S</dt><dd>Nase heben und senken. Die Piloten-Einstellung kehrt das um: Ziehen bedeutet steigen.</dd>
+<dt>A / D</dt><dd>Nach links und rechts rollen.</dd>
+<dt>Leertaste</dt><dd>Halten, um zu feuern.</dd>
+<dt>Umschalt</dt><dd>Notleistung. Sie überhitzt, also in kurzen Stössen nutzen.</dd>
+<dt>X</dt><dd>Gas wegnehmen: engere Kurven und langsam genug zum Landen.</dd>
+<dt>G</dt><dd>Fahrwerk raus vor der Landung.</dd>
+<dt>B / F</dt><dd>Bomben und Raketen, in Einsätzen, die sie mitführen.</dd>
+<dt>C</dt><dd>Sicht wechseln.</dd>
+<dt>P</dt><dd>Einsatz pausieren.</dd>
+</dl>
+<h2>Handy und Tablet</h2>
+<p>Zieh den linken Daumen irgendwo über die linke Bildschirmhälfte, um zu steuern. Rechts liegen FEUER, NOTL. für die Notleistung, LANGS., FAHRW., BOMBE und RAK für die Raketen, oben SICHT.</p>
+<h2>Gamepad</h2>
+<p>Ein Gamepad geht auch: Der linke Stick fliegt, A oder der rechte Trigger feuert.</p>
+<h2>Die Anzeige lesen</h2>
+<p>Gelbe Markierungen sind Ziele, rote der Feind, Grün ist die Heimat. Das Kompassband oben zeigt, in welche Richtung du für jedes davon drehen musst.</p>
+<figure><img src="/img/shots/carrier.webp" width="1280" height="589" alt="Heimkehr: der Anflug auf den Träger" loading="lazy"><figcaption>Heimkehr: der Anflug auf den Träger</figcaption></figure>
+<h2>Tipps für die ersten Flüge</h2>
+<ul>
+<li><b>Vor dem Feuern näher heran.</b> Die meisten Schüsse aus grosser Entfernung gehen daneben, und die Waffen überhitzen.</li>
+<li><b>In der Kurve die Fahrt halten.</b> Wer zu lange zu hart zieht, reisst die Strömung ab. Kommt die Warnung, nachlassen und die Nase fallen lassen.</li>
+<li><b>Früh auf die Jäger eindrehen.</b> Meldet der Funk Feinde hinter dir, kurve weiter und flieg nicht geradeaus.</li>
+<li><b>Tief bomben.</b> Den gestrichelten Ring auf das Ziel bringen und auslösen. Für Batterien und Panzer sind Raketen besser.</li>
+<li><b>Langsam landen.</b> Fahrwerk raus, im Anflug mit LANGS. das Gas wegnehmen und sanft aufsetzen. Die Nachbesprechung zeigt Aufsetzgeschwindigkeit und Sinkrate.</li>
+<li><b>Die Landung üben.</b> Die Landeübung beginnt jedes Mal im Endanflug.</li>
+</ul>
+<a class="go" href="/?lang=de">Starten</a>
+</main>
+<footer><p>Operation Windfall läuft im Browser. Keine Werbung, keine Käufe, kein Konto nötig. · <a href="/privacy">Datenschutz</a> · <a href="/?lang=de">Jetzt spielen</a></p></footer>
+</body>
+</html>
