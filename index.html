@@ -358,7 +358,8 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
   .warn { top: 68%; } .lso { top: 53%; }
   .feed, .touch .feed { top: 76%; right: auto; left: var(--gl); text-align: left; } .feed div { font-size: 12px; letter-spacing: .12em; }
   .gauges, .touch .gauges { gap: 10px; } .hp-bar i { width: 8px; }
-  .touch .arms { left: var(--gl); transform: none; bottom: calc(82px + var(--sab)); text-align: left; }
+  .arms, .touch .arms { left: var(--gl); right: auto; transform: none; bottom: calc(82px + var(--sab)); text-align: left; } /* above the gauges, with a mouse as well as a thumb */
+  .arms { gap: 12px; } .arms .heat { width: 96px; }
   #touch { --sab: calc(env(safe-area-inset-bottom, 0px) + 52px); }
 }
 @media (orientation: landscape) and (max-height: 440px) {
