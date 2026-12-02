@@ -465,6 +465,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
         <div class="comp-row" id="comp-out"><label for="n-name">Pilot name</label><input id="n-name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="ghost" id="b-join" type="button">Join the competition</button><button class="ghost" id="b-restore" type="button">I have a recovery code</button></div>
         <div class="comp-row" id="comp-code" hidden><label for="n-code">Recovery code</label><input id="n-code" type="text" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="ghost" id="b-claim" type="button">Bring my pilot back</button></div>
         <div class="comp-row" id="comp-in" hidden><span class="comp-tag">Pilot</span><b id="n-me" data-raw></b><button class="ghost" id="b-rank" type="button">Ranking</button></div>
+        <div class="comp-row" id="comp-acct" hidden><span class="comp-tag" id="a-tag">Keep your pilot on any device</span><button class="ghost" id="b-google" type="button" hidden>Sign in with Google</button><button class="ghost" id="b-apple" type="button" hidden>Sign in with Apple</button></div>
         <p class="note" id="n-msg" hidden></p>
         <div id="daily" hidden>
           <div class="lab2">Daily orders</div>
@@ -527,6 +528,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       <h1>Supply depot</h1>
       <p class="lede">War bonds buy aircraft, pilots, paint, ammunition and supplies. The four starting aircraft are free, and the good tier can also be earned by flying.</p>
       <p class="note" id="sh-off" hidden></p>
+      <div id="sh-acct" hidden><p class="note">Sign in first, so that what you buy stays with you when you change or reset your phone.</p><div class="row"><button class="ghost" id="b-google2" type="button" hidden>Sign in with Google</button><button class="ghost" id="b-apple2" type="button" hidden>Sign in with Apple</button></div></div>
       <p class="note" id="sh-msg" hidden></p>
       <div class="lab2">War bonds</div>
       <p class="note" id="sh-pnote">Bond sales open with a later release.</p>
@@ -627,7 +629,8 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       <ol class="rank" id="k-list"></ol>
       <div class="lab2">Your pilot</div>
       <p class="note">A recovery code brings your pilot back on another device, or after the browser's data is cleared. Without it a lost pilot cannot be returned.</p>
-      <div class="row"><button class="ghost" id="b-rec" type="button">Get a recovery code</button><button class="ghost" id="b-del" type="button">Delete my pilot</button></div>
+      <p class="note" id="k-acct" hidden>You are signed in. Your pilot opens on any device with the same account.</p>
+      <div class="row"><button class="ghost" id="b-rec" type="button">Get a recovery code</button><button class="ghost" id="b-out" type="button" hidden>Sign out</button><button class="ghost" id="b-del" type="button">Delete my pilot</button></div>
       <input id="k-code" class="link" type="text" readonly hidden aria-label="Recovery code">
       <p class="note" id="k-msg" hidden></p>
       <div class="row"><button class="go" id="b-kback" type="button">Back</button></div>
@@ -1095,6 +1098,15 @@ const DICT = {
   "Copy invite link": ["Davet bağlantısını kopyala", "Einladungslink kopieren"], "Link copied": ["Bağlantı kopyalandı", "Link kopiert"], "Copy this link and send it": ["Bu bağlantıyı kopyalayıp gönder", "Kopiere diesen Link und sende ihn"],
   "You are invited to a squadron. Enter a pilot name and join to fly together.": ["Bir filoya davet edildin. Birlikte uçmak için pilot adını yazıp katıl.", "Du bist in eine Staffel eingeladen. Gib einen Pilotennamen ein und tritt bei, um gemeinsam zu fliegen."],
   "Invite link": ["Davet bağlantısı", "Einladungslink"],
+  "Keep your pilot on any device": ["Pilotunu her cihazda koru", "Deinen Piloten auf jedem Gerät behalten"], "Sign in with Google": ["Google ile giriş yap", "Mit Google anmelden"], "Sign in with Apple": ["Apple ile giriş yap", "Mit Apple anmelden"], "Sign out": ["Çıkış yap", "Abmelden"],
+  "Saved with Google": ["Google ile kayıtlı", "Mit Google gesichert"], "Saved with Apple": ["Apple ile kayıtlı", "Mit Apple gesichert"], "Saved to your account": ["Hesabına kayıtlı", "In deinem Konto gesichert"],
+  "You are signed in. Your pilot opens on any device with the same account.": ["Giriş yaptın. Pilotun aynı hesapla her cihazda açılır.", "Du bist angemeldet. Dein Pilot ist mit demselben Konto auf jedem Gerät verfügbar."],
+  "Sign in first, so that what you buy stays with you when you change or reset your phone.": ["Önce giriş yap; böylece satın aldıkların telefonunu değiştirdiğinde ya da sıfırladığında seninle kalır.", "Melde dich zuerst an, damit deine Käufe erhalten bleiben, wenn du das Telefon wechselst oder zurücksetzt."],
+  "The sign-in did not go through. Try again.": ["Giriş tamamlanamadı. Tekrar dene.", "Die Anmeldung hat nicht geklappt. Versuch es noch einmal."],
+  "Signed in. Your pilot and everything it owns are now kept with your account.": ["Giriş yapıldı. Pilotun ve sahip olduğu her şey artık hesabında saklanıyor.", "Angemeldet. Dein Pilot und alles, was er besitzt, sind jetzt in deinem Konto gesichert."],
+  "Signed in. Enter a pilot name and join to finish.": ["Giriş yapıldı. Bitirmek için bir pilot adı yazıp katıl.", "Angemeldet. Gib einen Pilotennamen ein und nimm teil, um abzuschließen."],
+  "This account already has a pilot, and it is now on this device. The pilot that was here is kept: sign out to fly it again.": ["Bu hesabın zaten bir pilotu var ve artık bu cihazda. Burada bulunan pilot saklanıyor: onunla tekrar uçmak için çıkış yap.", "Dieses Konto hat schon einen Piloten, und er ist jetzt auf diesem Gerät. Der Pilot, der hier war, bleibt erhalten: Melde dich ab, um ihn wieder zu fliegen."],
+  "Signed out. Your pilot is kept with your account: sign in again to fly it.": ["Çıkış yapıldı. Pilotun hesabında saklanıyor: onunla uçmak için tekrar giriş yap.", "Abgemeldet. Dein Pilot bleibt in deinem Konto: Melde dich wieder an, um ihn zu fliegen."],
   "I have a recovery code": ["Kurtarma kodum var", "Ich habe einen Wiederherstellungscode"], "Recovery code": ["Kurtarma kodu", "Wiederherstellungscode"], "Bring my pilot back": ["Pilotumu geri getir", "Meinen Piloten zurückholen"],
   "Your pilot": ["Pilotun", "Dein Pilot"], "Get a recovery code": ["Kurtarma kodu al", "Wiederherstellungscode holen"], "Delete my pilot": ["Pilotumu sil", "Meinen Piloten löschen"], "Press again to delete for good": ["Kalıcı olarak silmek için tekrar bas", "Zum endgültigen Löschen erneut drücken"],
   "A recovery code brings your pilot back on another device, or after the browser's data is cleared. Without it a lost pilot cannot be returned.": ["Kurtarma kodu, pilotunu başka bir cihazda ya da tarayıcı verileri silindikten sonra geri getirir. Kod olmadan kaybolan pilot geri verilemez.", "Ein Wiederherstellungscode holt deinen Piloten auf ein anderes Gerät zurück, oder nachdem die Browserdaten gelöscht wurden. Ohne ihn kann ein verlorener Pilot nicht zurückgegeben werden."],
@@ -4819,19 +4831,22 @@ try { // an invite link carries the squadron code and the sortie: ?sq=CODE&m=3
 const netErr = e => { const m = (e && e.message) || ''; return /name_taken/.test(m) ? 'That name is taken. Try another.' : /bad_name/.test(m) ? 'Use 3 to 16 letters or numbers.' : /not_enough_stars/.test(m) ? 'Not enough stars yet.' : /not_enough_bonds/.test(m) ? 'Not enough war bonds.' : /not_enough/.test(m) ? 'Not enough points.' : /banned/.test(m) ? 'This pilot is suspended.' : /too_many/.test(m) ? 'Too many tries. Try again in an hour.' : /has_pilot/.test(m) ? 'This device already has a pilot with sorties flown.' : 'No connection to the competition server.'; };
 function netMsg(t) { const el = $('n-msg'); el.hidden = !t; el.textContent = t || ''; }
 async function rpc(fn, args) { const { data, error } = await NET.sb.rpc(fn, args || {}); if (error) throw error; return data; }
-function netUi() { $('comp').hidden = !NET.sb; $('comp').classList.toggle('later', !NET.me && done.length === 0); $('comp-out').hidden = !!NET.me; $('comp-in').hidden = !NET.me; $('sky-box').hidden = !NET.me; if (NET.me) $('n-me').textContent = NET.me.name; }
+function netUi() { $('comp').hidden = !NET.sb; $('comp').classList.toggle('later', !NET.me && done.length === 0); $('comp-out').hidden = !!NET.me; $('comp-in').hidden = !NET.me; $('sky-box').hidden = !NET.me; if (NET.me) $('n-me').textContent = NET.me.name; acctUi(); }
 function adopt(p) { // the server's copy of the pilot replaces the device's
   if (!p || !p.id) return false; NET.me = p; CAR.xp = p.xp | 0; CAR.rp = p.rp | 0; for (const k in CAR.up) CAR.up[k] = clamp((p.up || {})[k] | 0, 0, 3);
   CAR.own = (p.own || []).filter(n => n >= 4 && n < PLANES.length); CAR.plane = Number.isInteger(p.plane) ? clamp(p.plane, -1, PLANES.length - 1) : -1; srvShop = Array.isArray(p.paints); CAR.wb = srvShop ? Math.max(0, p.tokens | 0) : 0; CAR.pown = srvShop ? p.paints.filter(n => PAINTS[n] && PAINTS[n].wb) : []; CAR.town = srvShop ? (p.tracers || []).filter(n => TRACERS[n] && TRACERS[n].wb) : []; CAR.tr = srvShop && tracerOk(p.tracer | 0) ? p.tracer | 0 : 0; tracerSet(); CAR.fown = srvShop ? (p.faces || []).filter(n => FACES[n] && FACES[n].wb) : []; CAR.face = srvShop && faceOk(p.face | 0) ? p.face | 0 : 0; CAR.aown = srvShop ? (p.ammo || []).filter(n => AMMO[n] && AMMO[n].wb) : []; CAR.ammo = srvShop && (p.ammo_on === 1 || p.ammo_on === 2) && ammoOk(p.ammo_on) ? p.ammo_on : 0; if (Number.isInteger(p.paint)) CAR.paint = clamp(p.paint, 0, PAINTS.length - 1); for (let i = 0; i < CAR.stars.length; i++) CAR.stars[i] = ((p.stars || [])[i] | 0) & 7;
   srvPilot = !!p.sk; if (srvPilot) { for (const k in CAR.sk) CAR.sk[k] = clamp(p.sk[k] | 0, 0, 4); CAR.parts = (p.parts || []).filter(n => n >= 1 && n <= 5); CAR.kg = (p.kit || {}).g | 0; CAR.kk = (p.kit || {}).k | 0; CAR.gear = [1].concat((p.gear || []).filter(n => n >= 2 && n <= 11)); for (const k in CAR.wear) CAR.wear[k] = (p.wear || {})[k] | 0; }
+  { let more = false; (p.stars || []).forEach((v, i) => { if ((v & 1) && i < MISSIONS.length && !done.includes(i)) { done.push(i); more = true; } }); if (more) try { localStorage.setItem('windfall-done', JSON.stringify(done)); } catch (e) {} } // a sortie the server has seen won is flown here too: the story goes on where it stopped
   saveCar(); netUi(); lobbySync(); dailyLoad(); return true;
 }
 async function netInit() {
   if (!NET.url || !window.supabase) return;
   if (invited) setTimeout(() => { if (!NET.me) netMsg('You are invited to a squadron. Enter a pilot name and join to fly together.'); }, 1500);
+  acctBack = /[?#&]error_description=/.test(location.href); // a Google or Apple sign-in that came back refused
   try { NET.sb = supabase.createClient(NET.url, NET.key); } catch (e) { NET.sb = null; return; }
   netUi();
-  try { const { data } = await NET.sb.auth.getSession(); if (!data || !data.session) return; NET.uid = data.session.user.id; const pl = CAR.plane; if (adopt(await rpc('my_pilot')) && state === 'menu') { if (pl !== CAR.plane) loadMission(mIdx); fillBoard(); } } catch (e) {}
+  acctProviders();
+  try { const { data } = await NET.sb.auth.getSession(); if (acctBack) { acctBack = false; try { history.replaceState(null, '', location.pathname); } catch (e) {} netMsg('The sign-in did not go through. Try again.'); } if (!data || !data.session) return; NET.uid = data.session.user.id; acctSet(data.session.user); if (acctPending()) { await acctFinish(); return; } const pl = CAR.plane; if (adopt(await rpc('my_pilot')) && state === 'menu') { if (pl !== CAR.plane) loadMission(mIdx); fillBoard(); } } catch (e) {}
 }
 async function netSession() { // an anonymous session is made the first time it is needed
   let { data } = await NET.sb.auth.getSession();
@@ -4860,6 +4875,76 @@ async function netClaim() { // bring a pilot to this device with its name and re
     else netMsg('Name or recovery code is wrong.');
   } catch (e) { netMsg(netErr(e)); }
   NET.busy = false;
+}
+/* Accounts. A pilot starts on an anonymous account that lives only on this device. Signing in with Google or Apple moves it
+   to an account that opens anywhere (supabase/migrations/0015_accounts.sql): the device takes a ticket as the anonymous pilot,
+   signs in, and hands the ticket back from the new account. If that account already has a pilot, that one is taken up instead
+   and the device's own stays where it was; its session is put aside (windfall-guest) and signing out returns to it.
+   In a browser the sign-in is a trip to Google or Apple and back; in the apps it is the phone's own sheet (the SocialLogin plugin). */
+const ACCT = { g: false, a: false, perm: false, prov: '', app: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), plug: null, ready: false,
+  gid: '', /* Google "Web application" client id: the apps need it, the website does not */ gios: '' /* Google iOS client id */ };
+let acctBack = false;
+const acctMsg = t => { netMsg(t); if (!$('s-shop').hidden) payMsg(t); };
+function acctUi() {
+  const can = !!NET.sb && !ACCT.perm, g = can && ACCT.g, a = can && ACCT.a;
+  $('comp-acct').hidden = !(g || a || ACCT.perm); $('a-tag').textContent = ACCT.perm ? (ACCT.prov === 'apple' ? 'Saved with Apple' : ACCT.prov === 'google' ? 'Saved with Google' : 'Saved to your account') : 'Keep your pilot on any device';
+  $('b-google').hidden = $('b-google2').hidden = !g; $('b-apple').hidden = $('b-apple2').hidden = !a; $('sh-acct').hidden = !(g || a); $('b-out').hidden = $('k-acct').hidden = !ACCT.perm;
+}
+function acctSet(u) { ACCT.perm = !!u && !u.is_anonymous; ACCT.prov = ACCT.perm ? String((u.app_metadata || {}).provider || '') : ''; acctUi(); }
+async function acctProviders() { // which sign-ins the server has switched on; a button shows only for one that can work here
+  try {
+    const x = (await (await fetch(NET.url + '/auth/v1/settings', { headers: { apikey: NET.key } })).json()).external || {};
+    if (ACCT.app) { const C = window.Capacitor, ios = C.getPlatform() === 'ios'; ACCT.plug = C.isPluginAvailable && C.isPluginAvailable('SocialLogin') ? C.Plugins.SocialLogin : null; ACCT.g = !!(x.google && ACCT.plug && ACCT.gid && (!ios || ACCT.gios)); ACCT.a = !!(x.apple && ACCT.plug && ios); }
+    else { ACCT.g = !!x.google; ACCT.a = !!x.apple; }
+  } catch (e) {}
+  acctUi();
+}
+const acctNote = () => { try { return JSON.parse(localStorage.getItem('windfall-link') || 'null'); } catch (e) { return null; } };
+function acctPending() { const n = acctNote(); if (n && !ACCT.perm) { try { localStorage.removeItem('windfall-link'); } catch (e) {} } return !!n && ACCT.perm; } // a note without a signed-in account is a sign-in that was given up
+async function acctToken(prov) { // the phone's own Google or Apple sheet hands back a signed token, which the server checks. The nonce ties that token to this one request.
+  const hex = b => Array.from(new Uint8Array(b), v => v.toString(16).padStart(2, '0')).join(''), raw = hex(crypto.getRandomValues(new Uint8Array(16))), hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)));
+  if (!ACCT.ready) { const o = { google: { webClientId: ACCT.gid, mode: 'online' } }; if (ACCT.gios) o.google.iOSClientId = ACCT.gios; if (Capacitor.getPlatform() === 'ios') o.apple = {}; await ACCT.plug.initialize(o); ACCT.ready = true; }
+  const r = await ACCT.plug.login({ provider: prov, options: { nonce: hash } }), id = r && r.result && r.result.idToken;
+  if (!id) throw new Error('cancelled');
+  return { id, nonce: raw };
+}
+async function acctSign(prov) {
+  if (NET.busy || !NET.sb) return; NET.busy = true; acctMsg('Connecting…');
+  try {
+    const { data } = await NET.sb.auth.getSession(), s = data && data.session, note = { t: '', k: null };
+    if (s && s.user && s.user.is_anonymous) { note.k = { a: s.access_token, r: s.refresh_token }; if (NET.me) note.t = await rpc('link_ticket'); }
+    localStorage.setItem('windfall-link', JSON.stringify(note));
+    if (!ACCT.app) { const r = await NET.sb.auth.signInWithOAuth({ provider: prov, options: { redirectTo: location.origin + location.pathname } }); if (r.error) throw r.error; return; } // the page leaves for Google or Apple; netInit finishes the job when it comes back
+    const tok = await acctToken(prov), r = await NET.sb.auth.signInWithIdToken({ provider: prov, token: tok.id, nonce: tok.nonce }); if (r.error) throw r.error;
+    acctSet(r.data.user); await acctFinish(true);
+  } catch (e) { try { localStorage.removeItem('windfall-link'); } catch (e2) {} const m = String((e && e.message) || e); acctMsg(/cancel|dismiss|closed/i.test(m) ? '' : /too_many|banned/.test(m) ? netErr(e) : 'The sign-in did not go through. Try again.'); }
+  NET.busy = false;
+}
+async function acctFinish(held) { // signed in to the account: bring the device's pilot along, or take up the one the account already has
+  const note = acctNote() || {}; if (!held) NET.busy = true;
+  try {
+    const { data } = await NET.sb.auth.getSession(); NET.uid = data.session.user.id;
+    const r = await rpc('link_pilot', { p_ticket: note.t || '' }) || {};
+    try { localStorage.removeItem('windfall-link'); if (r.other && note.k) localStorage.setItem('windfall-guest', JSON.stringify(note.k)); } catch (e) {}
+    if (r.pilot && adopt(r.pilot)) {
+      if ((!note.t || r.other) && state === 'menu') { const nx = MISSIONS.findIndex((m, i) => !done.includes(i) && !locked(i)); if (nx >= 0 && nx !== mIdx) { mIdx = nx; try { localStorage.setItem('windfall-at', '' + nx); } catch (e) {} } } // a pilot brought to an empty device opens at the next sortie of the story
+      if (state === 'menu') { loadMission(mIdx); fillBoard(); if (!$('s-shop').hidden) fillShop(); }
+      acctMsg(r.other ? 'This account already has a pilot, and it is now on this device. The pilot that was here is kept: sign out to fly it again.' : 'Signed in. Your pilot and everything it owns are now kept with your account.');
+    } else { NET.me = null; netUi(); acctMsg('Signed in. Enter a pilot name and join to finish.'); }
+  } catch (e) { acctMsg(netErr(e)); }
+  if (!held) NET.busy = false;
+}
+async function acctGuest() { // back to the pilot this device had before it took up an account's one, if there was one
+  let k = null; try { k = JSON.parse(localStorage.getItem('windfall-guest') || 'null'); localStorage.removeItem('windfall-guest'); } catch (e) {}
+  if (!k || !k.r) return false;
+  try { const r = await NET.sb.auth.setSession({ access_token: k.a, refresh_token: k.r }); if (r.error || !r.data.session) return false; NET.uid = r.data.session.user.id; acctSet(r.data.session.user); return adopt(await rpc('my_pilot')); } catch (e) { return false; }
+}
+async function acctOut() {
+  if (NET.busy) return; NET.busy = true;
+  try { await NET.sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+  try { if (ACCT.plug && ACCT.ready && ACCT.prov) await ACCT.plug.logout({ provider: ACCT.prov }); } catch (e) {}
+  NET.me = null; NET.uid = null; NET.sortie = null; acctSet(null); lobbyLeave(); const back = await acctGuest();
+  NET.busy = false; netUi(); if (back) loadMission(mIdx); fillBoard(); show('s-menu'); netMsg(back ? '' : 'Signed out. Your pilot is kept with your account: sign in again to fly it.');
 }
 let sortieSeq = 0;
 function netStart(again) { // tell the server a sortie has begun; the score is checked against this moment
@@ -4994,6 +5079,7 @@ $('b-rec').onclick = async () => {
   catch (e) { kMsg(netErr(e)); }
   NET.busy = false;
 };
+$('b-google').onclick = $('b-google2').onclick = () => acctSign('google'); $('b-apple').onclick = $('b-apple2').onclick = () => acctSign('apple'); $('b-out').onclick = acctOut;
 let delArm = 0;
 let fbFrom = 's-menu'; // feedback: a few lines to the makers, from the menu or from the pause sheet
 const fbMsg = t => { const el = $('fb-msg'); el.hidden = !t; el.textContent = t || ''; };
@@ -5013,7 +5099,7 @@ $('b-del').onclick = async () => { // two presses: the first only arms it
   delArm = 0; b.textContent = 'Delete my pilot'; if (NET.busy) return; NET.busy = true;
   try { await rpc('delete_me'); } catch (e) { kMsg(netErr(e)); NET.busy = false; return; }
   try { await NET.sb.auth.signOut({ scope: 'local' }); } catch (e) {}
-  NET.me = null; NET.uid = null; NET.sortie = null; NET.busy = false; lobbyLeave(); netUi(); fillBoard(); show('s-menu'); netMsg('Your pilot and all its records were deleted.');
+  NET.me = null; NET.uid = null; NET.sortie = null; acctSet(null); lobbyLeave(); if (await acctGuest()) loadMission(mIdx); NET.busy = false; netUi(); fillBoard(); show('s-menu'); netMsg('Your pilot and all its records were deleted.');
 };
 $('b-rank').onclick = () => { $('k-code').hidden = true; $('k-code').value = ''; kMsg(''); fillRank(); show('s-rank'); $('b-kback').focus(); }; $('b-kback').onclick = () => { fillBoard(); show('s-menu'); };
 $('o-sky').innerHTML = ['Off', 'On'].map((o, i) => '<label><input type="radio" name="sky" value="' + i + '"' + (i === NET.sky ? ' checked' : '') + '><span>' + o + '</span></label>').join('');
