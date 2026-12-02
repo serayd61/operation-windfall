@@ -1,4 +1,4 @@
-// Receipt checker for war bonds. DRAFT: not deployed.
+// Receipt checker for war bonds. Deployed to the operation-windfall project on 2026-12-02; version 2, which knows a pilot that moved to an account, on 2026-12-03.
 // The app sends what the store handed it after a purchase; this asks the store itself whether that purchase is real,
 // and only then pays the bonds in through shop_grant, which nothing but the service key may call.
 // The store's own receipt id is the ledger ref, so one purchase pays once however often it is reported.
@@ -76,7 +76,10 @@ Deno.serve(async req => {
     if (!tokens || proof.length < 6 || (b.store !== 'google' && b.store !== 'apple')) return out({ error: 'bad_item' }, 400);
     const got = b.store === 'google' ? await google(product, proof) : await apple(product, proof);
     if (!got) return out({ error: 'not_paid' }, 402);
-    if (got.account && got.account !== uid.toLowerCase()) return out({ error: 'not_yours' }, 403); // bought while another pilot was signed in
+    if (got.account && got.account !== uid.toLowerCase()) { // bought while another pilot was signed in, unless that was this pilot before it moved to a Google or Apple account (link_pilot notes the old id)
+      const { data: moved } = await sb.from('ledger').select('id').eq('pilot', uid).eq('kind', 'link').eq('ref', 'was ' + got.account).limit(1);
+      if (!moved || !moved.length) return out({ error: 'not_yours' }, 403);
+    }
     const { error } = await sb.rpc('shop_grant', { p_pilot: uid, p_tokens: tokens * got.qty, p_ref: got.ref });
     if (error) return out({ error: /no_pilot/.test(error.message) ? 'no_pilot' : 'server' }, 500);
     const { data: pilot } = await sb.from('pilots').select('*').eq('id', uid).single();
