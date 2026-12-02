@@ -27,7 +27,7 @@ Fly sixteen historic fighters over the Pacific, the English Channel, the Mediter
 • Live ranking and a shared sky: fly the same sortie with friends
 • English, Türkçe and Deutsch
 
-Everything is earned by flying. Skill points, requisition points and stars open new aircraft, fittings, kit and paints. No adverts and no purchases.
+Skill points, requisition points and stars open new aircraft, fittings, kit and paints. More aircraft, pilots, paint and ammunition are sold for war bonds in the supply depot. No adverts.
 
 No account needed to play; a pilot name is enough to enter the ranking, and you can delete your pilot at any time from inside the game. An internet connection is required.
 
@@ -39,7 +39,7 @@ Take off. The sky is waiting.
 - Paints, flying kit and a portrait for every side
 - Briefings, radio calls and debriefs
 - Short sorties worth flying again
-- No adverts, no purchases, no pay-to-win
+- No adverts
 
 **Güncelleme metni:** New: a pilot skill tree, flying kit and aircraft fittings, four sides with their own briefings and paints, and a quartermaster's showcase in the hangar. Everything is earned by flying.
 
@@ -66,7 +66,7 @@ Pasifik, Manş, Akdeniz ve Baltık üzerinde on altı tarihî avcı uçağıyla 
 • Canlı sıralama ve ortak gökyüzü: aynı sortiyi arkadaşlarınla uç
 • Türkçe, English ve Deutsch
 
-Her şey uçarak kazanılır. Yetenek puanları, tahsis puanları ve yıldızlar yeni uçakları, parçaları, teçhizatı ve boyaları açar. Reklam yok, satın alma yok.
+Yetenek puanları, tahsis puanları ve yıldızlar yeni uçakları, parçaları, teçhizatı ve boyaları açar. Daha fazla uçak, pilot, boya ve mühimmat ikmal deposunda savaş bonosuyla satılır. Reklam yok.
 
 Oynamak için hesap gerekmez; sıralamaya girmek için bir pilot adı yeter ve pilotunu istediğin an oyunun içinden silebilirsin. İnternet bağlantısı gerekir.
 
@@ -78,7 +78,7 @@ Havalan. Gökyüzü seni bekliyor.
 - Boyalar, uçuş teçhizatı ve her taraf için bir portre
 - Brifing, telsiz çağrıları ve değerlendirme
 - Yeniden uçmaya değer kısa sortiler
-- Reklam yok, satın alma yok, parayla üstünlük yok
+- Reklam yok
 
 **Güncelleme metni:** Yeni: pilot yetenek ağacı, uçuş teçhizatı ve uçak parçaları, kendi brifingleri ve boyalarıyla dört taraf ve Hangar'da Levazım vitrini. Her şey uçarak kazanılır.
 
@@ -105,7 +105,7 @@ Flieg sechzehn historische Jäger über dem Pazifik, dem Ärmelkanal, dem Mittel
 • Rangliste und gemeinsamer Himmel: denselben Einsatz mit Freunden fliegen
 • Deutsch, English und Türkçe
 
-Alles wird im Flug verdient. Fähigkeitspunkte, Zuteilungspunkte und Sterne schalten neue Flugzeuge, Ausrüstung und Anstriche frei. Keine Werbung, keine Käufe.
+Fähigkeitspunkte, Zuteilungspunkte und Sterne schalten neue Flugzeuge, Ausrüstung und Anstriche frei. Weitere Flugzeuge, Piloten, Lackierungen und Munition gibt es im Nachschublager gegen Kriegsanleihen. Keine Werbung.
 
 Zum Spielen ist kein Konto nötig; für die Rangliste genügt ein Pilotenname, und du kannst deinen Piloten jederzeit im Spiel löschen. Eine Internetverbindung ist erforderlich.
 
@@ -117,6 +117,6 @@ Starte. Der Himmel wartet.
 - Anstriche, Fliegerausrüstung und ein Porträt für jede Seite
 - Einsatzbesprechung, Funksprüche und Nachbesprechung
 - Kurze Einsätze, die man gern noch einmal fliegt
-- Keine Werbung, keine Käufe, kein Pay-to-win
+- Keine Werbung
 
 **Güncelleme metni:** Neu: Fähigkeitsbaum für den Piloten, Fliegerausrüstung und Ausrüstung für die Maschine, vier Seiten mit eigenen Einsatzbesprechungen und Anstrichen und eine Zeugmeister-Vitrine im Hangar. Alles wird im Flug verdient.

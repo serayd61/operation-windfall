@@ -26,9 +26,9 @@ def path(lang, page):
 
 
 UI = {
-    'en': dict(play='Play now', nav=['The game', 'Aircraft', 'How to play'], privacy='Privacy', store='Get it on Google Play', foot='Operation Windfall runs in the browser. No adverts, no purchases, no account needed.', other='In other languages'),
-    'tr': dict(play='Hemen oyna', nav=['Oyun', 'Uçaklar', 'Nasıl oynanır'], privacy='Gizlilik', store="Google Play'den indir", foot='Operation Windfall tarayıcıda çalışır. Reklam yok, satın alma yok, hesap gerekmez.', other='Diğer diller'),
-    'de': dict(play='Jetzt spielen', nav=['Das Spiel', 'Flugzeuge', 'Steuerung'], privacy='Datenschutz', store='Bei Google Play laden', foot='Operation Windfall läuft im Browser. Keine Werbung, keine Käufe, kein Konto nötig.', other='In anderen Sprachen'),
+    'en': dict(play='Play now', nav=['The game', 'Aircraft', 'How to play'], privacy='Privacy', store='Get it on Google Play', foot='Operation Windfall runs in the browser. No adverts, no account needed.', other='In other languages'),
+    'tr': dict(play='Hemen oyna', nav=['Oyun', 'Uçaklar', 'Nasıl oynanır'], privacy='Gizlilik', store="Google Play'den indir", foot='Operation Windfall tarayıcıda çalışır. Reklam yok, hesap gerekmez.', other='Diğer diller'),
+    'de': dict(play='Jetzt spielen', nav=['Das Spiel', 'Flugzeuge', 'Steuerung'], privacy='Datenschutz', store='Bei Google Play laden', foot='Operation Windfall läuft im Browser. Keine Werbung, kein Konto nötig.', other='In anderen Sprachen'),
 }
 LANG_NAME = {'en': 'English', 'tr': 'Türkçe', 'de': 'Deutsch'}
 
@@ -108,7 +108,7 @@ HOME['en'] = dict(
 {fig('ground-attack', 'en')}
 
 <h2>Sixteen aircraft to fly</h2>
-<p>Four types come with the four theatres. The other twelve are earned by flying: Spitfire, Hurricane, P-51D Mustang, F4U Corsair, F6F Hellcat, P-47D Thunderbolt, Hawker Tempest, La-5FN, Yak-3, A6M Zero, Bf 109 G and Fw 190 A. Each has its own speed, turn, armour and guns.</p>
+<p>Four types come with the four theatres. The others are earned by flying or bought in the supply depot, among them Spitfire, Hurricane, P-51D Mustang, F4U Corsair, F6F Hellcat, P-47D Thunderbolt, Hawker Tempest, La-5FN, Yak-3, A6M Zero, Bf 109 G and Fw 190 A. Each has its own speed, turn, armour and guns.</p>
 <p><a href="/en/aircraft">See all sixteen aircraft and what each is good at</a></p>
 
 <h2>Online battles, four against four</h2>
@@ -126,7 +126,7 @@ HOME['en'] = dict(
 {fig('winter', 'en')}
 
 <h2>Questions</h2>
-<h3>Is it free?</h3><p>Yes. There are no adverts and no purchases.</p>
+<h3>Is it free?</h3><p>Yes. It is free to play and has no adverts. The Android app sells optional war bonds for more aircraft, pilots, paint and ammunition.</p>
 <h3>Do I need to install anything?</h3><p>No. It runs in a current browser with WebGL. You can add it to the home screen of a phone or install it from the address bar on a computer, and it then opens full screen.</p>
 <h3>Does it work on a phone?</h3><p>Yes, with touch controls: the left thumb steers, buttons on the right fire and drop. On Android you can also install it as an app from <a href="{PLAY}&amp;hl=en" rel="noopener">Google Play</a>.</p>
 <p><a href="/en/how-to-play">Controls and first-flight tips</a></p>
@@ -163,7 +163,7 @@ HOME['tr'] = dict(
 {fig('ground-attack', 'tr')}
 
 <h2>Uçabileceğin on altı uçak</h2>
-<p>Dört tip dört cepheyle birlikte gelir. Öteki on ikisi uçarak kazanılır: Spitfire, Hurricane, P-51D Mustang, F4U Corsair, F6F Hellcat, P-47D Thunderbolt, Hawker Tempest, La-5FN, Yak-3, A6M Zero, Bf 109 G ve Fw 190 A. Her birinin hızı, dönüşü, zırhı ve silahı farklıdır.</p>
+<p>Dört tip dört cepheyle birlikte gelir. Ötekiler uçarak kazanılır ya da ikmal deposundan alınır; aralarında şunlar var: Spitfire, Hurricane, P-51D Mustang, F4U Corsair, F6F Hellcat, P-47D Thunderbolt, Hawker Tempest, La-5FN, Yak-3, A6M Zero, Bf 109 G ve Fw 190 A. Her birinin hızı, dönüşü, zırhı ve silahı farklıdır.</p>
 <p><a href="/tr/ucaklar">On altı uçağın hepsi ve her birinin güçlü yanı</a></p>
 
 <h2>Çevrimiçi muharebeler: dörde dört</h2>
@@ -181,7 +181,7 @@ HOME['tr'] = dict(
 {fig('winter', 'tr')}
 
 <h2>Sorular</h2>
-<h3>Ücretsiz mi?</h3><p>Evet. Reklam da yok, satın alma da.</p>
+<h3>Ücretsiz mi?</h3><p>Evet. Oynaması ücretsizdir ve reklam yoktur. Android uygulamasında daha fazla uçak, pilot, boya ve mühimmat için isteğe bağlı savaş bonosu satılır.</p>
 <h3>Bir şey kurmam gerekiyor mu?</h3><p>Hayır. WebGL destekleyen güncel bir tarayıcıda çalışır. Telefonda ana ekrana ekleyebilir, bilgisayarda adres çubuğundan kurabilirsin; o zaman tam ekran açılır.</p>
 <h3>Telefonda oynanır mı?</h3><p>Evet, dokunmatik kontrollerle: sol başparmak yönlendirir, sağdaki düğmeler ateş eder ve bomba bırakır. Android'de uygulama olarak <a href="{PLAY}&amp;hl=tr" rel="noopener">Google Play</a>'den de kurabilirsin.</p>
 <p><a href="/tr/nasil-oynanir">Kontroller ve ilk uçuş için ipuçları</a></p>
@@ -218,7 +218,7 @@ HOME['de'] = dict(
 {fig('ground-attack', 'de')}
 
 <h2>Sechzehn Flugzeuge</h2>
-<p>Vier Typen gehören zu den vier Schauplätzen. Die anderen zwölf werden erflogen: Spitfire, Hurricane, P-51D Mustang, F4U Corsair, F6F Hellcat, P-47D Thunderbolt, Hawker Tempest, La-5FN, Jak-3, A6M Zero, Bf 109 G und Fw 190 A. Jede Maschine hat ihre eigene Geschwindigkeit, Wendigkeit, Panzerung und Bewaffnung.</p>
+<p>Vier Typen gehören zu den vier Schauplätzen. Die übrigen werden erflogen oder im Nachschublager gekauft, darunter Spitfire, Hurricane, P-51D Mustang, F4U Corsair, F6F Hellcat, P-47D Thunderbolt, Hawker Tempest, La-5FN, Jak-3, A6M Zero, Bf 109 G und Fw 190 A. Jede Maschine hat ihre eigene Geschwindigkeit, Wendigkeit, Panzerung und Bewaffnung.</p>
 <p><a href="/de/flugzeuge">Alle sechzehn Flugzeuge und ihre Stärken</a></p>
 
 <h2>Online-Gefechte: vier gegen vier</h2>
@@ -236,7 +236,7 @@ HOME['de'] = dict(
 {fig('winter', 'de')}
 
 <h2>Fragen</h2>
-<h3>Ist es kostenlos?</h3><p>Ja. Es gibt keine Werbung und keine Käufe.</p>
+<h3>Ist es kostenlos?</h3><p>Ja. Das Spiel ist kostenlos und ohne Werbung. In der Android-App gibt es optionale Kriegsanleihen für weitere Flugzeuge, Piloten, Lackierungen und Munition.</p>
 <h3>Muss ich etwas installieren?</h3><p>Nein. Es läuft in einem aktuellen Browser mit WebGL. Auf dem Handy kannst du es zum Startbildschirm hinzufügen, am Computer über die Adressleiste installieren; dann öffnet es im Vollbild.</p>
 <h3>Läuft es auf dem Handy?</h3><p>Ja, mit Touch-Steuerung: der linke Daumen steuert, die Tasten rechts feuern und werfen ab. Auf Android kannst du es auch als App bei <a href="{PLAY}&amp;hl=de" rel="noopener">Google Play</a> installieren.</p>
 <p><a href="/de/steuerung">Steuerung und Tipps für den ersten Flug</a></p>
@@ -335,17 +335,17 @@ PL = {
     'en': dict(title='16 WW2 Fighter Aircraft You Can Fly | Operation Windfall',
                desc='Spitfire, Mustang, Zero, Bf 109, Corsair, Hellcat, Yak-3 and nine more: the sixteen WW2 fighters of Operation Windfall, their history and how each one flies in the game.',
                h1='Sixteen fighters of the Second World War',
-               lede='Every aircraft in Operation Windfall is a real type from 1942 to 1945, flown by one of four sides: the United States, the Royal Air Force, the Soviet Union and captured Axis machines. Four are free. The rest are bought with requisition points earned by flying, or open when you have collected enough stars.',
+               lede='Every aircraft in Operation Windfall is a real type from 1942 to 1945, flown by one of four sides: the United States, the Royal Air Force, the Soviet Union and captured Axis machines. Four are free. Some of the rest are bought with requisition points earned by flying or open when you have collected enough stars; the others are bought with war bonds in the supply depot.',
                game='In the game', end='Each type has its own lift, drag and stall behaviour as well as speed, turn, armour and guns, so a Zero and a Thunderbolt have to be flown in different ways.'),
     'tr': dict(title='Uçabileceğin 16 İkinci Dünya Savaşı Avcı Uçağı | Operation Windfall',
                desc='Spitfire, Mustang, Zero, Bf 109, Corsair, Hellcat, Yak-3 ve dokuz uçak daha: Operation Windfall\'daki on altı 2. Dünya Savaşı avcısı, tarihleri ve oyunda nasıl uçtukları.',
                h1='İkinci Dünya Savaşı\'nın on altı avcı uçağı',
-               lede='Operation Windfall\'daki her uçak 1942–1945 arasının gerçek bir tipidir ve dört taraftan biri adına uçar: Amerika Birleşik Devletleri, Kraliyet Hava Kuvvetleri, Sovyetler Birliği ve ele geçirilen Mihver uçakları. Dördü ücretsizdir. Ötekiler uçarak kazanılan tahsis puanlarıyla alınır ya da yeterince yıldız toplayınca açılır.',
+               lede='Operation Windfall\'daki her uçak 1942–1945 arasının gerçek bir tipidir ve dört taraftan biri adına uçar: Amerika Birleşik Devletleri, Kraliyet Hava Kuvvetleri, Sovyetler Birliği ve ele geçirilen Mihver uçakları. Dördü ücretsizdir. Ötekilerin bir kısmı uçarak kazanılan tahsis puanlarıyla alınır ya da yeterince yıldız toplayınca açılır; kalanlar ikmal deposunda savaş bonosuyla alınır.',
                game='Oyunda', end='Her tipin hız, dönüş, zırh ve silahın yanında kendine özgü taşıma, sürükleme ve stall davranışı vardır; bu yüzden bir Zero ile bir Thunderbolt farklı biçimde uçurulur.'),
     'de': dict(title='16 Jagdflugzeuge des 2. Weltkriegs zum Selberfliegen | Operation Windfall',
                desc='Spitfire, Mustang, Zero, Bf 109, Corsair, Hellcat, Jak-3 und neun weitere: die sechzehn Jäger aus Operation Windfall, ihre Geschichte und wie sie sich im Spiel fliegen.',
                h1='Sechzehn Jäger des Zweiten Weltkriegs',
-               lede='Jedes Flugzeug in Operation Windfall ist ein echter Typ aus den Jahren 1942 bis 1945 und fliegt für eine von vier Seiten: die Vereinigten Staaten, die Royal Air Force, die Sowjetunion und erbeutete Maschinen der Achse. Vier sind frei. Die übrigen kaufst du mit erflogenen Zuteilungspunkten, oder sie öffnen sich, wenn du genug Sterne gesammelt hast.',
+               lede='Jedes Flugzeug in Operation Windfall ist ein echter Typ aus den Jahren 1942 bis 1945 und fliegt für eine von vier Seiten: die Vereinigten Staaten, die Royal Air Force, die Sowjetunion und erbeutete Maschinen der Achse. Vier sind frei. Einen Teil der übrigen kaufst du mit erflogenen Zuteilungspunkten, oder sie öffnen sich mit genug Sternen; die anderen gibt es im Nachschublager gegen Kriegsanleihen.',
                game='Im Spiel', end='Jeder Typ hat neben Geschwindigkeit, Wendigkeit, Panzerung und Bewaffnung sein eigenes Verhalten bei Auftrieb, Widerstand und Strömungsabriss. Eine Zero und eine Thunderbolt wollen deshalb verschieden geflogen werden.'),
 }
 DE_NAMES = {'Yak-9T': 'Jak-9T', 'Yak-3': 'Jak-3'}

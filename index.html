@@ -328,7 +328,7 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
 .comp-row input { flex: 1 1 120px; min-width: 0; padding: 9px 10px 7px; border: 1.5px solid var(--type); background: rgba(255, 255, 255, .35); color: var(--type); font: 700 16px/1 var(--f-hud); letter-spacing: .06em; border-radius: 0; }
 .note { margin: 0; font: 400 13px/1.4 var(--f-type); color: var(--type-dim); }
 #sky-box { display: grid; gap: 12px; } .link { width: 100%; padding: 8px 10px; border: 1.5px dashed var(--type-dim); background: transparent; color: var(--type); font: 400 13px/1.2 var(--f-type); border-radius: 0; }
-.quick { display: flex; gap: 10px; margin: 10px 0 2px; } .quick button { flex: 1; min-height: 44px; }
+.quick { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 2px; } .quick button { flex: 1 1 40%; min-height: 44px; }
 .rank { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--type); }
 .rank li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: baseline; padding: 7px 4px 6px; border-bottom: 1px solid rgba(41, 40, 31, .3); font: 700 16px/1.1 var(--f-hud); letter-spacing: .06em; }
 .rank li i { font-style: normal; color: var(--type-dim); } .rank li span { font-variant-numeric: tabular-nums; } .rank li.me { background: var(--type); color: var(--paper); } .rank li.me i { color: var(--paper-edge); }
@@ -460,7 +460,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       <div class="tipbox" id="m-intro" hidden><p class="note">New pilot? Press Take off. Your first sortie teaches you to fly, step by step.</p><button class="go" id="b-start0" type="button">Take off</button></div>
       <div class="sheet-head"><span id="m-no">Mission orders no. 1</span><span id="m-when">South Pacific · 1942</span></div>
       <div class="rec"><b id="r-rank">Pilot Officer</b><div class="bar"><i id="r-bar"></i></div><span id="r-xp">0 XP</span><span id="r-rp">0 RP</span></div>
-      <div class="quick"><button class="ghost" id="b-hangar2" type="button">Hangar</button><button class="ghost" id="b-pilot2" type="button">Pilot</button><button class="ghost" id="b-drill" type="button">Deck practice</button></div>
+      <div class="quick"><button class="ghost" id="b-hangar2" type="button">Hangar</button><button class="ghost" id="b-pilot2" type="button">Pilot</button><button class="ghost" id="b-drill" type="button">Deck practice</button><button class="ghost" id="b-shop" type="button">Supply depot</button></div>
       <div class="comp" id="comp" hidden>
         <div class="comp-row" id="comp-out"><label for="n-name">Pilot name</label><input id="n-name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="ghost" id="b-join" type="button">Join the competition</button><button class="ghost" id="b-restore" type="button">I have a recovery code</button></div>
         <div class="comp-row" id="comp-code" hidden><label for="n-code">Recovery code</label><input id="n-code" type="text" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="ghost" id="b-claim" type="button">Bring my pilot back</button></div>
@@ -521,6 +521,44 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       <div class="row"><button class="go" id="b-pback" type="button">Back</button><button class="ghost" id="b-preset" type="button">Reset skills</button></div>
     </div>
   </div>
+  <div class="screen" id="s-shop" hidden>
+    <div class="sheet">
+      <div class="sheet-head"><span>Supply depot</span><span id="sh-wb">0 WB</span></div>
+      <h1>Supply depot</h1>
+      <p class="lede">War bonds buy aircraft, pilots, paint, ammunition and supplies. The four starting aircraft are free, and the good tier can also be earned by flying.</p>
+      <p class="note" id="sh-off" hidden></p>
+      <p class="note" id="sh-msg" hidden></p>
+      <div class="lab2">War bonds</div>
+      <p class="note" id="sh-pnote">Bond sales open with a later release.</p>
+      <div id="sh-packs"></div>
+      <div class="lab2">Supplies</div>
+      <p class="note">Requisition points, paid for in bonds. They buy aircraft, fittings and flying kit in the hangar.</p>
+      <div id="sh-rp"></div>
+      <div class="lab2">Special paint</div>
+      <p class="note">Looks only. Kept for good and worn on every type.</p>
+      <div id="sh-paints"></div>
+      <div class="lab2">Tracer rounds</div>
+      <p class="note">The colour of your own rounds. Looks only: they fly and hit the same.</p>
+      <div id="sh-tr"></div>
+      <div class="lab2">Ammunition</div>
+      <p class="note">Bought once, kept for good. In a duel every pilot fights with the standard load.</p>
+      <div id="sh-ammo"></div>
+      <div class="lab2">Pilots and outfits</div>
+      <p class="note">The face on your pilot card. Looks only.</p>
+      <div id="sh-faces"></div>
+      <div class="lab2">Aircraft · good</div>
+      <p class="note">These four are also sold in the hangar for requisition points.</p>
+      <div id="sh-t-g"></div>
+      <div class="lab2">Aircraft · better</div>
+      <div id="sh-t-b"></div>
+      <div class="lab2">Aircraft · best</div>
+      <p class="note">Tempest, P-47D and Yak-3 still open for stars.</p>
+      <div id="sh-t-t"></div>
+      <div class="lab2">Aircraft · elite</div>
+      <div id="sh-t-e"></div>
+      <div class="row"><button class="go" id="b-shback" type="button">Back</button><button class="ghost" id="b-shtest" type="button" hidden data-raw>Test: add 500 bonds</button></div>
+    </div>
+  </div>
   <div class="screen" id="s-hangar" hidden>
     <div id="h-look" class="wide-only" aria-live="polite"></div>
     <div class="sheet">
@@ -541,7 +579,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
       </div>
       <div class="h-tab" data-t="1" hidden>
       <div class="lab2">Quartermaster</div>
-      <p class="note">What you hold across all four sides. Everything here is earned by flying.</p>
+      <p class="note" id="h-qmnote">What you hold across all four sides. Everything here is earned by flying.</p>
       <div class="qm" id="h-qm"></div>
       <div class="lab2">Fittings</div>
       <div id="h-list"></div>
@@ -991,7 +1029,36 @@ const DICT = {
   "Skip the flying lesson?": ["Uçuş dersi atlansın mı?", "Flugstunde überspringen?"], "Skip": ["Atla", "Überspringen"], "Keep": ["Devam", "Weiter"], "Got it": ["Anladım", "Verstanden"], "Switch it on to fly the first lessons again.": ["İlk dersleri yeniden uçmak için aç.", "Einschalten, um die ersten Flugstunden noch einmal zu fliegen."], "Show the controls": ["Kontrolleri göster", "Steuerung zeigen"], "Before you fly": ["Uçmadan önce", "Vor dem Flug"], "Controls": ["Kontroller", "Steuerung"], "The flying lesson walks you through these in the air, one at a time.": ["Uçuş dersi bunları havada tek tek gösterir.", "Die Flugstunde zeigt sie dir in der Luft, eins nach dem anderen."], "LEFT THUMB": ["SOL BAŞPARMAK", "LINKER DAUMEN"], "SPACE": ["BOŞLUK", "LEERTASTE"], "Slide anywhere on the left side to steer: up lifts the nose, left and right bank.": ["Yönlendirmek için sol tarafta parmağını kaydır: yukarı burnu kaldırır, sola ve sağa yatırır.", "Zum Steuern links über den Bildschirm wischen: nach oben hebt die Nase, links und rechts neigt die Maschine."], "Slide anywhere on the left side to steer: down lifts the nose, left and right bank.": ["Yönlendirmek için sol tarafta parmağını kaydır: aşağı burnu kaldırır, sola ve sağa yatırır.", "Zum Steuern links über den Bildschirm wischen: nach unten hebt die Nase, links und rechts neigt die Maschine."], "Hold to fire the guns.": ["Topları ateşlemek için basılı tut.", "Halten, um die Bordwaffen abzufeuern."], "Emergency power. It overheats, so use it in bursts.": ["Acil güç. Aşırı ısınır, kısa kısa kullan.", "Notleistung. Sie überhitzt, also nur stoßweise nutzen."], "Throttle back: tighter turns, and slow enough to land.": ["Gazı kıs: daha dar dönüş ve iniş için yeterince yavaş.", "Gas wegnehmen: engere Kurven und langsam genug zum Landen."], "Wheels down before you land.": ["İnmeden önce tekerlekleri indir.", "Vor der Landung das Fahrwerk ausfahren."], "Bombs and rockets, on sorties that carry them.": ["Bomba ve roketler, taşıyan sortilerde.", "Bomben und Raketen, wenn der Einsatz sie mitführt."], "Lift and lower the nose.": ["Burnu kaldır ve indir.", "Nase heben und senken."], "Bank left and right.": ["Sola ve sağa yat.", "Nach links und rechts neigen."], "Change the view.": ["Bakışı değiştir.", "Sicht wechseln."], "Pause the sortie.": ["Sortiyi duraklat.", "Einsatz pausieren."], "Amber markers are targets, red are the enemy, green is home.": ["Kehribar işaretler hedef, kırmızılar düşman, yeşil üs.", "Gelbe Markierungen sind Ziele, rote der Feind, grün ist die Heimat."], "Amber markers are your targets.": ["Kehribar işaretler hedeflerin.", "Gelbe Markierungen sind deine Ziele."], "Green marker is home. Wheels down before you touch.": ["Yeşil işaret üs. Dokunmadan önce tekerlekleri indir.", "Die grüne Markierung ist die Heimat. Fahrwerk raus vor dem Aufsetzen."], "Red markers are the enemy. Get behind one and fire.": ["Kırmızı işaretler düşman. Birinin arkasına geç ve ateş et.", "Rote Markierungen sind der Feind. Setz dich dahinter und feuere."], "Stop the bombers before they get through.": ["Bombardıman uçaklarını geçmeden durdur.", "Halte die Bomber auf, bevor sie durchkommen."], "Keep the fighters off the green bombers.": ["Avcıları yeşil bombardıman uçaklarından uzak tut.", "Halte die Jäger von den grünen Bombern fern."], "Against aircraft, aim at the red ring ahead of them, not at the aircraft itself.": ["Uçaklara karşı uçağın kendisine değil, önündeki kırmızı halkaya nişan al.", "Bei Flugzeugen auf den roten Ring vor ihnen zielen, nicht auf das Flugzeug selbst."], "New here? Aircraft is what you fly, Equipment is what your points buy, Settings holds the controls and the flying lesson.": ["Yeni misin? Uçak, uçtuğun tiptir; Ekipman, puanlarınla aldıkların; Ayarlar'da kontroller ve uçuş dersi var.", "Neu hier? Flugzeug ist, was du fliegst, Ausstattung ist, was deine Punkte kaufen, und unter Einstellungen findest du Steuerung und Flugstunde."], "Every level gives one skill point. Tap a step to read it and train it; each branch goes in order.": ["Her seviye bir yetenek puanı verir. Okumak ve eğitmek için bir adıma dokun; her dal sırayla ilerler.", "Jede Stufe bringt einen Fähigkeitspunkt. Tippe auf einen Schritt, um ihn zu lesen und zu trainieren; jeder Zweig wird der Reihe nach genommen."],
   "Pitch control": ["Burun kontrolü", "Höhensteuerung"], "Inverted": ["Ters", "Invertiert"], "Inverted: slide down to climb, like a real control stick.": ["Ters: tırmanmak için aşağı kaydır, gerçek kumanda kolu gibi.", "Invertiert: zum Steigen nach unten wischen, wie am echten Steuerknüppel."], "New pilot? Press Take off. Your first sortie teaches you to fly, step by step.": ["Yeni pilot musun? Kalkış'a bas. İlk sortin sana uçmayı adım adım öğretir.", "Neuer Pilot? Drück auf Starten. Dein erster Einsatz bringt dir das Fliegen Schritt für Schritt bei."], "Continue from here": ["Buradan devam et", "Von hier weiter"], "Continue from here keeps the targets you destroyed. A continued sortie cannot earn the time star.": ["Buradan devam et, yok ettiğin hedefleri korur. Devam edilen sorti süre yıldızını kazanamaz.", "Von hier weiter behält die zerstörten Ziele. Ein fortgesetzter Einsatz kann den Zeitstern nicht verdienen."], "Sortie complete": ["Sorti tamamlandı", "Einsatz abgeschlossen"], "You are down safe.": ["Sağ salim indin.", "Du bist sicher gelandet."], "Welcome back.": ["Tekrar hoş geldin.", "Willkommen zurück."], "Welcome back": ["Tekrar hoş geldin", "Willkommen zurück"],
   "Chase view": ["Takip bakışı", "Verfolgersicht"], "Close view": ["Yakın bakış", "Nahe Sicht"], "Cockpit view": ["Kokpit bakışı", "Cockpitsicht"],
-  "Confirm": ["Onayla", "Bestätigen"], "Sound level": ["Ses seviyesi", "Lautstärke"], "Quiet": ["Kısık", "Leise"], "Medium": ["Orta", "Mittel"], "Full": ["Tam", "Voll"],
+  "Confirm": ["Onayla", "Bestätigen"],
+  "Supply depot": ["İkmal deposu", "Nachschublager"], "War bonds": ["Savaş bonoları", "Kriegsanleihen"], "Supplies": ["İkmal", "Nachschub"], "Special paint": ["Özel boya", "Sonderlackierung"], "War bonds buy aircraft, pilots, paint, ammunition and supplies.": ["Savaş bonolarıyla uçak, pilot, boya, mühimmat ve ikmal alınır.", "Mit Kriegsanleihen kaufst du Flugzeuge, Piloten, Lackierungen, Munition und Nachschub."],
+  "The four starting aircraft are free, and the good tier can also be earned by flying.": ["Dört başlangıç uçağı ücretsizdir; iyi kademe uçarak da kazanılabilir.", "Die vier Startflugzeuge sind frei, und die gute Stufe lässt sich auch erfliegen."],
+  "What you hold across all four sides. Earned by flying or bought in the supply depot.": ["Dört tarafta elinde olanlar. Uçarak kazanılır ya da ikmal deposundan alınır.", "Was du auf allen vier Seiten besitzt. Im Flug verdient oder im Nachschublager gekauft."],
+  "Soon": ["Yakında", "Bald"], "In the app": ["Uygulamada", "In der App"], "Bonds added.": ["Bonolar eklendi.", "Anleihen gutgeschrieben."],
+  "Paid through the store. The bonds join your pilot at once.": ["Ödeme mağaza üzerinden yapılır. Bonolar pilotuna hemen eklenir.", "Bezahlt wird über den Store. Die Anleihen werden deinem Piloten sofort gutgeschrieben."],
+  "Bonds are sold in the Android and iPhone apps.": ["Bonolar Android ve iPhone uygulamalarında satılır.", "Anleihen gibt es in den Apps für Android und iPhone."],
+  "The payment is still being confirmed. The bonds arrive as soon as it clears.": ["Ödeme hâlâ onaylanıyor. Onaylanır onaylanmaz bonolar gelir.", "Die Zahlung wird noch bestätigt. Die Anleihen kommen, sobald sie durch ist."],
+  "This purchase belongs to another pilot.": ["Bu satın alma başka bir pilota ait.", "Dieser Kauf gehört zu einem anderen Piloten."],
+  "The store could not be reached.": ["Mağazaya ulaşılamadı.", "Der Store war nicht erreichbar."],
+  "The store could not be reached. Nothing is lost: the bonds arrive when you open the depot again.": ["Mağazaya ulaşılamadı. Hiçbir şey kaybolmadı: depoyu yeniden açtığında bonolar gelir.", "Der Store war nicht erreichbar. Nichts geht verloren: Die Anleihen kommen, wenn du das Lager wieder öffnest."],
+  "War bonds buy supplies and special paint.": ["Savaş bonolarıyla ikmal ve özel boya alınır.", "Mit Kriegsanleihen kaufst du Nachschub und Sonderlackierungen."],
+  "Nothing here is needed to fly: every aircraft and fitting can still be earned in the air.": ["Uçmak için buradaki hiçbir şey gerekmez: her uçak ve donanım yine uçarak kazanılabilir.", "Zum Fliegen brauchst du nichts davon: Jedes Flugzeug und jede Ausrüstung lässt sich weiterhin erfliegen."],
+  "Bond sales open with a later release.": ["Bono satışı sonraki bir sürümle açılacak.", "Der Verkauf von Anleihen öffnet mit einer späteren Version."],
+  "Requisition points, paid for in bonds.": ["Bonoyla ödenen tahsis puanları.", "Zuteilungspunkte, bezahlt mit Anleihen."], "They buy aircraft, fittings and flying kit in the hangar.": ["Hangarda uçak, donanım ve uçuş teçhizatı alırlar.", "Im Hangar kaufst du damit Flugzeuge, Ausrüstung und Fliegerkluft."],
+  "Looks only.": ["Yalnızca görünüm.", "Nur Optik."], "Kept for good and worn on every type.": ["Kalıcıdır ve her uçak tipinde kullanılır.", "Bleibt für immer und passt auf jeden Typ."],
+  "Bond booklet": ["Bono defteri", "Anleihenheft"], "Bond sheaf": ["Bono destesi", "Anleihenbündel"], "Bond chest": ["Bono sandığı", "Anleihenkiste"],
+  "Supply crate": ["İkmal sandığı", "Nachschubkiste"], "Supply drop": ["Hava ikmali", "Nachschubabwurf"], "Supply convoy": ["İkmal konvoyu", "Nachschubkonvoi"],
+  "Racing red": ["Yarış kırmızısı", "Rennrot"], "Midnight blue": ["Gece mavisi", "Mitternachtsblau"], "Recon pink": ["Keşif pembesi", "Aufklärerrosa"], "Tiger yellow": ["Kaplan sarısı", "Tigergelb"], "Gold leaf": ["Altın varak", "Blattgold"],
+  "Tracer rounds": ["İzli mermi", "Leuchtspur"], "The colour of your own rounds.": ["Kendi mermilerinin rengi.", "Die Farbe deiner eigenen Geschosse."], "Looks only: they fly and hit the same.": ["Yalnızca görünüm: aynı uçar, aynı vurur.", "Nur Optik: Sie fliegen und treffen gleich."],
+  "As issued": ["Standart", "Wie ausgegeben"], "Green tracer": ["Yeşil izli mermi", "Grüne Leuchtspur"], "Blue tracer": ["Mavi izli mermi", "Blaue Leuchtspur"], "Violet tracer": ["Mor izli mermi", "Violette Leuchtspur"], "White tracer": ["Beyaz izli mermi", "Weiße Leuchtspur"],
+  "Your guns only": ["Yalnızca senin silahların", "Nur deine Waffen"], "The rounds every type is issued with": ["Her tipin standart mermisi", "Die Munition, die jeder Typ bekommt"], "Loaded": ["Yüklü", "Geladen"], "Load": ["Yükle", "Laden"],
+  "Early delivery": ["Erken teslimat", "Vorzeitige Lieferung"], "Ammunition": ["Mühimmat", "Munition"], "Bought once, kept for good.": ["Bir kez alınır, hep sende kalır.", "Einmal gekauft, für immer behalten."], "In a duel every pilot fights with the standard load.": ["Düelloda her pilot standart yükle savaşır.", "Im Duell kämpft jeder Pilot mit der Standardladung."],
+  "Standard rounds": ["Standart mermi", "Standardmunition"], "What every type is issued with": ["Her tipin standart yükü", "Was jeder Typ bekommt"], "Armour-piercing rounds": ["Zırh delici mermi", "Panzerbrechende Munition"], "A fifth harder on ships, armour and buildings": ["Gemi, zırhlı araç ve binalara beşte bir daha sert", "Ein Fünftel härter gegen Schiffe, Panzer und Gebäude"], "Incendiary rounds": ["Yangın mermisi", "Brandmunition"], "15% harder on aircraft, and they burn": ["Uçaklara %15 daha sert, üstelik tutuşturur", "15% härter gegen Flugzeuge, und sie brennen"], "Heavy rockets and bombs": ["Ağır roket ve bomba", "Schwere Raketen und Bomben"], "30% more punch and a wider blast": ["%30 daha güçlü, daha geniş patlama", "30% mehr Wucht und größere Sprengwirkung"],
+  "Pilots and outfits": ["Pilotlar ve kıyafetler", "Piloten und Uniformen"], "The face on your pilot card.": ["Pilot kartındaki yüz.", "Das Gesicht auf deiner Pilotenkarte."], "Pilot of your side": ["Kendi tarafının pilotu", "Pilot deiner Seite"], "United States and Royal Air Force are free": ["ABD ve Kraliyet Hava Kuvvetleri bedava", "Vereinigte Staaten und Royal Air Force sind frei"], "Soviet pilot": ["Sovyet pilotu", "Sowjetischer Pilot"], "Axis pilot": ["Mihver pilotu", "Achsenpilot"], "Also shown when you fly for that side": ["O taraf için uçtuğunda da görünür", "Auch zu sehen, wenn du für diese Seite fliegst"], "Worn whatever you fly": ["Ne uçarsan uç giyilir", "Getragen, egal was du fliegst"],
+  "Desert kit": ["Çöl kıyafeti", "Wüstenausrüstung"], "Arctic kit": ["Kutup kıyafeti", "Arktisausrüstung"], "Navy kit": ["Donanma kıyafeti", "Marineausrüstung"], "Dress uniform": ["Tören üniforması", "Paradeuniform"],
+  "Aircraft · good": ["Uçaklar · iyi", "Flugzeuge · gut"], "Aircraft · better": ["Uçaklar · daha iyi", "Flugzeuge · besser"], "Aircraft · best": ["Uçaklar · en iyi", "Flugzeuge · am besten"], "Aircraft · elite": ["Uçaklar · seçkin", "Flugzeuge · Elite"], "These four are also sold in the hangar for requisition points.": ["Bu dördü hangarda tahsis puanıyla da satılır.", "Diese vier gibt es im Hangar auch für Zuteilungspunkte."], "Tempest, P-47D and Yak-3 still open for stars.": ["Tempest, P-47D ve Yak-3 yıldızla da açılır.", "Tempest, P-47D und Yak-3 gibt es weiterhin für Sterne."], "Special aircraft": ["Özel uçaklar", "Sonderflugzeuge"], "Five types built for one job each.": ["Her biri tek bir iş için yapılmış beş tip.", "Fünf Typen, jeder für eine Aufgabe gebaut."], "Only the depot delivers them.": ["Yalnızca depo teslim eder.", "Nur das Depot liefert sie."], "In a duel every pilot carries the same stores.": ["Düelloda her pilot aynı mühimmatı taşır.", "Im Duell trägt jeder Pilot dieselbe Bewaffnung."], "Royal Navy": ["Kraliyet Donanması", "Royal Navy"], "The three types that stars open, delivered now.": ["Yıldızların açtığı üç tip, hemen teslim.", "Die drei Typen, die Sterne freischalten, sofort geliefert."], "Stars still open them for nothing.": ["Yıldızlar onları yine bedavaya açar.", "Sterne schalten sie weiterhin kostenlos frei."], "In the hangar": ["Hangarda", "Im Hangar"],
+  "Olive drab": ["Zeytin yeşili", "Olivgrün"], "Arctic blue": ["Kutup mavisi", "Arktisblau"], "Jungle green": ["Orman yeşili", "Dschungelgrün"], "Squadron leader": ["Filo lideri", "Staffelführer"],
+  "Not enough war bonds.": ["Yeterli savaş bonosu yok.", "Nicht genug Kriegsanleihen."], "The depot opens for your pilot soon.": ["Depo pilotun için yakında açılacak.", "Das Lager öffnet bald für deinen Piloten."],
+  "Bonds are kept with a pilot name.": ["Bonolar pilot adıyla saklanır.", "Anleihen werden unter deinem Pilotennamen geführt."], "Join the competition on the sortie board first.": ["Önce sorti panosundan yarışmaya katıl.", "Tritt zuerst auf der Einsatztafel dem Wettbewerb bei."], "Sound level": ["Ses seviyesi", "Lautstärke"], "Quiet": ["Kısık", "Leise"], "Medium": ["Orta", "Mittel"], "Full": ["Tam", "Voll"],
   "Your wheels are still up!": ["Tekerlerin hâlâ kapalı!", "Dein Fahrwerk ist noch eingefahren!"], "Lower them now.": ["Hemen indir.", "Fahr es jetzt aus."],
   "DIVER": ["DALICI", "STURZFLIEGER"], "Diver going in": ["Dalış uçağı gemiye iniyor", "Sturzflieger greift an"], "Diver going in on the ship!": ["Dalış uçağı gemiye iniyor!", "Sturzflieger stürzt auf das Schiff!"], "Stop it!": ["Durdur onu!", "Halt ihn auf!"],
   "Diver down": ["Dalış uçağı düştü", "Sturzflieger abgeschossen"], "Diver is down!": ["Dalış uçağı düştü!", "Sturzflieger ist unten!"], "Good shooting!": ["İyi atış!", "Gut geschossen!"], "Ship hit by a diver": ["Gemiye dalış uçağı çarptı", "Schiff von Sturzflieger getroffen"],
@@ -1039,7 +1106,7 @@ const DICT = {
   "Privacy and your data": ["Gizlilik ve verilerin", "Datenschutz und deine Daten"], "verified scores": ["doğrulanmış puanlar", "geprüfte Punkte"],
   "Shared sky": ["Ortak gökyüzü", "Gemeinsamer Himmel"], "Squadron code": ["Filo kodu", "Staffelcode"],
   "Pilots in the same sortie see each other live and race for the score. Share a squadron code to fly only with your friends; leave it empty for the open sky.": ["Aynı sortideki pilotlar birbirini canlı görür ve puan için yarışır. Yalnızca arkadaşlarınla uçmak için bir filo kodu paylaş; herkese açık gökyüzü için boş bırak.", "Piloten im selben Einsatz sehen einander live und kämpfen um die Punkte. Teile einen Staffelcode, um nur mit Freunden zu fliegen; lass ihn leer für den offenen Himmel."],
-  "speed": ["hız", "Tempo"], "agility": ["çeviklik", "Wendigkeit"], "armour": ["zırh", "Panzerung"], "firepower": ["ateş gücü", "Feuerkraft"], "the ridge": ["sırt", "der Kamm"],
+  "speed": ["hız", "Tempo"], "roll rate": ["yatış hızı", "Rollrate"], "rockets": ["roket", "Raketen"], "bombs": ["bomba", "Bomben"], "Jet": ["Jet", "Strahljäger"], "No rockets": ["Roket yok", "Keine Raketen"], "20 mm cannon": ["20 mm top", "20-mm-Kanone"], "23 mm cannon": ["23 mm top", "23-mm-Kanone"], "Hits ground targets harder": ["Yer hedeflerine daha sert vurur", "Trifft Bodenziele härter"], "Longer reach": ["Daha uzun menzil", "Größere Reichweite"], "Heavier bombs": ["Daha ağır bombalar", "Schwerere Bomben"], "agility": ["çeviklik", "Wendigkeit"], "armour": ["zırh", "Panzerung"], "firepower": ["ateş gücü", "Feuerkraft"], "the ridge": ["sırt", "der Kamm"],
   "Campaign": ["Sefer", "Feldzug"], "stars": ["yıldız", "Sterne"], "Open": ["Aç", "Öffnen"], "Twenty chapters on four fronts, flown with three wingmen against four of theirs. Each chapter has its own sky and its own orders, and keeps up to three stars. Ten stars on a front open the next.": ["Dört cephede yirmi bölüm; üç kanat arkadaşınla onların dördüne karşı uçarsın. Her bölümün kendi havası ve kendi emirleri vardır, en çok üç yıldız verir. Bir cephede on yıldız sıradaki cepheyi açar.", "Zwanzig Kapitel an vier Fronten, mit drei Rottenfliegern gegen vier von ihnen. Jedes Kapitel hat seinen eigenen Himmel und eigene Befehle und bringt bis zu drei Sterne. Zehn Sterne an einer Front öffnen die nächste."], "Day": ["Gündüz", "Tag"], "Dusk": ["Alacakaranlık", "Dämmerung"], "Night": ["Gece", "Nacht"], "Storm": ["Fırtına", "Sturm"], "Opens at ten stars on the front before": ["Önceki cephede on yıldızla açılır", "Öffnet bei zehn Sternen an der Front davor"], "Win the chapter": ["Bölümü kazan", "Gewinne das Kapitel"], "Be one of the two best pilots on your side": ["Takımının en iyi iki pilotundan biri ol", "Sei einer der zwei besten Piloten deiner Seite"], "Be shot down three times at most": ["En fazla üç kez düşürül", "Werde höchstens dreimal abgeschossen"], "A warm-up: first side to 15 wins.": ["Isınma: 15'e ilk ulaşan kazanır.", "Zum Aufwärmen: Wer zuerst 15 hat, gewinnt."], "No special orders.": ["Özel emir yok.", "Keine besonderen Befehle."], "Their carrier has half its armour.": ["Düşman gemisinin zırhı yarı yarıya.", "Ihr Träger hat nur die halbe Panzerung."], "Front finale: their pilots take more punishment.": ["Cephe sonu: düşman pilotları daha dayanıklı.", "Frontfinale: Ihre Piloten halten mehr aus."], "First side to 30 wins.": ["30'a ilk ulaşan kazanır.", "Wer zuerst 30 hat, gewinnt."], "Every ring pays half as much again.": ["Her halka bir buçuk kat puan verir.", "Jeder Ring zahlt das Anderthalbfache."], "They land one more tank.": ["Düşman bir tank fazla çıkarır.", "Sie landen einen Panzer mehr."], "Guns only: no bombs, no rockets.": ["Yalnızca makineli tüfek: bomba yok, roket yok.", "Nur Bordwaffen: keine Bomben, keine Raketen."], "Front finale: their guns are twice as deadly.": ["Cephe sonu: düşman uçaksavarı iki kat ölümcül.", "Frontfinale: Ihre Flak ist doppelt so tödlich."], "No bombs: rockets only.": ["Bomba yok: yalnızca roket.", "Keine Bomben: nur Raketen."], "Their pilots shoot straighter.": ["Düşman pilotları daha isabetli.", "Ihre Piloten schießen genauer."], "No rearming over the beach.": ["Kumsal üzerinde yeniden silahlanma yok.", "Kein Nachladen über dem Strand."], "Shot down, you wait eight seconds to fly again.": ["Düşürülünce yeniden uçmak için sekiz saniye beklersin.", "Nach einem Abschuss wartest du acht Sekunden."], "Front finale: five minutes, and their pilots take more punishment.": ["Cephe sonu: beş dakika, düşman pilotları daha dayanıklı.", "Frontfinale: fünf Minuten, und ihre Piloten halten mehr aus."], "They land two more tanks.": ["Düşman iki tank fazla çıkarır.", "Sie landen zwei Panzer mehr."], "You fly one wingman short: three against four.": ["Bir kanat arkadaşın eksik: üçe dört.", "Dir fehlt ein Rottenflieger: drei gegen vier."], "First side to 35 wins. Their pilots are tougher and shoot straighter.": ["35'e ilk ulaşan kazanır. Düşman pilotları daha dayanıklı ve daha isabetli.", "Wer zuerst 35 hat, gewinnt. Ihre Piloten sind zäher und schießen genauer."], "Half the bombs.": ["Bombaların yarısı.", "Nur die Hälfte der Bomben."], "The last battle: first side to 250, and they are stronger in every way.": ["Son muharebe: 250'ye ilk ulaşan kazanır, düşman her yönden daha güçlü.", "Die letzte Schlacht: Wer zuerst 250 hat, gewinnt, und sie sind in allem stärker."],
   "Your role": ["Rolün", "Deine Rolle"], "Fighter": ["Avcı", "Jäger"], "Attacker": ["Taarruz", "Schlachtflieger"], "Bomber": ["Bombardıman", "Bomber"], "Fast and quick in the turn; its guns hit aircraft hardest. Four rockets, no bombs.": ["Hızlı ve çevik; makineli tüfekleri uçaklara en sert vuran. Dört roket, bomba yok.", "Schnell und wendig; seine Bordwaffen treffen Flugzeuge am härtesten. Vier Raketen, keine Bomben."], "Fourteen rockets and two bombs; its guns and rockets are the ones for troops and tanks. Takes a little less damage.": ["On dört roket ve iki bomba; tüfekleri ve roketleri piyade ile tanklara karşı en etkilisi. Biraz daha az hasar alır.", "Vierzehn Raketen und zwei Bomben; seine Bordwaffen und Raketen sind die richtigen gegen Truppen und Panzer. Steckt etwas mehr ein."], "Six bombs that hit harder, four rockets, and the thickest armour. Slow, heavy in the turn, and its guns are the weakest.": ["Daha sert vuran altı bomba, dört roket ve en kalın zırh. Yavaş, dönüşte ağır, tüfekleri de en zayıfı.", "Sechs Bomben, die härter treffen, vier Raketen und die dickste Panzerung. Langsam, träge in der Kurve, und seine Bordwaffen sind die schwächsten."]
 };
@@ -1050,7 +1117,7 @@ const RXT = [
   [new RegExp('^' + CSN + ', ([\\s\\S]+)$'), ['$1, $2', '$1, $2']],
   [new RegExp('^([\\s\\S]+), ' + CSN + '\\.$'), ['$1, $2.', '$1, $2.']],
   [new RegExp('^' + CSN + ' ([\\s\\S]+)$'), ['$1 $2', '$1 $2']],
-  [/^Chapter (\d+)$/, ['Bölüm $1', 'Kapitel $1']], [/^Level (\d+)$/, ['Seviye $1', 'Stufe $1']], [/^Opens at (\d+) stars$/, ['$1 yıldızla açılır', 'Öffnet bei $1 Sternen']], [/^(\d+) stars to go$/, ['$1 yıldız kaldı', 'noch $1 Sterne']], [/^Stars held: (\d+)$/, ['Eldeki yıldız: $1', 'Sterne: $1']],
+  [/^Chapter (\d+)$/, ['Bölüm $1', 'Kapitel $1']], [/^Level (\d+)$/, ['Seviye $1', 'Stufe $1']], [/^Opens at (\d+) stars$/, ['$1 yıldızla açılır', 'Öffnet bei $1 Sternen']], [/^(\d+) war bonds$/, ['$1 savaş bonosu', '$1 Kriegsanleihen']], [/^(\d+) requisition points$/, ['$1 tahsis puanı', '$1 Zuteilungspunkte']], [/^(\d+) stars to go$/, ['$1 yıldız kaldı', 'noch $1 Sterne']], [/^Stars held: (\d+)$/, ['Eldeki yıldız: $1', 'Sterne: $1']],
   [/^Reward: (\d+) bombs$/, ['Ödül: $1 bomba', 'Belohnung: $1 Bomben']], [/^Reward: (\d+) rockets$/, ['Ödül: $1 roket', 'Belohnung: $1 Raketen']], [/^Reward: (\d+) rockets and repairs$/, ['Ödül: $1 roket ve onarım', 'Belohnung: $1 Raketen und Reparatur']],
   [/^\+(\d+) bombs$/, ['+$1 bomba', '+$1 Bomben']], [/^\+(\d+) rockets$/, ['+$1 roket', '+$1 Raketen']],
   [/^The camp behind (\w+) is finished\.$/, ['$1 arkasındaki kamp bitti.', 'Das Lager hinter $1 ist erledigt.']],
@@ -1077,7 +1144,7 @@ const RXT = [
   [/^Next: (.+), (.+)\.$/, ['Sırada: $1, $2.', 'Als Nächstes: $1, $2.']], [/^Promoted to (.+)\.$/, ['Yeni rütben: $1.', 'Befördert zum $1.']],
   [/^The fleet took (\d+) bomb hits?\.$/, ['Filo $1 bomba isabeti aldı.', 'Die Flotte erhielt $1 Bombentreffer.']],
   [/^Left thumb flies; (.+) and (.+) on the right$/, ['Sol başparmak uçurur; sağda $1 ve $2', 'Linker Daumen fliegt; rechts $1 und $2']],
-  [/^([+−]\d+%) (speed|agility|armour|firepower)$/, ['$1 $2', '$1 $2']]
+  [/^([+−]\d+%) (speed|agility|armour|firepower|roll rate|rockets|bombs)$/, ['$1 $2', '$1 $2']]
 ];
 const trCache = new Map();
 function tr1(c, depth) {
@@ -1180,7 +1247,7 @@ const UPG = { eng: ['Engine', 'More speed on emergency power, 4% a step'], arm: 
 const COST = [300, 700, 1200], PAR = [365, 410, 455, 500, 320, 365, 335, 470, 460, 345, 500], SENS = [.72, 1, 1.3];
 const CAR = { xp: 0, rp: 0, up: { eng: 0, arm: 0, gun: 0, ord: 0 }, stars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], diff: 1, sens: 1, vol: 2, q: 1, plane: -1, paint: 0, own: [], mus: 1, voice: 1, aid: 1, fps: 0, coach: 1, ctl: 0, sh: 0, sp: 0 };
 try { const j = JSON.parse(localStorage.getItem('windfall-career') || 'null'); if (j && typeof j === 'object') { if (Array.isArray(j.own)) CAR.own = j.own.filter(n => Number.isInteger(n) && n >= 4 && n < 9); for (const k of ['xp', 'rp', 'diff', 'sens', 'q', 'plane', 'paint', 'mus', 'voice', 'aid', 'fps', 'coach', 'ctl', 'sh', 'sp']) if (typeof j[k] === 'number' && isFinite(j[k])) CAR[k] = j[k]; if (j.up) for (const k in CAR.up) CAR.up[k] = clamp(j.up[k] | 0, 0, 3); if (Array.isArray(j.stars)) for (let i = 0; i < CAR.stars.length; i++) CAR.stars[i] = (j.stars[i] | 0) & 7; } } catch (e) {}
-CAR.diff = clamp(CAR.diff | 0, 0, 2); CAR.sens = clamp(CAR.sens | 0, 0, 2); CAR.vol = CAR.vol == null ? 2 : clamp(CAR.vol | 0, 0, 2); CAR.q = CAR.q ? 1 : 0; CAR.mus = CAR.mus ? 1 : 0; CAR.voice = CAR.voice ? 1 : 0; CAR.aid = CAR.aid ? 1 : 0; CAR.fps = CAR.fps ? 1 : 0; CAR.paint = clamp(CAR.paint | 0, 0, 6); CAR.plane = Number.isInteger(CAR.plane) && (CAR.plane < 4 || CAR.plane > 8 || CAR.own.includes(CAR.plane)) ? clamp(CAR.plane, -1, 11) : -1;
+CAR.diff = clamp(CAR.diff | 0, 0, 2); CAR.sens = clamp(CAR.sens | 0, 0, 2); CAR.vol = CAR.vol == null ? 2 : clamp(CAR.vol | 0, 0, 2); CAR.q = CAR.q ? 1 : 0; CAR.mus = CAR.mus ? 1 : 0; CAR.voice = CAR.voice ? 1 : 0; CAR.aid = CAR.aid ? 1 : 0; CAR.fps = CAR.fps ? 1 : 0; CAR.paint = clamp(CAR.paint | 0, 0, 15); CAR.plane = Number.isInteger(CAR.plane) && (CAR.plane < 4 || CAR.plane > 8 || CAR.own.includes(CAR.plane)) ? clamp(CAR.plane, -1, 11) : -1;
 CAR.load = clamp(CAR.load | 0, 0, 3); CAR.night = CAR.night ? 1 : 0; CAR.coach = clamp(CAR.coach | 0, 0, 2);
 /* the pilot himself: sixteen levels read off the experience already earned, a skill point at each, spent in four branches of four steps taken in order.
    SKILLS is the whole tree; a new step is one more line in a branch and one more term in pkSet. */
@@ -1223,7 +1290,7 @@ const gearOk = i => !!GEAR[i] && (i === 1 || CAR.gear.includes(i)), worn = slot 
 const parNow = () => PAR[mIdx] + (worn('k') === 10 ? 15 : 0);
 const PK = { shake: 1, g: 1, rest: 6, heal: 1, rud: 1, rpW: 1, rpL: 1, warn: 0, ind: 1, roll: 1, auth: 0, turn: 1, spd: 1, heat: 1, gcool: 1, rng: 1, gun: 1, arm: 1, wep: 1, cool: 1, dk: .82, evT: 0, evP: 1, rp: 1, wt: 0 };
 const LOADS = [['Standard', 'As issued for the sortie.', 1, 1, 0], ['Rockets', 'Half as many rockets again, half the bombs.', 1.5, .5, 0], ['Bombs', 'Two more bombs, half the rockets.', .5, 1, 2], ['Clean wing', 'Nothing under the wings: 3% faster and a little quicker in the turn.', 0, 0, 0]]; // name, note, rockets x, bombs x, bombs +
-const loadR = () => Math.round(M.rockets * LOADS[CAR.load][2]), loadB = () => (M.bombs && LOADS[CAR.load][3] ? Math.max(1, Math.round(M.bombs * LOADS[CAR.load][3])) + LOADS[CAR.load][4] : 0);
+const loadR = () => Math.round(M.rockets * LOADS[CAR.load][2] * (PM.rk == null ? 1 : PM.rk)), loadB = () => (M.bombs && LOADS[CAR.load][3] ? Math.max(1, Math.round(M.bombs * LOADS[CAR.load][3] * (PM.bm || 1))) + LOADS[CAR.load][4] : 0); // a type built for the job carries more
 const saveCar = () => { try { localStorage.setItem('windfall-career', JSON.stringify(CAR)); } catch (e) {} };
 let D = DIFFS[CAR.diff], score = 0, bomberKills = 0, fleetHits = 0, siteBreaks = 0, tipI = 0;
 const addScore = n => { score += Math.round(n * D.sc * (CAR.night && !DUEL.on ? 1.2 : 1)); }; // a night sortie pays a fifth more
@@ -1391,15 +1458,25 @@ const PLANES = [
   { n: 'A6M Zero', by: 'Imperial Japanese Navy', cost: 1000, spd: 1, turn: 1.3, arm: .8, gun: 1.02, skin: { top: '#8f9a8c', top2: '#8f9a8c', under: '#b9bdb6', nose: '#1c1d1e', spin: '#8a8f8a', radial: true, mark: 'jp', jacket: '#6a5a3a', model: 'zero' } },
   { n: 'Bf 109 G', by: 'Luftwaffe', cost: 1200, spd: 1.08, turn: 1.08, arm: .95, gun: 1.12, skin: { top: '#69737a', top2: '#4d5859', under: '#a7c1cf', nose: '#d8b037', spin: '#2a2c2d', radial: false, mark: 'de', jacket: '#3c3a36', model: 'bf109' } },
   { n: 'F6F Hellcat', by: 'US Navy', cost: 1300, spd: 1.06, turn: 1.02, arm: 1.2, gun: 1.08, skin: { top: '#1f2f4a', top2: '#1f2f4a', under: '#d7dcdc', nose: '#1f2f4a', spin: '#161d2a', radial: true, mark: 'us', jacket: '#b39c66', model: 'hellcat2' } },
-  { n: 'Fw 190 A', by: 'Luftwaffe', cost: 1400, spd: 1.1, turn: .98, arm: 1.1, gun: 1.2, skin: { top: '#5d6a5c', top2: '#3f4a45', under: '#a9c0cc', nose: '#c9a227', spin: '#e2dfd0', radial: true, mark: 'de', jacket: '#3c3a36' } }
-]; // sixteen types at most: the type rides in four bits of what each aircraft tells the others
+  { n: 'Fw 190 A', by: 'Luftwaffe', cost: 1400, spd: 1.1, turn: .98, arm: 1.1, gun: 1.2, skin: { top: '#5d6a5c', top2: '#3f4a45', under: '#a9c0cc', nose: '#c9a227', spin: '#e2dfd0', radial: true, mark: 'de', jacket: '#3c3a36' } },
+  // the special types, delivered by the supply depot for war bonds. Each has a job of its own: rk and bm multiply the rockets and bombs a sortie issues,
+  // roll is how fast she answers the stick in roll, jet has no airscrew. gnd is what her cannon adds against ships, armour and buildings, rng how much farther
+  // her rounds carry, sight a gyro gunsight that works out the lead from farther off the nose, blast a heavier bomb. None of the gun, sight and bomb extras
+  // count in a duel (perk below): there every pilot fights with the same weapons. The models were generated for this game.
+  { n: 'Il-2 Sturmovik', by: 'Red Air Force', cost: 0, spd: .92, turn: .88, arm: 1.45, gun: 1.2, gnd: 1.125, gunN: '23 mm cannon', rk: 2, bm: 1.5, roll: .85, skin: { model: 'il2', top: '#4f5f3f', top2: '#33402f', under: '#8fb4cc', nose: '#4f5f3f', spin: '#33402f', radial: false, mark: 'su', jacket: '#4a3a2a' } },
+  { n: 'Polikarpov I-16', by: 'Red Air Force', cost: 0, spd: .93, turn: 1.42, arm: .82, gun: .95, roll: 1.5, skin: { model: 'i16', top: '#55683f', top2: '#55683f', under: '#8fb4cc', nose: '#55683f', spin: '#55683f', radial: true, mark: 'su', jacket: '#4a3a2a' } },
+  { n: 'Hawker Sea Fury', by: 'Royal Navy', cost: 0, spd: 1.16, turn: 1.06, arm: 1.1, gun: 1.25, sight: true, gunN: '20 mm cannon', rk: 1.5, roll: 1.1, skin: { model: 'seafury', top: '#4a4f57', top2: '#4a4f57', under: '#b9c4b4', nose: '#4a4f57', spin: '#4a4f57', radial: true, mark: 'raf', jacket: '#5a4632' } },
+  { n: 'Gloster Meteor', by: 'Royal Air Force', cost: 0, spd: 1.28, turn: .86, arm: 1.02, gun: 1.3, rng: 1.15, sight: true, gunN: '20 mm cannon', roll: .95, jet: true, skin: { model: 'meteor', top: '#5c6a52', top2: '#7b7f83', under: '#b9c0c4', nose: '#5c6a52', spin: '#5c6a52', radial: false, mark: 'raf', jacket: '#5a4632' } },
+  { n: 'Ju 87 Stuka', by: 'Luftwaffe', cost: 0, spd: .88, turn: .96, arm: 1.12, gun: .95, rk: 0, bm: 2.5, blast: 1.3, roll: .9, skin: { model: 'stuka', top: '#4b5a48', top2: '#39453a', under: '#a9c0cc', nose: '#4b5a48', spin: '#39453a', radial: false, mark: 'de', jacket: '#3c3a36' } }
+]; // the type rides in the low four bits of what each aircraft tells the others; the types past sixteen add a second nibble above the paint
 MISSIONS[2].player.model = 'p40'; MISSIONS[3].player.model = 'yak9'; // the desert and eastern-front mounts have their own models
 /* the airframe of each type in three numbers: the most lift the wing gives (a higher one stalls later and turns tighter when slow), the drag she carries
    at no lift (a lower one keeps her speed in a dive and a zoom), and what lift costs in drag (a lower one loses less speed in a hard turn) */
 const AERO = [[1.42, .0235, .048], [1.36, .0225, .054], [1.40, .0225, .050], [1.44, .0215, .046], [1.50, .0260, .046], [1.52, .0215, .040], [1.42, .0225, .047], [1.40, .0205, .052],
-  [1.36, .0185, .052], [1.36, .0205, .054], [1.32, .0215, .060], [1.50, .0205, .042], [1.58, .0240, .038], [1.44, .0210, .050], [1.46, .0225, .048], [1.34, .0205, .056]];
+  [1.36, .0185, .052], [1.36, .0205, .054], [1.32, .0215, .060], [1.50, .0205, .042], [1.58, .0240, .038], [1.44, .0210, .050], [1.46, .0225, .048], [1.34, .0205, .056],
+  [1.40, .0275, .052], [1.66, .0290, .036], [1.42, .0200, .046], [1.26, .0165, .062], [1.48, .0330, .050]]; // Il-2, I-16, Sea Fury, Meteor, Stuka
 const WING_PROFILES = ['carrier', 'broad', 'tapered', 'tapered', 'broad', 'elliptical', 'tapered', 'gull',
-  'tapered', 'elliptical', 'broad', 'tapered', 'carrier', 'tapered', 'carrier', 'broad'];
+  'tapered', 'elliptical', 'broad', 'tapered', 'carrier', 'tapered', 'carrier', 'broad', 'broad', 'broad', 'elliptical', 'tapered', 'gull'];
 PLANES.forEach((p, i) => { p.aero = AERO[i]; p.skin.wing = WING_PROFILES[i]; });
 /* the four sides of the war. Every type and every sortie belongs to one, read off the marking it wears; the briefing, the debrief and the radio take
    their voice from it. A new side is one line here and a marking on its aircraft. */
@@ -1531,11 +1608,45 @@ const PAINTS = [
   { n: 'Night black', star: 30, s: { top: '#1d1f22', top2: '#1d1f22', under: '#151618', nose: '#1d1f22', metal: false } },
   { n: 'Bare metal', star: 42, s: { top: '#b9bfc4', top2: '#b9bfc4', under: '#c9ced2', metal: true } },
   { n: 'Red nose', star: 55, s: { nose: '#b3261e', spin: '#e8c33a' },
-    by: { raf: ['Sky spinner', { nose: '#c8d6c8', spin: '#c8d6c8' }], su: ['Guards red nose', { nose: '#b62f29', spin: '#b62f29' }], axis: ['Yellow nose', { nose: '#d8b037', spin: '#d8b037' }] } }
+    by: { raf: ['Sky spinner', { nose: '#c8d6c8', spin: '#c8d6c8' }], su: ['Guards red nose', { nose: '#b62f29', spin: '#b62f29' }], axis: ['Yellow nose', { nose: '#d8b037', spin: '#d8b037' }] } },
+  // from here on: bought with war bonds in the supply depot, never opened by stars. The competition server holds the same four prices.
+  { n: 'Olive drab', wb: 120, s: { top: '#565a36', top2: '#474b2e', under: '#8e9490', metal: false } },
+  { n: 'Arctic blue', wb: 120, s: { top: '#8fb0c4', top2: '#dfe6e8', under: '#e9eef0', metal: false } },
+  { n: 'Jungle green', wb: 150, s: { top: '#2f4a33', top2: '#6b6a3c', under: '#9fb7b0', metal: false } },
+  { n: 'Squadron leader', wb: 200, s: { top: '#b9bfc4', top2: '#b9bfc4', under: '#c9ced2', nose: '#1f4e9c', spin: '#e8c33a', metal: true } },
+  { n: 'Racing red', wb: 150, s: { top: '#a3231c', top2: '#7d1a15', under: '#d9d4c8', spin: '#e8e2c8', metal: false } },
+  { n: 'Midnight blue', wb: 150, s: { top: '#18233d', top2: '#101a30', under: '#0d1424', nose: '#18233d', metal: false } },
+  { n: 'Recon pink', wb: 150, s: { top: '#d9a7a0', top2: '#d9a7a0', under: '#d9a7a0', nose: '#d9a7a0', metal: false } },
+  { n: 'Tiger yellow', wb: 180, s: { top: '#d6a821', top2: '#2a2620', under: '#cfd3d0', nose: '#2a2620', spin: '#d6a821', metal: false } },
+  { n: 'Gold leaf', wb: 250, s: { top: '#c9a646', top2: '#a8872f', under: '#b9bfc4', nose: '#1d1f22', spin: '#1d1f22', metal: true } }
 ];
 /* a paint slot is the same seven for everyone, so the stars and the server need not know; what it looks like and what it is called goes by the side whose marking the aircraft wears */
 const paintOf = (i, f) => { const p = PAINTS[i] || PAINTS[0], v = p.by && p.by[f]; return v ? { n: v[0], s: v[1], star: p.star } : p; };
-let PM = { spd: 1, turn: 1, arm: 1, gun: 1 };
+/* war bonds are the purchased currency and pown the paints bought with them. A signed-in pilot keeps both with the competition server; a device without a pilot name holds none, except on a developer's own machine (a local server with ?shoptest=1). */
+const SHOP_DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port !== '' && /[?&]shoptest=1/.test(location.search);
+/* the colour of your own rounds: 0 is as issued, the rest are bought in the depot. Looks only; the rounds fly and hit the same. */
+const TRACERS = [{ n: 'As issued', c: 0xfff4b8 }, { n: 'Green tracer', c: 0x8dff9a, wb: 60 }, { n: 'Blue tracer', c: 0x8fd0ff, wb: 60 }, { n: 'Violet tracer', c: 0xd9a0ff, wb: 80 }, { n: 'White tracer', c: 0xffffff, wb: 80 }];
+/* the three types that stars open can be delivered early for bonds: plane index -> price */
+/* what the depot asks once it is open. The four mission types stay free; every other type sits in one of four tiers: tier, bonds, and for the first tier
+   the requisition points that buy it as well. Tempest, P-47D and Yak-3 still open for stars. Until the depot opens the old prices (cost) stand. */
+const TIER = { 4: ['g', 150, 400], 6: ['g', 200, 700], 17: ['g', 200, 800], 12: ['g', 250, 1000], 5: ['b', 300], 7: ['b', 350], 13: ['b', 400], 20: ['b', 400], 14: ['b', 450],
+  8: ['t', 500], 9: ['t', 550], 10: ['t', 600], 11: ['t', 650], 16: ['t', 700], 15: ['t', 700], 18: ['e', 800], 19: ['e', 900] };
+const EARLY = {}; for (const k in TIER) EARLY[k] = TIER[k][1];
+const planeWb = i => (i >= 4 && TIER[i] && !shopOff() ? TIER[i][1] : 0), planeRp = i => (i < 4 ? 0 : shopOff() ? PLANES[i].cost : (TIER[i] && TIER[i][2]) || 0);
+/* the pilot on your card. The side's own portrait is free for the United States and the Royal Air Force; the other two sides and the four outfits are bought. */
+const FACES = [{ n: 'Pilot of your side' }, { n: 'Soviet pilot', img: 'img/pilot-su.webp', wb: 150, f: 'su' }, { n: 'Axis pilot', img: 'img/pilot-axis.webp', wb: 150, f: 'axis' },
+  { n: 'Desert kit', img: 'img/outfits/desert.webp', wb: 200 }, { n: 'Arctic kit', img: 'img/outfits/arctic.webp', wb: 200 }, { n: 'Navy kit', img: 'img/outfits/navy.webp', wb: 200 }, { n: 'Dress uniform', img: 'img/outfits/dress.webp', wb: 300 }];
+/* what is loaded: 0 is as issued. 1 and 2 are gun rounds, one of them at a time; 3 is heavier rockets and bombs, carried whenever it is owned. None of it counts in a duel. */
+const AMMO = [{ n: 'Standard rounds', d: 'What every type is issued with' }, { n: 'Armour-piercing rounds', d: 'A fifth harder on ships, armour and buildings', wb: 150 }, { n: 'Incendiary rounds', d: '15% harder on aircraft, and they burn', wb: 250 }, { n: 'Heavy rockets and bombs', d: '30% more punch and a wider blast', wb: 350 }];
+CAR.wb = 0; CAR.pown = []; CAR.tr = 0; CAR.town = []; CAR.face = 0; CAR.fown = []; CAR.ammo = 0; CAR.aown = [];
+if (SHOP_DEV) try { const j = JSON.parse(localStorage.getItem('windfall-career') || 'null'); if (j && typeof j === 'object') { CAR.wb = Math.max(0, j.wb | 0); if (Array.isArray(j.pown)) CAR.pown = j.pown.filter(n => Number.isInteger(n) && PAINTS[n] && PAINTS[n].wb); if (Array.isArray(j.town)) CAR.town = j.town.filter(n => Number.isInteger(n) && TRACERS[n] && TRACERS[n].wb); CAR.tr = CAR.town.includes(j.tr | 0) ? j.tr | 0 : 0; if (Array.isArray(j.own)) for (const n of j.own) if (EARLY[n] && !CAR.own.includes(n)) CAR.own.push(n); if (Number.isInteger(j.plane) && j.plane >= 12 && CAR.own.includes(j.plane)) CAR.plane = j.plane; if (Array.isArray(j.fown)) CAR.fown = j.fown.filter(n => Number.isInteger(n) && FACES[n] && FACES[n].wb); CAR.face = CAR.fown.includes(j.face | 0) ? j.face | 0 : 0; if (Array.isArray(j.aown)) CAR.aown = j.aown.filter(n => Number.isInteger(n) && AMMO[n] && AMMO[n].wb); CAR.ammo = (j.ammo === 1 || j.ammo === 2) && CAR.aown.includes(j.ammo) ? j.ammo : 0; } } catch (e) {}
+const faceOk = i => i === 0 || CAR.fown.includes(i), ammoOk = i => i === 0 || CAR.aown.includes(i);
+const faceSrc = f => { if (shopOff()) return 'img/pilot-' + f + '.webp'; if (CAR.face && faceOk(CAR.face)) return FACES[CAR.face].img; const k = FACES.findIndex(q => q.f === f); return 'img/pilot-' + (k < 0 || faceOk(k) ? f : 'us') + '.webp'; };
+const tracerOk = i => i === 0 || CAR.town.includes(i);
+if (PAINTS[CAR.paint] && PAINTS[CAR.paint].wb && !CAR.pown.includes(CAR.paint)) CAR.paint = 0;
+const paintOk = i => { const p = PAINTS[i]; return !!p && (p.wb ? CAR.pown.includes(i) : starsAll() >= p.star); };
+let PM = { spd: 1, turn: 1, arm: 1, gun: 1 }; const ammoNow = () => (typeof DUEL !== 'undefined' && DUEL.on ? 0 : CAR.ammo), heavyK = () => (typeof DUEL !== 'undefined' && DUEL.on || !CAR.aown.includes(3) ? 1 : 1.3), perk = k => (typeof DUEL !== 'undefined' && DUEL.on ? 0 : PM[k]) || 0, gunK = () => (typeof DUEL !== 'undefined' && DUEL.on ? Math.min(PM.gun, 1.12) : PM.gun); // in a duel the depot's extras stay on the ground
+const hungR = () => Math.ceil(M.rockets * Math.max(1, PM.rk || 1) * 1.5), hungB = () => Math.ceil(M.bombs * Math.max(1, PM.bm || 1)) + 2; // the stores hung under the wing: enough for the fullest load
 /* the hangar can show any type in any paint on the apron before it is chosen: LOOK is what is being looked at, BUILT what the aircraft outside was built as */
 const LOOK = { pi: -1, pa: 0, mesh: null, cache: new Map(), on: false, sr: 486, rad: 12.5, sh: 4.6 }, BUILT = { pi: -1, pa: 0 };
 /* online, a pilot flies as a fighter, an attacker or a bomber; the match server owns what that does to loads, guns and armour, here it is only how the aircraft handles */
@@ -1547,7 +1658,7 @@ let ROLE = 'f'; try { const r = localStorage.getItem('windfall-role'); if (ROLES
 const RK1 = { spd: 1, turn: 1 }, rk = () => (DUEL.on ? ROLES[ROLE] : RK1);
 const painted = (sk, i) => { const q = paintOf(i, facOf(sk.mark)).s; return q ? Object.assign({}, sk, q) : sk; }, skinNow = () => painted(CAR.plane >= 0 ? PLANES[CAR.plane].skin : M.player, CAR.paint), skinNow0 = () => CAR.plane >= 0 ? PLANES[CAR.plane].skin : M.player, craftName = () => CAR.plane >= 0 ? PLANES[CAR.plane].n + ' · ' + PLANES[CAR.plane].by : M.craft;
 const pct = (v, good) => (v > 1 ? '+' : '−') + Math.round(Math.abs(v - 1) * 100) + '% ' + good;
-const planeNote = p => [p.spd !== 1 && pct(p.spd, 'speed'), p.turn !== 1 && pct(p.turn, 'agility'), p.arm !== 1 && pct(p.arm, 'armour'), p.gun !== 1 && pct(p.gun, 'firepower')].filter(Boolean).join(' · ') || 'Balanced';
+const planeNote = p => [p.spd !== 1 && pct(p.spd, 'speed'), p.turn !== 1 && pct(p.turn, 'agility'), p.arm !== 1 && pct(p.arm, 'armour'), p.gun !== 1 && pct(p.gun, 'firepower'), p.roll && p.roll !== 1 && pct(p.roll, 'roll rate'), p.rk === 0 ? 'No rockets' : p.rk && p.rk !== 1 && pct(p.rk, 'rockets'), p.bm && p.bm !== 1 && pct(p.bm, 'bombs'), p.gunN, p.gnd && 'Hits ground targets harder', p.rng && 'Longer reach', p.sight && 'Gyro gunsight', p.blast && 'Heavier bombs', p.jet && 'Jet'].filter(Boolean).join(' · ') || 'Balanced';
 let M = MISSIONS[0], mIdx = 0, ISL = M.islands;
 const ARENA = 3700, SPAN = 7600; let AF = null, ISLE = false, isleWorld = false; // ISLE: the island campaign, flown over a bigger island with an airstrip on its south shore
 const onAF = (x, z) => { if (!AF || !AF.cut) return false; const dx = x - AF.x, dz = z - AF.z, lz = clamp(dx * AF.s + dz * AF.c, -AF.hl, AF.hl); return Math.hypot(dx - lz * AF.s, dz - lz * AF.c) < 100; };
@@ -2175,7 +2286,9 @@ function buildModelBird(c, own) {
   for (const s of [-1, 1]) { const l = new T.Group(); l.position.set(s * 1.9, -.6, -1.75); l.add(cyl(.07, .07, 1.8, legM, 0, -.9, 0, 6)); const w = cyl(.42, .42, .24, tyre, 0, -1.73, 0, 12); w.rotation.z = Math.PI / 2; l.add(w); l.add(box(.05, 1.3, .7, legM, s * .14, -.8, 0)); gear.add(l); gear.userData.legs.push(l); }
   gear.add(cyl(.05, .05, .4, legM, 0, -.3, 4.2, 6)); const tw = cyl(.16, .16, .12, tyre, 0, -.5, 4.2, 10); tw.rotation.z = Math.PI / 2; gear.add(tw); }
   gear.visible = false; if (own) g.add(gear);
-  g.userData = { prop, head, pilot, fus, rkt: [], bombs: [], gear, real: true };
+  const jets = []; // a jet has no airscrew: a glow in each tailpipe that grows with the throttle
+  for (const q of d.jets || []) { const f = mesh(new T.ConeGeometry(.42, 2.6, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, 1.3), new T.MeshBasicMaterial({ color: 0xe8792c, transparent: true, opacity: .45, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), q[0], q[1], q[2]); const c = mesh(new T.CircleGeometry(.36, 14), new T.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), q[0], q[1], q[2] + .02); g.add(f); g.add(c); jets.push(f); }
+  g.userData = { prop, head, pilot, fus, rkt: [], bombs: [], gear, real: true, jets };
   return sunShade(g);
 }
 /* the deck-landing drill is flown in the yellow primary trainer, whatever is parked in the hangar */
@@ -2183,7 +2296,7 @@ const TRAINER = { top: '#e3bd2f', top2: '#e3bd2f', under: '#e3bd2f', nose: '#274
 const craftSkin = () => DRILL.on ? TRAINER : skinNow(), unarm = g => { for (const r of g.userData.rkt.concat(g.userData.bombs)) r.scale.setScalar(.001); }; // the trainer carries no stores: the pylons stay, too small to see
 function modelSwap(force) { // a model that arrives after the aircraft was built replaces it where it stands; also the change into and out of the trainer
   if (!plane || !force && (plane.userData.real || !craftSkin().model || !MODELS[craftSkin().model])) return;
-  const old = plane, n = buildWarbird(craftSkin(), true); armPlane(n, M.rockets, M.bombs); if (DRILL.on) unarm(n); n.userData.pit = buildPit(craftSkin()); n.add(n.userData.pit); n.userData.tr = DRILL.on;
+  const old = plane, n = buildWarbird(craftSkin(), true); armPlane(n, hungR(), hungB()); if (DRILL.on) unarm(n); n.userData.pit = buildPit(craftSkin()); n.add(n.userData.pit); n.userData.tr = DRILL.on;
   n.position.copy(old.position); n.quaternion.copy(old.quaternion); n.visible = old.visible; world.remove(old); world.add(n); plane = n; LOOK.cache.clear();
   if (wing && wing.mesh) { const m = buildWarbird(skinNow()); m.position.copy(wing.mesh.position); m.quaternion.copy(wing.mesh.quaternion); m.visible = wing.mesh.visible; world.remove(wing.mesh); world.add(m); wing.mesh = m; }
 }
@@ -2283,17 +2396,18 @@ function buildObjective(t) {
 function inObj(o, p, m) { const dx = p.x - o.pos.x, dz = p.z - o.pos.z, c = Math.cos(o.ry), s = Math.sin(o.ry), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < o.hx + m && Math.abs(lz) < o.hz + m && p.y > o.pos.y - 3 && p.y < o.pos.y + o.hy + m; }
 
 /* ------------------------------------------------------------------ pools */
-const bullets = [];
+const bullets = []; let tracerSet = () => {};
 (function () {
   const geo = new T.BoxGeometry(.3, .3, 17);
-  const mf = new T.MeshBasicMaterial({ color: 0xfff4b8, fog: false, blending: T.AdditiveBlending, depthWrite: false }), me = new T.MeshBasicMaterial({ color: 0xff7040, fog: false, blending: T.AdditiveBlending, depthWrite: false });
-  for (let i = 0; i < 260; i++) { const m = new T.Mesh(geo, mf); m.visible = false; scene.add(m); bullets.push({ m, mf, me, on: false, vel: new V3(), life: 0, friendly: true, dmg: 0, flak: false }); }
+  const mf = new T.MeshBasicMaterial({ color: 0xfff4b8, fog: false, blending: T.AdditiveBlending, depthWrite: false }), me = new T.MeshBasicMaterial({ color: 0xff7040, fog: false, blending: T.AdditiveBlending, depthWrite: false }), mp = new T.MeshBasicMaterial({ color: 0xfff4b8, fog: false, blending: T.AdditiveBlending, depthWrite: false });
+  tracerSet = () => { mp.color.setHex((TRACERS[CAR.tr] || TRACERS[0]).c); }; tracerSet();
+  for (let i = 0; i < 260; i++) { const m = new T.Mesh(geo, mf); m.visible = false; scene.add(m); bullets.push({ m, mf, me, mp, on: false, vel: new V3(), life: 0, friendly: true, dmg: 0, flak: false }); }
 })();
 const _a = new V3(), _b = new V3(), _c = new V3(), _d = new V3(), _e = new V3();
-function spawnBullet(pos, dir, speed, friendly, dmg, life, flak, size, wing) {
+function spawnBullet(pos, dir, speed, friendly, dmg, life, flak, size, wing, gk, inc) {
   for (const b of bullets) if (!b.on) {
-    b.on = true; b.near = false; b.wing = !!wing; b.friendly = friendly; b.dmg = dmg; b.life = life; b.flak = !!flak; b.vel.copy(dir).multiplyScalar(speed);
-    b.m.material = friendly ? b.mf : b.me; b.m.position.copy(pos); b.m.lookAt(_d.copy(pos).add(dir)); b.m.visible = true; b.m.scale.setScalar(size || (flak ? .7 : 1.05)); return;
+    b.on = true; b.near = false; b.wing = !!wing; b.friendly = friendly; b.dmg = dmg; b.gk = gk || 1; b.inc = !!inc; b.life = life; b.flak = !!flak; b.vel.copy(dir).multiplyScalar(speed);
+    b.m.material = friendly ? (wing ? b.mf : b.mp) : b.me; b.m.position.copy(pos); b.m.lookAt(_d.copy(pos).add(dir)); b.m.visible = true; b.m.scale.setScalar(size || (flak ? .7 : 1.05)); return;
   }
 }
 // one instanced, depth-sorted draw call for every puff, flame and spark. c -> e colour over the life, d seconds, r rise, o opacity,
@@ -2753,11 +2867,12 @@ function pickVoice() { return null; }
 function engTick(dt) { // the engine follows the throttle, the slipstream follows the speed
   if (!engGain) return; const on = state === 'play' && P.alive, t = ac.currentTime, wep = on && input.boost && !P.wepHot && !P.gnd;
   const thr = !on ? 0 : P.gnd === 2 ? .22 : input.brake ? .3 : wep ? 1 : .62; engThr += (thr - engThr) * (1 - Math.exp(-2.6 * dt));
-  const f = 36 + engThr * 48 + (on ? P.speed * .2 : 0);
+  const jet = !!PM.jet, f = jet ? 190 + engThr * 330 + (on ? P.speed * .5 : 0) : 36 + engThr * 48 + (on ? P.speed * .2 : 0); // a turbine whines where a piston engine beats
+  if (plane && plane.userData.jets) for (const j of plane.userData.jets) { j.scale.set(1, 1, on ? .25 + engThr * 1.1 : .2); j.material.opacity = on ? .18 + engThr * .34 : .12; }
   engOsc.frequency.setTargetAtTime(f, t, .05); engOsc2.frequency.setTargetAtTime(f * .502, t, .05); engOsc3.frequency.setTargetAtTime(f * 1.507 + (on && P.wepHot ? Math.sin(t * 31) * 5 : 0), t, .05);
-  engLfo.frequency.setTargetAtTime(7 + engThr * 13, t, .1); engLp.frequency.setTargetAtTime(280 + engThr * 560, t, .1);
-  engGain.gain.setTargetAtTime(on ? .028 + engThr * .055 : 0, t, .08);
-  windGain.gain.setTargetAtTime(on && !P.gnd ? Math.pow(clamp((P.speed - 40) / 110, 0, 1), 1.6) * .1 + (P.buf || 0) * .1 : 0, t, .12); windF.frequency.setTargetAtTime(500 + (on ? P.speed * 9 : 0) - (P.buf || 0) * 300, t, .12);
+  engLfo.frequency.setTargetAtTime(jet ? .4 : 7 + engThr * 13, t, .1); engLp.frequency.setTargetAtTime(jet ? 900 + engThr * 2200 : 280 + engThr * 560, t, .1);
+  engGain.gain.setTargetAtTime(on ? (jet ? .012 + engThr * .02 : .028 + engThr * .055) : 0, t, .08);
+  windGain.gain.setTargetAtTime((on && !P.gnd ? Math.pow(clamp((P.speed - 40) / 110, 0, 1), 1.6) * .1 + (P.buf || 0) * .1 : 0) + (on && jet ? .03 + engThr * .09 : 0), t, .12); // the roar of the jet pipes rides on the same rushing air windF.frequency.setTargetAtTime(500 + (on ? P.speed * 9 : 0) - (P.buf || 0) * 300, t, .12);
 }
 function whistle(dur) { // a bomb on its way down
   if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(1700, t); o.frequency.exponentialRampToValueAtTime(620, t + dur);
@@ -2894,10 +3009,10 @@ function loadMission(i) {
   PADV.set(PAD.x, PAD.y, PAD.z); setGate(1); homeMark = { name: PAD.name, aim: new V3(PAD.x, PAD.y + 30, PAD.z), home: true };
   objs = M.targets.map(buildObjective); buildFront();
   PM = CAR.plane >= 0 ? PLANES[CAR.plane] : { spd: 1, turn: 1, arm: 1, gun: 1 };
-  plane = buildWarbird(craftSkin(), true); armPlane(plane, M.rockets, M.bombs); if (DRILL.on) unarm(plane); plane.userData.pit = buildPit(craftSkin()); plane.add(plane.userData.pit); plane.userData.tr = DRILL.on; world.add(plane); buildWing(); BUILT.pi = CAR.plane; BUILT.pa = CAR.paint; LOOK.mesh = null; LOOK.cache.clear();
+  plane = buildWarbird(craftSkin(), true); armPlane(plane, hungR(), hungB()); if (DRILL.on) unarm(plane); plane.userData.pit = buildPit(craftSkin()); plane.add(plane.userData.pit); plane.userData.tr = DRILL.on; world.add(plane); buildWing(); BUILT.pi = CAR.plane; BUILT.pa = CAR.paint; LOOK.mesh = null; LOOK.cache.clear();
   setDetail(detail);
   $('pips').innerHTML = '<i></i>'.repeat(goalN()) + '<span id="obj-n"></span>';
-  $('a-rkt').hidden = !M.rockets; $('a-bomb').hidden = !M.bombs; $('t-rkt').hidden = !M.rockets; $('t-bomb').hidden = !M.bombs; $('gun-k').textContent = M.gun.name;
+  $('a-rkt').hidden = !M.rockets; $('a-bomb').hidden = !M.bombs; $('t-rkt').hidden = !M.rockets; $('t-bomb').hidden = !M.bombs; $('gun-k').textContent = PM.gunN || M.gun.name;
   reset();
 }
 function reset() {
@@ -3286,7 +3401,7 @@ function crash(why) {
   for (const c of ['pull', 'six', 'stall']) $(c).classList.remove('on');
 }
 function pickTarget() {
-  let best = null, bd = M.assist ? (DUEL.on ? M.assist : 1 - (1 - M.assist) * (CAR.diff === 0 ? 2.2 : 1) * (done.includes(mIdx) ? 1 : 1.6)) : 2; leadFoe = null; let ld = .9;
+  let best = null, bd = M.assist ? (DUEL.on ? M.assist : 1 - (1 - M.assist) * (CAR.diff === 0 ? 2.2 : 1) * (done.includes(mIdx) ? 1 : 1.6)) : 2; leadFoe = null; let ld = .9; if (perk('sight')) { if (bd < 2) bd = 1 - (1 - bd) * 1.7; ld = .82; } // the gyro sight holds the lead from farther off the nose
   const test = (t, foe) => { _a.copy(t.aim || t.pos).sub(P.pos); const d = _a.length(); if (d > 780 || d < 20) return; const dot = _a.multiplyScalar(1 / d).dot(P.fwd); if (dot > bd) { bd = dot; best = t; } if (foe && dot > ld) { ld = dot; leadFoe = t; } };
   for (const e of enemies) if (!e.falling) test(e, e.kind !== 'boat'); for (const o of objs) if (o.alive) test(o);
   if (DUEL.on) for (const q of NET.peers.values()) if (q.alive && q.team !== DUEL.team) test(q, true);
@@ -3316,7 +3431,7 @@ function updateOrd(dt) {
     if (!hit && DUEL.on) for (const h of DUEL.ships) if (h.hp > 0 && p.y < 30 && Math.abs(p.x - h.pos.x) < 23 && Math.abs(p.z - h.pos.z) < 126) { hit = true; if (h.team !== DUEL.team) duelTell({ t: 'b', k: o.bomb ? 0 : 1 }); break; }
     if (!hit && LAND.on) for (const u of LAND.units.values()) if (u.team !== DUEL.team && u.aim.distanceToSquared(p) < 64) { hit = true; break; }
     if (hit && LAND.on) duelTell({ t: 'b', k: o.bomb ? 0 : 1, x: Math.round(p.x), z: Math.round(p.z) });
-    if (hit) { o.on = false; o.g.visible = false; p.y = Math.max(p.y, 1); blast(p, (o.bomb ? 52 : 34) * (1 + .05 * CAR.up.ord), (o.bomb ? 330 : 150) * (1 + .15 * CAR.up.ord)); }
+    if (hit) { o.on = false; o.g.visible = false; p.y = Math.max(p.y, 1); blast(p, (o.bomb ? 52 * (perk('blast') || 1) : 34) * (1 + .05 * CAR.up.ord) * (heavyK() > 1 ? 1.15 : 1), (o.bomb ? 330 * (perk('blast') || 1) : 150) * (1 + .15 * CAR.up.ord) * heavyK()); }
   }
 }
 function updatePlayer(dt) {
@@ -3334,7 +3449,7 @@ function updatePlayer(dt) {
   const dmgK = PK.dk + (1 - PK.dk) * clamp(P.hp / 60, 0, 1), fT = v => (v < vc ? v / (vs * vs) : NMAX / vc * Math.pow(vc / v, .8)); // turn rate: held back by lift below the corner speed, by the load limit above it
   const ld = 1 + Math.abs(input.y) * .35 + Math.abs(P.roll) * .22, vsE = vs * (1 + (Math.sqrt(ld) - 1) * (fl >= 4 ? 1 : .5)); // stall speed, and what the load makes of it
   const mush = fl >= 3 && !P.gear ? clamp((P.speed - vsE * .92) / (vsE * .3), .4 + PK.auth, 1) : 1; P.vc = vc;
-  P.roll += (-input.x * (lc ? .5 : 1.15) * auth * (.6 + .4 * mush) + (P.stall ? (P.stSide || 1) * .75 : 0) - P.roll) * (1 - Math.exp(-4.5 * sens * PK.roll * dt));
+  P.roll += (-input.x * (lc ? .5 : 1.15) * auth * (.6 + .4 * mush) + (P.stall ? (P.stSide || 1) * .75 : 0) - P.roll) * (1 - Math.exp(-4.5 * sens * PK.roll * (PM.roll || 1) * dt));
   const tk = fT(Math.max(P.speed, 30)) / fT(M.v0), turnK = (fl >= 3 ? tk : fl === 2 ? .5 + .5 * tk : 1) * dmgK * mush;
   P.yaw += (P.roll * .78 * turnK * PM.turn * PK.turn * rk().turn - input.rud * .34 * PK.rud) * dt;
   P.pitch += input.y * ys * (lc ? .5 : .95) * sens * PM.turn * PK.turn * rk().turn * auth * dmgK * mush * dt; if (input.y === 0) P.pitch -= P.pitch * .35 * dt;
@@ -3379,7 +3494,7 @@ function updatePlayer(dt) {
     P.fireCd = G.cd; P.gun = -P.gun; P.heat += G.heat * (1 - .08 * CAR.up.gun) * PK.heat * (DUEL.on ? 1 : .7); shots++;
     _b.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); _c.copy(P.pos).addScaledVector(_b, fl === 4 ? 0 : P.gun * 3.2).addScaledVector(P.fwd, fl === 4 ? 8 : 4);
     if (target) { const tp = target.aim || target.pos, d = tp.distanceTo(_c); _a.copy(tp).addScaledVector(target.vel, d / G.speed).sub(_c).normalize(); } else _a.copy(P.fwd);
-    spawnBullet(_c, _a, G.speed, true, G.dmg * (1 + .12 * CAR.up.gun) * PM.gun * PK.gun, 1.7 * PK.rng, false, G.size); spawnFx(_c, 2.4 * G.size, 'flash'); sfxGun(G.size > 1.5, P.heat); shake = Math.max(shake, .05 * G.size);
+    spawnBullet(_c, _a, G.speed, true, G.dmg * (1 + .12 * CAR.up.gun) * gunK() * PK.gun * (ammoNow() === 2 ? 1.15 : 1), 1.7 * PK.rng * (perk('rng') || 1), false, G.size * (PM.gunN ? 1.15 : 1), false, (perk('gnd') || 1) * (ammoNow() === 1 ? 1.2 : ammoNow() === 2 ? 1 / 1.15 : 1), ammoNow() === 2); spawnFx(_c, 2.4 * G.size, 'flash'); sfxGun(G.size > 1.5, P.heat); shake = Math.max(shake, .05 * G.size);
     if (P.heat >= 1) { P.hot = true; P.heat = 1; warn('Guns overheated'); burst(2200, 'bandpass', .22, .3); burst(5200, 'highpass', .9, .1); }
   } else if (!input.fire || P.hot) { P.heat = Math.max(0, P.heat - (DUEL.on ? .34 : .42) * PK.gcool * dt); if (P.hot && P.heat < (DUEL.on ? .35 : .5)) P.hot = false; }
   if (input.rkt && P.rkt > 0 && P.ordCd <= 0) { P.ordCd = .28; launch(false); }
@@ -3394,13 +3509,13 @@ function updateBullets(dt) {
       off = true;
       if (b.flak) { spawnFx(p, 26, 'flak'); spawnFx(p, 12, 'flash'); const d = p.distanceTo(P.pos); burst(200, 'lowpass', .5, clamp(.5 - d / 900, 0, .5)); if (P.alive && d < 32) damagePlayer(b.dmg * (1 - d / 44)); if (P.alive && d < 95) call('flak', 'Flak! Change your height!', 15); }
     } else if (p.y < 0) { off = true; if (b.friendly) spawnFx(p, 7, 'splash'); }
-    else if (p.y < 210) { const gh = heightAt(p.x, p.z); if (gh > p.y) { off = true; if (b.friendly) { spawnFx(p, 5, 'trail'); if (LAND.on && !b.wing && landGun(p, b.dmg, 90)) { hits++; hitMark(); } if (!b.wing && hitMen(p.x, p.z, 4.6)) hits++; } } else if (b.friendly && !b.wing && p.y - gh < 3.6 && hitMen(p.x, p.z, 3.2)) { off = true; hits++; } }
+    else if (p.y < 210) { const gh = heightAt(p.x, p.z); if (gh > p.y) { off = true; if (b.friendly) { spawnFx(p, 5, 'trail'); if (LAND.on && !b.wing && landGun(p, b.dmg * b.gk, 90)) { hits++; hitMark(); } if (!b.wing && hitMen(p.x, p.z, 4.6)) hits++; } } else if (b.friendly && !b.wing && p.y - gh < 3.6 && hitMen(p.x, p.z, 3.2)) { off = true; hits++; } }
     if (!off && b.friendly) {
-      for (const e of enemies) { if (e.dead || e.falling) continue; if ((e.aim || e.pos).distanceToSquared(p) < e.r * e.r) { e.hp -= b.dmg; off = true; if (!b.wing) { hits++; hitMark(); } spawnFx(p, 5, 'flash'); sparks(p, b.vel); if (e.hp <= 0) { e.byWing = b.wing; if (!b.wing) killMarkT = .45; downEnemy(e); } break; } }
+      for (const e of enemies) { if (e.dead || e.falling) continue; if ((e.aim || e.pos).distanceToSquared(p) < e.r * e.r) { e.hp -= b.dmg * (e.kind === 'boat' ? b.gk : 1); off = true; if (b.inc && e.kind !== 'boat') spawnFx(p, 3.2, 'fire'); if (!b.wing) { hits++; hitMark(); } spawnFx(p, 5, 'flash'); sparks(p, b.vel); if (e.hp <= 0) { e.byWing = b.wing; if (!b.wing) killMarkT = .45; downEnemy(e); } break; } }
       if (!off && DUEL.on && !b.wing) for (const [id, q] of NET.peers) if (q.alive && q.team !== DUEL.team && q.pos.distanceToSquared(p) < 110) { off = true; hits++; hitMark(); spawnFx(p, 5, 'flash'); sparks(p, b.vel); duelHit(id, b.dmg); break; }
-      if (!off && LAND.on && !b.wing && p.y < 320 && landGun(p, b.dmg, 60)) { off = true; hits++; hitMark(); spawnFx(p, 5, 'flash'); }
-      if (!off && p.y < 260) for (const k of gtanks) if (k.foe && k.alive && k.S.near < 1900 && k.aim.distanceToSquared(p) < 42) { off = true; if (!b.wing) { hits++; hitMark(); } spawnFx(p, 6, 'flash'); sparks(p, b.vel, 2); hurtTank(k, b.dmg * (k.soft ? 1 : M.front.armour)); break; }
-      if (!off) for (const o of objs) if (o.alive && inObj(o, p, 1)) { const armour = o.kind === 'battery' || o.kind === 'cruiser' ? .35 : o.kind === 'radar' ? 1 : .6; off = true; if (!b.wing) { hits++; hitMark(); } spawnFx(p, 6, 'flash'); sparks(p, b.vel, 2); hurtObj(o, b.dmg * armour); break; }
+      if (!off && LAND.on && !b.wing && p.y < 320 && landGun(p, b.dmg * b.gk, 60)) { off = true; hits++; hitMark(); spawnFx(p, 5, 'flash'); }
+      if (!off && p.y < 260) for (const k of gtanks) if (k.foe && k.alive && k.S.near < 1900 && k.aim.distanceToSquared(p) < 42) { off = true; if (!b.wing) { hits++; hitMark(); } spawnFx(p, 6, 'flash'); sparks(p, b.vel, 2); hurtTank(k, b.dmg * b.gk * (k.soft ? 1 : M.front.armour)); break; }
+      if (!off) for (const o of objs) if (o.alive && inObj(o, p, 1)) { const armour = o.kind === 'battery' || o.kind === 'cruiser' ? .35 : o.kind === 'radar' ? 1 : .6; off = true; if (!b.wing) { hits++; hitMark(); } spawnFx(p, 6, 'flash'); sparks(p, b.vel, 2); hurtObj(o, b.dmg * b.gk * armour); break; }
     } else if (!off && P.alive) { const d2 = p.distanceToSquared(P.pos); if (d2 < 49) { off = true; damagePlayer(b.dmg); hitFrom(b.vel); } else if (d2 < 1300 && !b.near && !b.flak) { b.near = true; if (time - passT > .07) { passT = time; burst(rand(2600, 3800), 'bandpass', .06, .13); } } } // a round going past the canopy
     if (off) { b.on = false; b.m.visible = false; }
   }
@@ -3570,7 +3685,7 @@ function updateHud(dt) {
   for (let i = 0; i < 10; i++) hpPips[i].className = i < Math.ceil(hp / 10) ? '' : 'off';
   $('spd').textContent = Math.round(P.speed * 2.237); $('spd').classList.toggle('best', M.flight >= 2 && !P.gnd && P.alive && Math.abs(P.speed / (P.vc || 1) - 1) < .1); // green: she is at her best turning speed
   $('alt').textContent = Math.max(0, Math.round(P.pos.y * 3.281 / 10) * 10);
-  $('heat-fill').style.width = (P.heat * 100).toFixed(0) + '%'; $('heat').classList.toggle('hot', P.hot); $('heat').classList.toggle('warm', !P.hot && P.heat > .75); $('gun-k').textContent = P.hot ? 'Guns cooling' : M.gun.name;
+  $('heat-fill').style.width = (P.heat * 100).toFixed(0) + '%'; $('heat').classList.toggle('hot', P.hot); $('heat').classList.toggle('warm', !P.hot && P.heat > .75); $('gun-k').textContent = P.hot ? 'Guns cooling' : PM.gunN || M.gun.name;
   { const w = P.wep || 0; $('wep-fill').style.width = (w * 100).toFixed(0) + '%'; $('wep').classList.toggle('hot', !!P.wepHot); $('wep').classList.toggle('warm', !P.wepHot && w > .75); const k = P.wepHot ? 'Engine cooling' : 'BOOST'; if ($('wep-k').textContent !== tr(k)) $('wep-k').textContent = k; $('t-boost').classList.toggle('hot', !!P.wepHot); }
   $('rkt-n').textContent = P.rkt; $('a-rkt').classList.toggle('out', !P.rkt); $('bomb-n').textContent = P.bombs; $('a-bomb').classList.toggle('out', !P.bombs);
   if (ordWas !== P.rkt * 100 + P.bombs) { ordWas = P.rkt * 100 + P.bombs; $('tr-n').textContent = P.rkt; $('tb-n').textContent = P.bombs; $('t-rkt').classList.toggle('out', !P.rkt); $('t-bomb').classList.toggle('out', !P.bombs); }
@@ -3700,7 +3815,7 @@ const STORY = [
   put(['Win a chapter and its page is written here.', 'Bir bölümü kazan, sayfası buraya yazılsın.', 'Gewinn ein Kapitel, und seine Seite wird hier geschrieben.']); put(['pages', 'sayfa', 'Seiten']);
   for (const s of STORY) { put(s.t); put(s.b); put(s.w); put(s.l); for (const r of s.r) put(r.slice(1)); } trCache.clear(); if (LI) trTree(app, true); }
 const CAMP = { st: new Array(20).fill(0), sel: 1 }; try { const a = JSON.parse(localStorage.getItem('windfall-camp') || 'null'); if (Array.isArray(a) && a.length === 20) CAMP.st = a.map(v => v & 7); } catch (e) {}
-const starN = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), campSum = f => CAMP.st.slice(f * 5, f * 5 + 5).reduce((a, b) => a + starN(b), 0), campAll = () => CAMP.st.reduce((a, b) => a + starN(b), 0), campOpenF = f => f === 0 || campSum(f - 1) >= 10, starsAll = () => campAll() + CAR.stars.reduce((a, b) => a + starN(b), 0), planeOk = i => i < 4 || (PLANES[i].star ? starsAll() >= PLANES[i].star : CAR.own.includes(i));
+const starN = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), campSum = f => CAMP.st.slice(f * 5, f * 5 + 5).reduce((a, b) => a + starN(b), 0), campAll = () => CAMP.st.reduce((a, b) => a + starN(b), 0), campOpenF = f => f === 0 || campSum(f - 1) >= 10, starsAll = () => campAll() + CAR.stars.reduce((a, b) => a + starN(b), 0), planeOk = i => i < 4 || (PLANES[i].star ? starsAll() >= PLANES[i].star || CAR.own.includes(i) : CAR.own.includes(i));
 const campLines = b => ['Win the chapter', 'Be one of the two best pilots on your side', 'Be shot down three times at most'].map((t, i) => '<li' + (b >> i & 1 ? ' class="on"' : '') + '>' + t + '</li>').join('');
 function campFill() {
   const el = $('ca-fronts'); el.textContent = ''; $('ca-total').textContent = campAll() + ' / 60'; $('on-camp').textContent = campAll() + ' / 60';
@@ -4173,7 +4288,7 @@ function duelSend() { // hits ride along with the position beat
 }
 
 /* ------------------------------------------------------------------ flow */
-function show(id) { for (const s of ['s-menu', 's-pause', 's-end', 's-hangar', 's-rank', 's-duel', 's-online', 's-camp', 's-log', 's-fb', 's-pilot', 's-ctl', 's-drill']) $(s).hidden = s !== id; $('hud').classList.toggle('on', state === 'play'); $('touch').hidden = !(touchMode && state === 'play'); if (state !== 'play') { $('vig').style.opacity = 0; $('gloc').style.opacity = 0; } }
+function show(id) { for (const s of ['s-menu', 's-pause', 's-end', 's-hangar', 's-rank', 's-duel', 's-online', 's-camp', 's-log', 's-fb', 's-pilot', 's-ctl', 's-drill', 's-shop']) $(s).hidden = s !== id; $('hud').classList.toggle('on', state === 'play'); $('touch').hidden = !(touchMode && state === 'play'); if (state !== 'play') { $('vig').style.opacity = 0; $('gloc').style.opacity = 0; } }
 function fillBoard() {
   $('m-intro').hidden = done.length > 0; $('comp').classList.toggle('later', !NET.me && done.length === 0);
   $('m-pick').innerHTML = MISSIONS.map((m, i) => '<label' + (m.era ? ' class="era' + (locked(i) ? ' shut' : '') + '"' : '') + '><input type="radio" name="sortie" id="s-' + i + '" value="' + i + '"' + (i === mIdx ? ' checked' : '') + (locked(i) ? ' disabled' : '') + '><span>' + (i + 1) + ' · ' + m.tab + '<small>' + (locked(i) ? 'Locked' : CAR.stars[i] ? '★★★'.slice(0, bits(CAR.stars[i])) + '☆☆☆'.slice(0, 3 - bits(CAR.stars[i])) : m.year) + '</small></span></label>').join('');
@@ -4201,17 +4316,17 @@ function lookShow() { // put what is being looked at on the apron in place of th
 }
 function lookEnd() { if (LOOK.mesh) { world.remove(LOOK.mesh); LOOK.mesh = null; } LOOK.cache.clear(); plane.visible = true; }
 function fillHangar() {
-  $('h-rp').textContent = CAR.rp + ' RP';
+  qmNote(); $('h-rp').textContent = CAR.rp + ' RP';
   $('h-list').innerHTML = Object.keys(UPG).map(k => { const l = CAR.up[k], max = l >= 3; return '<div class="upg"><b>' + UPG[k][0] + '<i>' + '■■■'.slice(0, l) + '□□□'.slice(0, 3 - l) + '</i></b><span>' + UPG[k][1] + '</span><button class="ghost" type="button" data-k="' + k + '"' + (max || CAR.rp < COST[l] ? ' disabled' : '') + '>' + (max ? 'Fitted' : 'Fit · ' + COST[l] + ' RP') + '</button></div>'; }).join('');
   $('h-list').querySelectorAll('button').forEach(b => { b.onclick = () => { const k = b.dataset.k, l = CAR.up[k]; if (l >= 3 || CAR.rp < COST[l]) return; if (!sure(b, COST[l])) return; if (NET.me) { netBuy('buy_upgrade', { p_key: k }); return; } CAR.rp -= COST[l]; CAR.up[k]++; saveCar(); fillHangar(); }; });
-  const rows = [['-1', 'Mission standard', 'The type each front was flown with', 0]].concat(PLANES.map((p, i) => ['' + i, p.n, p.by + ' · ' + planeNote(p), p.cost]).filter(r => +r[0] < 12 || !NET.me || srvNew)); // the four newest types are offered to a signed-in pilot only once the server knows them
+  const rows = [['-1', 'Mission standard', 'The type each front was flown with', 0]].concat(PLANES.map((p, i) => ['' + i, p.n, p.by + ' · ' + planeNote(p), planeRp(i)]).filter(r => (+r[0] < 12 || !NET.me || srvNew) && (+r[0] < 16 || !shopOff() || planeOk(+r[0])))); // the depot's types show once the depot is open // the four newest types are offered to a signed-in pilot only once the server knows them
   $('h-stars').textContent = 'Stars held: ' + starsAll();
   const facHead = k => '<div class="fac"><i class="fmark ' + k + '">' + FACTIONS[k].glyph + '</i><span>' + FACTIONS[k].n + (FACTIONS[k].note ? ' · ' + FACTIONS[k].note : '') + '</span></div>';
-  const rowHtml = r => { const i = +r[0], st = i >= 0 && PLANES[i].star, own = planeOk(i), cur = CAR.plane === i; return '<div class="upg"><b>' + r[1] + '</b><span>' + r[2] + '</span><button class="ghost" type="button" data-i="' + i + '"' + (cur || (!own && (st || CAR.rp < r[3])) ? ' disabled' : '') + '>' + (cur ? 'Flying' : own ? 'Fly' : st ? 'Opens at ' + st + ' stars' : 'Buy · ' + r[3] + ' RP') + '</button></div>'; };
+  const rowHtml = r => { const i = +r[0], st = i >= 0 && PLANES[i].star, own = planeOk(i), cur = CAR.plane === i, wb = i >= 0 ? planeWb(i) : 0; return '<div class="upg"><b>' + r[1] + '</b><span>' + r[2] + '</span><button class="ghost" type="button" data-i="' + i + '"' + (cur || (!own && !wb && (st || !r[3] || CAR.rp < r[3])) ? ' disabled' : '') + '>' + (cur ? 'Flying' : own ? 'Fly' : st ? 'Opens at ' + st + ' stars' + (wb ? ' · ' + wb + ' WB' : '') : r[3] && (!wb || CAR.rp >= r[3]) ? 'Buy · ' + r[3] + ' RP' : 'Supply depot · ' + wb + ' WB') + '</button></div>'; };
   $('h-planes').innerHTML = rowHtml(rows[0]) + FAC_ORDER.map(k => { const g = rows.filter(r => +r[0] >= 0 && PLANES[+r[0]].f === k); return g.length ? facHead(k) + g.map(rowHtml).join('') : ''; }).join('');
-  $('h-planes').querySelectorAll('button').forEach(b => { b.onclick = () => { const i = +b.dataset.i, st = i >= 0 && PLANES[i].star; if (!planeOk(i) && (st || CAR.rp < PLANES[i].cost)) return; if (!planeOk(i) ? !sure(b, PLANES[i].cost) : (uiSnd(0), false)) return; LOOK.pi = i; if (NET.me) { netBuy('buy_plane', { p_i: i }); return; } if (!planeOk(i)) { CAR.rp -= PLANES[i].cost; CAR.own.push(i); } CAR.plane = i; planeDirty = true; saveCar(); fillHangar(); }; });
-  $('h-paints').innerHTML = PAINTS.map((p0, i) => { const p = paintOf(i, LOOK.pi >= 0 ? PLANES[LOOK.pi].f : M.f), own = starsAll() >= p.star, cur = CAR.paint === i, c = painted(LOOK.pi >= 0 ? PLANES[LOOK.pi].skin : M.player, i); return '<div class="upg"><b>' + p.n + '<i class="sw" style="background:linear-gradient(90deg,' + c.top + ' 0 40%,' + c.top2 + ' 40% 70%,' + c.under + ' 70% 88%,' + c.nose + ' 88%)"></i></b><span>' + (i ? (p0.by ? 'In the colours of the side you fly for' : 'Goes over whatever type you fly') : 'The colours each type left the works in') + '</span><button class="ghost" type="button" data-i="' + i + '"' + (cur || !own ? ' disabled' : '') + '>' + (cur ? 'Worn' : own ? 'Wear' : 'Opens at ' + p.star + ' stars') + '</button></div>'; }).join('');
-  $('h-paints').querySelectorAll('button').forEach(b => { b.onclick = () => { const i = +b.dataset.i; if (starsAll() < PAINTS[i].star) return; uiSnd(0); LOOK.pa = i; if (NET.me) { netBuy('set_paint', { p_i: i }); return; } CAR.paint = i; planeDirty = true; saveCar(); fillHangar(); }; });
+  $('h-planes').querySelectorAll('button').forEach(b => { b.onclick = () => { const i = +b.dataset.i, st = i >= 0 && PLANES[i].star; const rp = i >= 0 ? planeRp(i) : 0; if (i >= 0 && !planeOk(i) && planeWb(i) && (st || !rp || CAR.rp < rp)) { uiSnd(0); $('b-hback').click(); shopOpen(); return; } if (!planeOk(i) && (st || !rp || CAR.rp < rp)) return; if (!planeOk(i) ? !sure(b, rp) : (uiSnd(0), false)) return; LOOK.pi = i; if (NET.me) { netBuy('buy_plane', { p_i: i }); return; } if (!planeOk(i)) { CAR.rp -= rp; CAR.own.push(i); } CAR.plane = i; planeDirty = true; saveCar(); fillHangar(); }; });
+  $('h-paints').innerHTML = PAINTS.map((p0, i) => { const p = paintOf(i, LOOK.pi >= 0 ? PLANES[LOOK.pi].f : M.f), own = paintOk(i), cur = CAR.paint === i, c = painted(LOOK.pi >= 0 ? PLANES[LOOK.pi].skin : M.player, i); return '<div class="upg"><b>' + p.n + '<i class="sw" style="background:linear-gradient(90deg,' + c.top + ' 0 40%,' + c.top2 + ' 40% 70%,' + c.under + ' 70% 88%,' + c.nose + ' 88%)"></i></b><span>' + (i ? (p0.by ? 'In the colours of the side you fly for' : 'Goes over whatever type you fly') : 'The colours each type left the works in') + '</span><button class="ghost" type="button" data-i="' + i + '"' + (cur || (!own && !p0.wb) ? ' disabled' : '') + '>' + (cur ? 'Worn' : own ? 'Wear' : p0.wb ? 'Supply depot · ' + p0.wb + ' WB' : 'Opens at ' + p.star + ' stars') + '</button></div>'; }).join('');
+  $('h-paints').querySelectorAll('button').forEach(b => { b.onclick = () => { const i = +b.dataset.i; if (!paintOk(i)) { if (PAINTS[i].wb) { uiSnd(0); $('b-hback').click(); shopOpen(); } return; } uiSnd(0); LOOK.pa = i; if (NET.me) { netBuy('set_paint', { p_i: i }); return; } CAR.paint = i; planeDirty = true; saveCar(); fillHangar(); }; });
   for (const [id, k] of [['h-planes', 'pi'], ['h-paints', 'pa']]) $(id).querySelectorAll('.upg').forEach(d => { const i = +d.querySelector('button').dataset.i; d.classList.add('pick'); d.classList.toggle('look', LOOK[k] === i); d.tabIndex = 0; d.setAttribute('role', 'button'); d.onclick = e => { if (e.target.closest('button')) return; LOOK[k] = i; fillHangar(); const nb = $(id).querySelector('button[data-i="' + i + '"]'), n = nb && nb.closest('.upg'); if (n && e.type === 'keydown') n.focus(); }; d.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === d) { e.preventDefault(); d.onclick(e); } }; });
   lookShow();
   const seg = (id, name, opts, cur, set) => { $(id).innerHTML = opts.map((o, i) => '<label><input type="radio" name="' + name + '" value="' + i + '"' + (i === cur ? ' checked' : '') + '><span>' + o + '</span></label>').join(''); $(id).querySelectorAll('input').forEach(el => { el.onchange = () => { set(+el.value); saveCar(); }; }); };
@@ -4242,7 +4357,7 @@ function fillPilot() {
   $('pl-lv').textContent = 'Level · ' + lv; $('pl-rank').textContent = RANKS[r][1]; $('pl-pts').textContent = 'Skill points to spend · ' + free;
   $('pl-bar').style.width = (nx ? (CAR.xp - PLV[lv - 1]) / (nx - PLV[lv - 1]) * 100 : 100).toFixed(0) + '%'; $('pl-next').textContent = nx ? 'Next level · ' + nx + ' XP' : 'Highest level reached';
   $('pl-mark').className = 'fmark ' + f; $('pl-mark').textContent = FACTIONS[f].glyph;
-  if (PL.face !== f) { PL.face = f; const el = $('pl-face'), im = new Image(), src = 'img/pilot-' + f + '.webp'; el.classList.remove('pic'); el.style.backgroundImage = ''; im.onload = () => { if (PL.face === f) { el.style.backgroundImage = 'url(' + src + ')'; el.classList.add('pic'); } }; im.src = src; } // the portrait of the side, where there is one
+  const src = faceSrc(f); if (PL.face !== src) { PL.face = src; const el = $('pl-face'), im = new Image(); el.classList.remove('pic'); el.style.backgroundImage = ''; im.onload = () => { if (PL.face === src) { el.style.backgroundImage = 'url(' + src + ')'; el.classList.add('pic'); } }; im.src = src; } // the portrait of the side, where there is one
   $('pl-msg').hidden = !pilotOff(); if (pilotOff()) $('pl-msg').textContent = 'Skills for signed-in pilots open with the next server update.';
   $('pl-tree').innerHTML = SK_ORDER.map(k => { const B = SKILLS[k], have = CAR.sk[k]; return '<div class="branch"><i class="b-pic" style="background-image:url(img/gear/' + SK_PIC[k] + '.webp)"></i><h3>' + B.n + '</h3><small>' + have + ' / ' + B.steps.length + '</small>' + B.steps.map((st, i) => '<button type="button" class="node' + (i < have ? ' got' : i === have ? ' next' : '') + (PL.sel === k + i ? ' sel' : '') + '" data-k="' + k + '" data-i="' + i + '" aria-label="' + st[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + SK_ICON[k][i] + '</svg></button>').join('') + '</div>'; }).join('');
   $('pl-tree').querySelectorAll('.node').forEach(b => { b.onclick = () => { PL.sel = b.dataset.k + b.dataset.i; fillPilot(); const n = $('pl-tree').querySelector('.node.sel'); if (n) n.focus(); }; });
@@ -4297,12 +4412,12 @@ function fillGear() {
 function pilotOpen(from) { PL.from = from; PL.sel = null; $('pl-intro').hidden = !!CAR.sp; fillPilot(); show('s-pilot'); $('s-pilot').scrollTop = 0; $('b-pback').focus({ preventScroll: true }); }
 /* the quartermaster's case in the hangar: every portrait, piece of kit and paint in one look, the ones not yet held greyed; nothing is sold here */
 function fillQm() {
-  const f = facNow(), st = starsAll(), kit = GEAR.filter((q, i) => q && gearOk(i)).length, pa = PAINTS.filter(p => st >= p.star).length, pl = PLANES.filter((p, i) => planeOk(i)).length, pt = PARTS.filter((q, i) => q && partOk(i)).length;
+  const f = facNow(), st = starsAll(), kit = GEAR.filter((q, i) => q && gearOk(i)).length, pa = PAINTS.filter((p, i) => paintOk(i)).length, pl = PLANES.filter((p, i) => planeOk(i)).length, pt = PARTS.filter((q, i) => q && partOk(i)).length;
   const have = kit + pa + pl + pt, all = (GEAR.length - 1) + PAINTS.length + PLANES.length + (PARTS.length - 1);
   $('h-qm').innerHTML = '<div class="qm-top"><span>Pieces collected</span><b>' + have + ' / ' + all + '</b></div>'
     + '<div class="qm-row"><span>Pilots</span><div class="qm-faces">' + FAC_ORDER.map(k => '<div class="qm-face' + (k === f ? ' on' : '') + '"><i style="background-image:url(img/pilot-' + k + '.webp)"></i><span>' + FACTIONS[k].n + '</span></div>').join('') + '</div></div>'
     + '<div class="qm-row"><span>Flying kit</span><div class="qm-kit">' + GEAR.map((q, i) => q ? '<div class="qm-it' + (gearOk(i) ? '' : ' no') + (worn(q.slot) === i ? ' on' : '') + '"><i style="background-image:url(img/gear/' + q.pic + '.webp)"></i><span>' + q.n + '</span>' + (gearOk(i) ? '' : '<em>' + q.rp + ' RP</em>') + '</div>' : '').join('') + '</div></div>'
-    + '<div class="qm-row"><span>Paint</span><div class="qm-pal">' + PAINTS.map((p0, i) => { const p = paintOf(i, f), c = painted(M.player, i), own = st >= p.star; return '<div class="qm-it' + (own ? '' : ' no') + (CAR.paint === i ? ' on' : '') + '"><i style="background:linear-gradient(90deg,' + c.top + ' 0 40%,' + c.top2 + ' 40% 70%,' + c.under + ' 70% 88%,' + c.nose + ' 88%)"></i><span>' + p.n + '</span>' + (own ? '' : '<em>★ ' + p.star + '</em>') + '</div>'; }).join('') + '</div></div>'
+    + '<div class="qm-row"><span>Paint</span><div class="qm-pal">' + PAINTS.map((p0, i) => { const p = paintOf(i, f), c = painted(M.player, i), own = paintOk(i); return '<div class="qm-it' + (own ? '' : ' no') + (CAR.paint === i ? ' on' : '') + '"><i style="background:linear-gradient(90deg,' + c.top + ' 0 40%,' + c.top2 + ' 40% 70%,' + c.under + ' 70% 88%,' + c.nose + ' 88%)"></i><span>' + p.n + '</span>' + (own ? '' : '<em>' + (p0.wb ? p0.wb + ' WB' : '★ ' + p.star) + '</em>') + '</div>'; }).join('') + '</div></div>'
     + '<button class="ghost" type="button" id="b-qm">Open the pilot record</button>';
   $('b-qm').onclick = () => pilotOpen('s-hangar');
 }
@@ -4405,6 +4520,106 @@ function debrief() {
   $('end-why').textContent = why.trim(); $('end-why').hidden = !why; $('end-tone').textContent = endWon ? f.won : f.lost;
 }
 $('b-drill').onclick = drillStart; $('b-dr-again').onclick = drillStart; $('b-dr-board').onclick = board;
+/* the supply depot. SHOP is the whole catalogue: bond packs (sold by the app stores, not wired yet) and supplies, which turn bonds into requisition points; the bought paints are the PAINTS that carry a wb price.
+   The competition server holds the same prices and does the spending (0014_shop.sql); srvShop says it knows the depot. */
+const SHOP = { packs: [['Bond booklet', 100], ['Bond sheaf', 550], ['Bond chest', 1200]], rp: [['rp1', 'Supply crate', 500, 50], ['rp2', 'Supply drop', 1500, 130], ['rp3', 'Supply convoy', 4000, 300]] };
+let srvShop = false;
+const shopOff = () => NET.me ? !srvShop : !SHOP_DEV;
+function sureWb(b, wb) {
+  if (b.dataset.ask) { uiSnd(1); return true; }
+  b.dataset.ask = '1'; b.classList.add('ask'); b.textContent = 'Confirm · ' + wb + ' WB'; uiSnd(0);
+  setTimeout(() => { if (b.isConnected && b.dataset.ask) fillShop(); }, 4000); return false;
+}
+/* Bond sales happen only inside the apps, on the store's own purchase sheet (the NativePurchases plugin).
+   What the store hands back goes to the receipt checker (supabase/functions/verify-purchase), which asks the store and pays the bonds in.
+   A purchase is closed on the device only after that, so a pack paid for on a bad connection is picked up the next time the depot opens. */
+const PAY = { stores: ['google'], /* add 'apple' when the App Store products exist */ ids: ['bonds_100', 'bonds_550', 'bonds_1200'], px: {}, on: false, busy: false, plug: null };
+const payStore = () => (window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform() === 'ios' ? 'apple' : 'google');
+const payMsg = t => { $('sh-msg').hidden = !t; $('sh-msg').textContent = t || ''; };
+const PAY_ERR = { not_paid: 'The payment is still being confirmed. The bonds arrive as soon as it clears.', not_yours: 'This purchase belongs to another pilot.' };
+async function payInit() {
+  if (PAY.on || PAY.plug === false) return;
+  try {
+    const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform() || !PAY.stores.includes(payStore()) || !C.isPluginAvailable || !C.isPluginAvailable('NativePurchases')) { PAY.plug = false; return; }
+    PAY.plug = C.Plugins.NativePurchases;
+    const s = await PAY.plug.isBillingSupported(); if (!s || !s.isBillingSupported) return;
+    const r = await PAY.plug.getProducts({ productIdentifiers: PAY.ids, productType: 'inapp' });
+    for (const p of (r && r.products) || []) if (PAY.ids.includes(p.identifier)) PAY.px[p.identifier] = p.priceString || '';
+    PAY.on = PAY.ids.every(k => PAY.px[k]);
+  } catch (e) {}
+}
+async function payVerify(tx) { // true once the bonds are on the pilot, or were already
+  const store = payStore(), product = tx && tx.productIdentifier, proof = tx && (store === 'apple' ? tx.transactionId : tx.purchaseToken);
+  if (!PAY.ids.includes(product) || !proof) return false;
+  const { data, error } = await NET.sb.functions.invoke('verify-purchase', { body: { store, product, proof: String(proof) } });
+  if (error) { let code = ''; try { code = (await error.context.json()).error; } catch (e) {} throw new Error(code || 'store_unreachable'); }
+  if (!data || !data.ok) throw new Error((data && data.error) || 'store_unreachable');
+  adopt(data.pilot); return true;
+}
+async function payClose(tx) { // the store may sell the same pack again only after this
+  try { if (payStore() === 'apple') await PAY.plug.finishTransaction({ transactionId: tx.transactionId }); else await PAY.plug.consumePurchase({ purchaseToken: tx.purchaseToken }); } catch (e) {}
+}
+async function payBuy(i) {
+  if (PAY.busy || !PAY.on || !NET.me || shopOff()) return; PAY.busy = true; payMsg(''); fillShop(); let paid = false;
+  try {
+    const tx = await PAY.plug.purchaseProduct({ productIdentifier: PAY.ids[i], productType: 'inapp', quantity: 1, isConsumable: false, autoAcknowledgePurchases: false, appAccountToken: NET.uid });
+    paid = true; if (await payVerify(tx)) { await payClose(tx); payMsg('Bonds added.'); uiSnd(1); }
+  } catch (e) {
+    const m = String((e && e.message) || ''); if (paid || !/cancel/i.test(m)) payMsg(PAY_ERR[m] || (paid ? 'The store could not be reached. Nothing is lost: the bonds arrive when you open the depot again.' : 'The store could not be reached.'));
+  }
+  PAY.busy = false; fillShop();
+}
+async function payPending() { // packs paid for earlier whose bonds never arrived
+  if (PAY.busy || !PAY.on || !NET.me || shopOff()) return; PAY.busy = true; let n = 0;
+  try {
+    const r = payStore() === 'apple' ? await PAY.plug.getUnfinishedTransactions() : await PAY.plug.getPurchases({ productType: 'inapp' });
+    for (const tx of (r && (r.transactions || r.purchases)) || []) { try { if (await payVerify(tx)) { await payClose(tx); n++; } } catch (e) {} }
+  } catch (e) {}
+  PAY.busy = false; if (n) { payMsg('Bonds added.'); fillShop(); }
+}
+function shopCall(fn, args, local) {
+  $('sh-msg').hidden = true; if (shopOff()) return;
+  if (NET.me) { if (NET.busy) return; NET.busy = true; rpc(fn, args).then(p => { adopt(p); planeDirty = true; }).catch(e => { $('sh-msg').hidden = false; $('sh-msg').textContent = netErr(e); }).then(() => { NET.busy = false; fillShop(); }); return; }
+  local(); saveCar(); planeDirty = true; fillShop();
+}
+function qmNote() { $('h-qmnote').textContent = shopOff() ? 'What you hold across all four sides. Everything here is earned by flying.' : 'What you hold across all four sides. Earned by flying or bought in the supply depot.'; }
+function fillShop() {
+  const off = shopOff();
+  qmNote();
+  $('sh-wb').textContent = CAR.wb + ' WB · ' + CAR.rp + ' RP';
+  $('sh-off').hidden = !off; $('sh-off').textContent = NET.me ? 'The depot opens for your pilot soon.' : 'Bonds are kept with a pilot name. Join the competition on the sortie board first.';
+  const sell = PAY.on && NET.me && !off, inApp = !!window.Capacitor;
+  $('sh-pnote').textContent = sell ? 'Paid through the store. The bonds join your pilot at once.' : inApp || off ? 'Bond sales open with a later release.' : 'Bonds are sold in the Android and iPhone apps.';
+  $('sh-packs').innerHTML = SHOP.packs.map((k, i) => '<div class="upg"><b>' + k[0] + '</b><span>' + k[1] + ' war bonds</span>' + (sell ? '<button class="ghost" type="button" data-raw data-i="' + i + '"' + (PAY.busy ? ' disabled' : '') + '>' + PAY.px[PAY.ids[i]].replace(/[<>&]/g, '') + '</button>' : '<button class="ghost" type="button" disabled>' + (inApp || off ? 'Soon' : 'In the app') + '</button>') + '</div>').join('');
+  $('sh-packs').querySelectorAll('button[data-i]').forEach(b => { b.onclick = () => payBuy(+b.dataset.i); });
+  $('sh-rp').innerHTML = SHOP.rp.map((k, i) => '<div class="upg"><b>' + k[1] + '</b><span>' + k[2] + ' requisition points</span><button class="ghost" type="button" data-i="' + i + '"' + (off || CAR.wb < k[3] ? ' disabled' : '') + '>Buy · ' + k[3] + ' WB</button></div>').join('');
+  $('sh-rp').querySelectorAll('button').forEach(b => { b.onclick = () => { const k = SHOP.rp[+b.dataset.i]; if (CAR.wb < k[3] || !sureWb(b, k[3])) return; shopCall('shop_buy', { p_item: k[0] }, () => { CAR.wb -= k[3]; CAR.rp += k[2]; }); }; });
+  $('sh-paints').innerHTML = PAINTS.map((p, i) => { if (!p.wb) return ''; const own = paintOk(i), cur = CAR.paint === i, c = painted(M.player, i); return '<div class="upg"><b>' + p.n + '<i class="sw" style="background:linear-gradient(90deg,' + c.top + ' 0 40%,' + c.top2 + ' 40% 70%,' + c.under + ' 70% 88%,' + c.nose + ' 88%)"></i></b><span>Goes over whatever type you fly</span><button class="ghost" type="button" data-i="' + i + '"' + (off || cur || (!own && CAR.wb < p.wb) ? ' disabled' : '') + '>' + (cur ? 'Worn' : own ? 'Wear' : 'Buy · ' + p.wb + ' WB') + '</button></div>'; }).join('');
+  $('sh-paints').querySelectorAll('button').forEach(b => { b.onclick = () => { const i = +b.dataset.i, p = PAINTS[i];
+    if (paintOk(i)) { uiSnd(0); shopCall('set_paint', { p_i: i }, () => { CAR.paint = i; }); return; }
+    if (CAR.wb < p.wb || !sureWb(b, p.wb)) return; shopCall('shop_buy', { p_item: 'paint' + i }, () => { CAR.wb -= p.wb; CAR.pown.push(i); CAR.paint = i; }); }; });
+  $('sh-tr').innerHTML = TRACERS.map((t, i) => { const own = tracerOk(i), cur = CAR.tr === i; return '<div class="upg"><b>' + t.n + '<i class="sw" style="background:#' + t.c.toString(16).padStart(6, '0') + ';box-shadow:inset 0 0 0 1px rgba(41,40,31,.5)"></i></b><span>' + (i ? 'Your guns only' : 'The rounds every type is issued with') + '</span><button class="ghost" type="button" data-i="' + i + '"' + (off || cur || (!own && CAR.wb < t.wb) ? ' disabled' : '') + '>' + (cur ? 'Loaded' : own ? 'Load' : 'Buy · ' + t.wb + ' WB') + '</button></div>'; }).join('');
+  $('sh-tr').querySelectorAll('button').forEach(b => { b.onclick = () => { const i = +b.dataset.i, t = TRACERS[i];
+    if (tracerOk(i)) { uiSnd(0); shopCall('set_tracer', { p_i: i }, () => { CAR.tr = i; }); return; }
+    if (CAR.wb < t.wb || !sureWb(b, t.wb)) return; shopCall('shop_buy', { p_item: 'tracer' + i }, () => { CAR.wb -= t.wb; CAR.town.push(i); CAR.tr = i; }); }; });
+  for (const t of 'gbte') $('sh-t-' + t).innerHTML = Object.keys(TIER).filter(k => TIER[k][0] === t).sort((x, y) => TIER[x][1] - TIER[y][1]).map(k => { const i = +k, pl = PLANES[i], own = planeOk(i), wb = TIER[i][1]; return '<div class="upg"><b>' + pl.n + '</b><span>' + pl.by + ' · ' + planeNote(pl) + (pl.star ? ' · ' + 'Opens at ' + pl.star + ' stars' : '') + '</span><button class="ghost" type="button" data-i="' + i + '"' + (off || own || CAR.wb < wb ? ' disabled' : '') + '>' + (own ? 'In the hangar' : 'Buy · ' + wb + ' WB') + '</button></div>'; }).join('');
+  $('s-shop').querySelectorAll('#sh-t-g button, #sh-t-b button, #sh-t-t button, #sh-t-e button').forEach(b => { b.onclick = () => { const i = +b.dataset.i, wb = TIER[i][1]; if (planeOk(i) || CAR.wb < wb || !sureWb(b, wb)) return; shopCall('shop_buy', { p_item: 'plane' + i }, () => { CAR.wb -= wb; CAR.own.push(i); }); }; });
+  $('sh-faces').innerHTML = FACES.map((q, i) => { const own = faceOk(i), cur = CAR.face === i; return '<div class="upg"><b>' + q.n + (q.img ? '<i class="sw" style="width:34px;height:34px;background:url(' + q.img + ') center/cover"></i>' : '') + '</b><span>' + (i ? (q.f ? 'Also shown when you fly for that side' : 'Worn whatever you fly') : 'United States and Royal Air Force are free') + '</span><button class="ghost" type="button" data-i="' + i + '"' + (off || cur || (!own && CAR.wb < q.wb) ? ' disabled' : '') + '>' + (cur ? 'Worn' : own ? 'Wear' : 'Buy · ' + q.wb + ' WB') + '</button></div>'; }).join('');
+  $('sh-faces').querySelectorAll('button').forEach(b => { b.onclick = () => { const i = +b.dataset.i, q = FACES[i];
+    if (faceOk(i)) { uiSnd(0); shopCall('set_face', { p_i: i }, () => { CAR.face = i; }); return; }
+    if (CAR.wb < q.wb || !sureWb(b, q.wb)) return; shopCall('shop_buy', { p_item: 'face' + i }, () => { CAR.wb -= q.wb; CAR.fown.push(i); CAR.face = i; }); }; });
+  $('sh-ammo').innerHTML = AMMO.map((q, i) => { const own = ammoOk(i), cur = i === 3 ? own : CAR.ammo === i; return '<div class="upg"><b>' + q.n + '</b><span>' + q.d + '</span><button class="ghost" type="button" data-i="' + i + '"' + (off || cur || (!own && CAR.wb < q.wb) ? ' disabled' : '') + '>' + (cur ? 'Loaded' : own ? 'Load' : 'Buy · ' + q.wb + ' WB') + '</button></div>'; }).join('');
+  $('sh-ammo').querySelectorAll('button').forEach(b => { b.onclick = () => { const i = +b.dataset.i, q = AMMO[i];
+    if (ammoOk(i)) { if (i === 3) return; uiSnd(0); shopCall('set_ammo', { p_i: i }, () => { CAR.ammo = i; }); return; }
+    if (CAR.wb < q.wb || !sureWb(b, q.wb)) return; shopCall('shop_buy', { p_item: 'ammo' + i }, () => { CAR.wb -= q.wb; CAR.aown.push(i); if (i < 3) CAR.ammo = i; }); }; });
+  PL.face = null;
+  tracerSet();
+  $('b-shtest').hidden = !(SHOP_DEV && !NET.me);
+}
+function shopOpen() { $('sh-msg').hidden = true; fillShop(); payInit().then(() => { if (PAY.on && !$('s-shop').hidden) { fillShop(); payPending(); } }); show('s-shop'); $('s-shop').scrollTop = 0; $('b-shback').focus({ preventScroll: true }); }
+$('b-shop').onclick = shopOpen; $('b-shback').onclick = () => { if (planeDirty) { planeDirty = false; loadMission(mIdx); } fillBoard(); show('s-menu'); };
+if (SHOP_DEV) window.__pay = { PAY, adopt, shopOpen }; // test bench only
+$('b-shtest').onclick = () => { if (!SHOP_DEV || NET.me) return; CAR.wb += 500; saveCar(); fillShop(); };
 $('b-pilot').onclick = () => pilotOpen('s-menu'); $('b-pilot2').onclick = () => $('b-pilot').click(); $('b-hangar2').onclick = () => $('b-hangar').click(); $('b-pback').onclick = () => { show(PL.from); fillBoard(); if (PL.from === 's-hangar') fillHangar(); };
 $('b-preset').onclick = () => { if (!skSpent()) return; pilotCall('skill_reset', {}, () => { for (const k in CAR.sk) CAR.sk[k] = 0; }); };
 function hangarTab(t) { $('s-hangar').querySelectorAll('.h-tab').forEach(d => { d.hidden = +d.dataset.t !== t; }); $('h-tabs').innerHTML = ['Aircraft', 'Equipment', 'Settings'].map((o, i) => '<label><input type="radio" name="htab" value="' + i + '"' + (i === t ? ' checked' : '') + '><span>' + o + '</span></label>').join(''); $('h-tabs').querySelectorAll('input').forEach(el => { el.onchange = () => { hangarTab(+el.value); $('s-hangar').scrollTop = 0; }; }); }
@@ -4601,13 +4816,13 @@ try { // an invite link carries the squadron code and the sortie: ?sq=CODE&m=3
     try { localStorage.setItem('windfall-room', sq); localStorage.setItem('windfall-sky', '1'); } catch (e) {}
     history.replaceState(null, '', location.pathname); }
 } catch (e) {}
-const netErr = e => { const m = (e && e.message) || ''; return /name_taken/.test(m) ? 'That name is taken. Try another.' : /bad_name/.test(m) ? 'Use 3 to 16 letters or numbers.' : /not_enough_stars/.test(m) ? 'Not enough stars yet.' : /not_enough/.test(m) ? 'Not enough points.' : /banned/.test(m) ? 'This pilot is suspended.' : /too_many/.test(m) ? 'Too many tries. Try again in an hour.' : /has_pilot/.test(m) ? 'This device already has a pilot with sorties flown.' : 'No connection to the competition server.'; };
+const netErr = e => { const m = (e && e.message) || ''; return /name_taken/.test(m) ? 'That name is taken. Try another.' : /bad_name/.test(m) ? 'Use 3 to 16 letters or numbers.' : /not_enough_stars/.test(m) ? 'Not enough stars yet.' : /not_enough_bonds/.test(m) ? 'Not enough war bonds.' : /not_enough/.test(m) ? 'Not enough points.' : /banned/.test(m) ? 'This pilot is suspended.' : /too_many/.test(m) ? 'Too many tries. Try again in an hour.' : /has_pilot/.test(m) ? 'This device already has a pilot with sorties flown.' : 'No connection to the competition server.'; };
 function netMsg(t) { const el = $('n-msg'); el.hidden = !t; el.textContent = t || ''; }
 async function rpc(fn, args) { const { data, error } = await NET.sb.rpc(fn, args || {}); if (error) throw error; return data; }
 function netUi() { $('comp').hidden = !NET.sb; $('comp').classList.toggle('later', !NET.me && done.length === 0); $('comp-out').hidden = !!NET.me; $('comp-in').hidden = !NET.me; $('sky-box').hidden = !NET.me; if (NET.me) $('n-me').textContent = NET.me.name; }
 function adopt(p) { // the server's copy of the pilot replaces the device's
   if (!p || !p.id) return false; NET.me = p; CAR.xp = p.xp | 0; CAR.rp = p.rp | 0; for (const k in CAR.up) CAR.up[k] = clamp((p.up || {})[k] | 0, 0, 3);
-  CAR.own = (p.own || []).filter(n => n >= 4 && n < PLANES.length); CAR.plane = Number.isInteger(p.plane) ? clamp(p.plane, -1, PLANES.length - 1) : -1; if (Number.isInteger(p.paint)) CAR.paint = clamp(p.paint, 0, PAINTS.length - 1); for (let i = 0; i < CAR.stars.length; i++) CAR.stars[i] = ((p.stars || [])[i] | 0) & 7;
+  CAR.own = (p.own || []).filter(n => n >= 4 && n < PLANES.length); CAR.plane = Number.isInteger(p.plane) ? clamp(p.plane, -1, PLANES.length - 1) : -1; srvShop = Array.isArray(p.paints); CAR.wb = srvShop ? Math.max(0, p.tokens | 0) : 0; CAR.pown = srvShop ? p.paints.filter(n => PAINTS[n] && PAINTS[n].wb) : []; CAR.town = srvShop ? (p.tracers || []).filter(n => TRACERS[n] && TRACERS[n].wb) : []; CAR.tr = srvShop && tracerOk(p.tracer | 0) ? p.tracer | 0 : 0; tracerSet(); CAR.fown = srvShop ? (p.faces || []).filter(n => FACES[n] && FACES[n].wb) : []; CAR.face = srvShop && faceOk(p.face | 0) ? p.face | 0 : 0; CAR.aown = srvShop ? (p.ammo || []).filter(n => AMMO[n] && AMMO[n].wb) : []; CAR.ammo = srvShop && (p.ammo_on === 1 || p.ammo_on === 2) && ammoOk(p.ammo_on) ? p.ammo_on : 0; if (Number.isInteger(p.paint)) CAR.paint = clamp(p.paint, 0, PAINTS.length - 1); for (let i = 0; i < CAR.stars.length; i++) CAR.stars[i] = ((p.stars || [])[i] | 0) & 7;
   srvPilot = !!p.sk; if (srvPilot) { for (const k in CAR.sk) CAR.sk[k] = clamp(p.sk[k] | 0, 0, 4); CAR.parts = (p.parts || []).filter(n => n >= 1 && n <= 5); CAR.kg = (p.kit || {}).g | 0; CAR.kk = (p.kit || {}).k | 0; CAR.gear = [1].concat((p.gear || []).filter(n => n >= 2 && n <= 11)); for (const k in CAR.wear) CAR.wear[k] = (p.wear || {})[k] | 0; }
   saveCar(); netUi(); lobbySync(); dailyLoad(); return true;
 }
@@ -4709,7 +4924,7 @@ async function fillRank() {
   } catch (e) { ol.innerHTML = '<li class="k-wait">No connection to the competition server.</li>'; }
 }
 // shared sky: everyone in the same sortie and squadron sees each other; each pilot still fights their own enemies
-const skyPlane = () => (CAR.plane >= 0 ? CAR.plane : [0, 1, 2, 3, 1, 0, 2, 8, 7, 8, 8][mIdx] || 0) | CAR.paint << 4, skySkin = k => Number.isInteger(k) && k >= 0 ? painted(PLANES[(k & 15) < PLANES.length ? k & 15 : 0].skin, k >> 4) : PLANES[0].skin;
+const skyPlane = () => { const i = CAR.plane >= 0 ? CAR.plane : [0, 1, 2, 3, 1, 0, 2, 8, 7, 8, 8][mIdx] || 0; return i & 15 | CAR.paint << 4 | (i >> 4) << 8; }, skySkin = k => { if (!Number.isInteger(k) || k < 0) return PLANES[0].skin; const i = k & 15 | (k >> 8 & 15) << 4; return painted(PLANES[i < PLANES.length ? i : 0].skin, k >> 4 & 15); };
 const roomKey = () => (NET.room || '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'open';
 // squadron lobby: who else has this squadron code open right now, and which sortie they are flying
 function lobbyLeave() { if (NET.lob) { try { NET.sb.removeChannel(NET.lob); } catch (e) {} NET.lob = null; } NET.lobKey = ''; $('n-lobby').hidden = true; }

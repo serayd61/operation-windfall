@@ -4,13 +4,14 @@
   "private": true,
   "description": "Android and iOS wrapper for Operation Windfall (Capacitor); the game files are copied from the repo root.",
   "scripts": {
-    "www": "rm -rf www && mkdir -p www && cp -R ../index.html ../privacy.html ../vendor ../icons ../voice ../img ../models www/",
+    "www": "rm -rf www && mkdir -p www && cp -R ../index.html ../privacy.html ../vendor ../icons ../voice ../img ../models www/ && rm -rf www/models/_deneme",
     "sync": "npm run www && cap sync"
   },
   "dependencies": {
     "@capacitor/android": "8.6.2",
     "@capacitor/core": "8.6.2",
-    "@capacitor/ios": "^8.6.2"
+    "@capacitor/ios": "^8.6.2",
+    "@capgo/native-purchases": "8.11.2"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2"

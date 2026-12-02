@@ -14,5 +14,10 @@
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "NativePurchases": {
+      "autoFinishTransactions": false
+    }
   }
 }
