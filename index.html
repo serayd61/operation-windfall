@@ -4882,7 +4882,7 @@ async function netClaim() { // bring a pilot to this device with its name and re
    and the device's own stays where it was; its session is put aside (windfall-guest) and signing out returns to it.
    In a browser the sign-in is a trip to Google or Apple and back; in the apps it is the phone's own sheet (the SocialLogin plugin). */
 const ACCT = { g: false, a: false, perm: false, prov: '', app: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), plug: null, ready: false,
-  gid: '', /* Google "Web application" client id: the apps need it, the website does not */ gios: '' /* Google iOS client id */ };
+  gid: '289850427648-3i71qmbhloeab4rolfmln3jv28n9v69b.apps.googleusercontent.com', /* Google "Web application" client id: the apps need it, the website does not */ gios: '289850427648-98ilnrhvl9elfnv1vlm6clhdok2u1lme.apps.googleusercontent.com' /* Google iOS client id; its reverse is the URL scheme in the iOS Info.plist */ };
 let acctBack = false;
 const acctMsg = t => { netMsg(t); if (!$('s-shop').hidden) payMsg(t); };
 function acctUi() {
