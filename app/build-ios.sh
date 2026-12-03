@@ -13,6 +13,9 @@ rm -rf build/OperationWindfall.xcarchive build/export
 xcodebuild -project App.xcodeproj -scheme App -configuration Release \
   -destination 'generic/platform=iOS' -archivePath build/OperationWindfall.xcarchive \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive
+# An unsigned archive carries no entitlements, and the export step signs with only those it finds there:
+# Sign in with Apple would be left out of the package. A local signature puts them back in for the export to read.
+codesign -f -s - --entitlements App/App.entitlements build/OperationWindfall.xcarchive/Products/Applications/App.app
 cat > build/ExportOptions.plist <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
