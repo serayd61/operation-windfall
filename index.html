@@ -249,7 +249,8 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
 .role.defend { background: #2d4f73; }
 .tag { position: absolute; top: -9px; right: 8px; padding: 3px 6px 2px; font: 700 10px/1 var(--f-hud); letter-spacing: .1em; text-transform: uppercase; background: var(--stamp); color: #fff; }
 .tag.soon { background: var(--type-dim); }
-#app.crewon #hud > :not(.endban):not(.radio), #app.crewon #touch { visibility: hidden; } #app.crewon .endban { top: 14%; }
+#app.crewon #hud > :not(.endban):not(.radio):not(.crewvid), #app.crewon #touch { visibility: hidden; } #app.crewon .endban { top: 14%; }
+.crewvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; z-index: 5; display: none; } #app.crewfilm .crewvid { display: block; } #app.crewfilm #hud .endban, #app.crewfilm #hud .radio { visibility: hidden; }
 .fl-pilots { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .fl-pilots .card em { font: 400 11px/1.3 var(--f-type); color: var(--type-dim); font-style: normal; }
 .seg label { position: relative; cursor: pointer; flex: 1 1 auto; text-align: center; }
@@ -426,6 +427,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
   <div id="medal" role="status" aria-live="polite"><span>Achievement</span><b id="medal-n"></b></div>
 
   <div id="hud">
+    <video id="crewvid" class="crewvid" playsinline preload="none"></video>
     <div id="fps" hidden></div>
     <div class="compass"><div class="tape-wrap"><div class="tape" id="tape"></div></div><div class="needle"></div><div class="c-marks" id="cmarks"></div></div>
     <div class="obj"><div class="k">Objective</div><div class="obj-t" id="obj-t">Destroy the targets</div><div class="pips" id="pips"></div><div class="obj-h" id="obj-h" hidden></div><div class="obj-s" id="obj-s" hidden></div></div>
@@ -3028,7 +3030,16 @@ function crewStart() {
     m.userData.to = new V3(P.pos.x + rx * side * rand(4.6, 6.4) + fx * along * .55, y, P.pos.z + rz * side * rand(4.6, 6.4) + fz * along * .55);
     m.userData.go = .25 + i * .12; m.position.copy(m.userData.from); world.add(m); CREW.men.push(m);
   }
-  radio('Welcome home! The crew is coming out to meet you.');
+  radio('Welcome home! The crew is coming out to meet you.'); crewFilm();
+}
+// the ground crew film of each side, played over the in-engine scene; if it cannot load (offline, no file) the scene above stays
+const CREWVID = { us: 'us', uk: 'uk', un: 'kor' };
+function crewFilm() {
+  const n = natOf(mIdx), k = n && CREWVID[n.k], v = $('crewvid'); if (!k || !v) return;
+  const off = () => { if ($('app').classList.contains('crewfilm') && CREW.on && endT > .05) endT = .05; v.removeAttribute('src'); $('app').classList.remove('crewfilm'); };
+  v.muted = muted; v.volume = VOL[CAR.vol]; v.onerror = off; v.onended = off;
+  v.onplaying = () => { if (!CREW.on) return off(); $('app').classList.add('crewfilm'); endT = Math.max(endT, (v.duration || 12) - v.currentTime + .4); };
+  v.src = 'video/crew/' + k + '.mp4'; const pr = v.play(); if (pr) pr.catch(() => { v.onended = null; v.removeAttribute('src'); });
 }
 function crewTick(dt) {
   CREW.t += dt; const t = CREW.t;
@@ -3048,7 +3059,7 @@ function crewCam(dt) { // from ahead of the wing on the crew's side, drifting ba
   camera.position.set(P.pos.x + sx * out + fx * al, CREW.y + 3, P.pos.z + sz * out + fz * al); camera.lookAt(_a.set(P.pos.x + sx * 3.5, CREW.y + 1.7, P.pos.z + sz * 3.5));
   if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
 }
-function crewEnd() { for (const m of CREW.men) world.remove(m); if (CREW.cap) world.remove(CREW.cap.m); CREW.men = []; CREW.cap = null; CREW.on = false; $('app').classList.remove('crewon'); }
+function crewEnd() { const v = $('crewvid'); if (v && v.getAttribute('src')) { v.onended = v.onerror = v.onplaying = null; v.pause(); v.removeAttribute('src'); v.load(); } $('app').classList.remove('crewfilm'); for (const m of CREW.men) world.remove(m); if (CREW.cap) world.remove(CREW.cap.m); CREW.men = []; CREW.cap = null; CREW.on = false; $('app').classList.remove('crewon'); }
 const crewSkip = () => { if (CREW.on && state === 'play' && CREW.t > .8 && endT > .05) endT = .05; };
 addEventListener('keydown', crewSkip); addEventListener('pointerdown', crewSkip);
 function gearTick(dt) { P.gearK = clamp(P.gearK + (P.gear ? dt : -dt) * 1.6, 0, 1); const G = plane.userData.gear; G.visible = P.gearK > .02; G.userData.legs.forEach((l, i) => { l.rotation.z = (i ? -1 : 1) * (1 - P.gearK) * 1.5; }); }
