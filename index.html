@@ -2917,8 +2917,8 @@ function tone(midi, t, dur, vol, type, cut) {
 }
 function drum(t, vol, hp, dur) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f); f.connect(g); g.connect(musGain); s.start(t, Math.random() * .5, dur + .02); }
 function musicTick() {
-  if (!ac || !musGain) return; const playing = state === 'play';
-  // no score in the air: the cockpit has engine, guns and radio only. Music is for the menus and the debrief.
+  if (!ac || !musGain) return; const playing = state === 'play' || !$('brief').hidden || $('app').classList.contains('crewfilm');
+  // no score in the air: the cockpit has engine, guns and radio only, and the films bring their own. Music is for the menus and the debrief.
   musGain.gain.setTargetAtTime(CAR.mus && !document.hidden && !playing && state !== 'pause' ? 1 : 0, ac.currentTime, .25);
   if (!CAR.mus || document.hidden || ac.state !== 'running' || playing || state === 'pause') { musT = 0; return; }
   if (musT < ac.currentTime) musT = ac.currentTime + .06;
@@ -3080,10 +3080,11 @@ function briefEnd() {
   if (BRIEF.au) { BRIEF.au.pause(); BRIEF.au = null; } v.onended = v.onerror = v.onplaying = v.ontimeupdate = null; $('brief-cap').textContent = ''; v.pause(); v.removeAttribute('src'); v.load(); $('brief').hidden = true; go();
 }
 $('brief-skip').onclick = briefEnd; addEventListener('keydown', e => { if (!$('brief').hidden && (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); briefEnd(); } }); $('brief').onclick = e => { if (e.target.id !== 'brief-skip' && $('brief-v').currentTime > 1.5) briefEnd(); };
-// the ground crew film of each side, played over the in-engine scene; if it cannot load (offline, no file) the scene above stays
+// the ground crew film of each side, played over the in-engine scene after the last level of its campaign only;
+// if it cannot load (offline, no file) the scene above stays
 const CREWVID = { us: 'us', uk: 'uk', un: 'kor' };
 function crewFilm() {
-  const n = natOf(mIdx), k = n && CREWVID[n.k], v = $('crewvid'); if (!k || !v) return;
+  const n = natOf(mIdx), k = n && CREWVID[n.k], v = $('crewvid'); if (!k || !v || n.lv[n.lv.length - 1] !== mIdx) return;
   const off = () => { if ($('app').classList.contains('crewfilm') && CREW.on && endT > .05) endT = .05; v.removeAttribute('src'); $('app').classList.remove('crewfilm'); };
   v.muted = muted; v.volume = VOL[CAR.vol]; v.onerror = off; v.onended = off;
   v.onplaying = () => { if (!CREW.on) return off(); $('app').classList.add('crewfilm'); endT = Math.max(endT, (v.duration || 12) - v.currentTime + .4); };
