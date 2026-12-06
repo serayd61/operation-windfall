@@ -414,6 +414,45 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
 @media (prefers-reduced-motion: reduce) { #medal { transition: none; } }
 body.cine #medal { visibility: hidden !important; }
 body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gloc { visibility: hidden !important; }
+/* ---------- beta feedback, December 2026: a clearer HUD, controls where the thumbs are */
+.hp .hp-bar i { background: #8fd88f; } .hp.mid .hp-bar i:not(.off) { background: #ffc86a; } .hp.mid .g-n, .hp.mid .k { color: #ffc86a; }
+.hp .g-n small { margin-left: 2px; }
+.agl-bar { height: 4px; margin-top: 6px; box-shadow: inset 0 0 0 1px var(--hud-dim); } .agl-bar i { display: block; height: 100%; width: 0; background: var(--go); }
+#altg.lowA .g-n, #altg.lowA .k { color: #ffc86a; } #altg.lowA .agl-bar i { background: #ffc86a; }
+#altg.lowB .g-n, #altg.lowB .k { color: var(--threat); } #altg.lowB .agl-bar i { background: var(--threat); } #altg.lowB .g-n { animation: blink .5s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { #altg.lowB .g-n { animation: none; } }
+/* enemies: a red arrow pointing down at the aircraft, not a box round it */
+.mk.e i { left: -9px; top: -31px; width: 0; height: 0; border: 9px solid transparent; border-bottom: 0; border-top: 13px solid var(--threat); filter: drop-shadow(0 0 2px #000); }
+.mk.e b { top: -48px; text-shadow: 0 0 4px #000; }
+.mk.e.edge i { border: 0; filter: none; }
+.mk.h i { border-radius: 50%; transform: none; } .mk.h.home i { border-radius: 0; transform: rotate(45deg); }
+.tbox.lock::after { content: attr(data-l); position: absolute; left: 50%; bottom: -19px; transform: translateX(-50%); font: 700 11px/1 var(--f-hud); letter-spacing: .16em; color: var(--sight); text-shadow: 0 0 3px #000; white-space: nowrap; }
+.tbox.foe.lock::after { color: var(--threat); } .tbox.lock i { border-width: 3px; }
+/* the way to the next target, or home, round the gunsight while it is off the screen */
+.nav { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; pointer-events: none; }
+.nav i { position: absolute; left: -16px; top: -12px; width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; border-left: 32px solid #ffc86a; transform-origin: 16px 12px; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .9)); }
+.nav b { position: absolute; left: -70px; top: 17px; width: 140px; text-align: center; font: 700 12px/1 var(--f-hud); letter-spacing: .12em; color: #ffc86a; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.nav.h i { border-left-color: var(--go); } .nav.h b { color: var(--go); }
+.invq { position: absolute; left: 50%; top: 38%; transform: translateX(-50%); width: min(440px, 86vw); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px 12px; z-index: 4; background: rgba(14, 20, 18, .9); border-left: 3px solid #ffc86a; color: var(--hud); font: 700 14px/1.3 var(--f-hud); letter-spacing: .03em; pointer-events: auto; text-shadow: none; }
+.invq span { flex: 1 1 220px; } .invq button { padding: 9px 14px; border: 1px solid var(--hud-dim); background: none; color: var(--hud); font: 700 13px/1 var(--f-hud); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; } #invq-y { border-color: #ffc86a; color: #ffc86a; }
+/* phones: no text panels in the middle of the sky. The target card goes (its name and range sit on the marker), the lesson sits low between the thumbs */
+.touch .tgt { display: none !important; }
+.touch .obj-h { display: none; }
+.touch .coach, .touch .coaching .coach { top: auto; bottom: calc(90px + var(--sab)); left: 50%; transform: translateX(-50%); width: min(380px, calc(100vw - 500px)); min-width: 230px; padding: 5px 34px 6px 10px; background: rgba(14, 20, 18, .7); }
+.touch .coach p { font-size: 13px; line-height: 1.28; margin: 2px 0 4px; }
+.touch .feed { right: calc(var(--gr) + 190px); }
+.touch #b-pause { min-width: 54px; height: 46px; font-size: 17px; border-color: var(--hud-dim); }
+/* the buttons in an arc round FIRE, all within reach of the right thumb */
+#t-fire { right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(28px + var(--sab)); width: 92px; height: 92px; }
+#t-boost { right: calc(133px + env(safe-area-inset-right, 0px)); bottom: calc(43px + var(--sab)); width: 62px; height: 62px; }
+#t-bomb { right: calc(104px + env(safe-area-inset-right, 0px)); bottom: calc(114px + var(--sab)); width: 62px; height: 62px; }
+#t-rkt { right: calc(33px + env(safe-area-inset-right, 0px)); bottom: calc(143px + var(--sab)); width: 62px; height: 62px; }
+#t-slow { right: calc(199px + env(safe-area-inset-right, 0px)); bottom: calc(106px + var(--sab)); width: 54px; height: 54px; }
+#t-gear { right: calc(110px + env(safe-area-inset-right, 0px)); bottom: calc(203px + var(--sab)); width: 54px; height: 54px; }
+/* held sideways: a phone upright in the air shows this instead of the game */
+#rot { display: none; position: absolute; inset: 0; z-index: 80; place-items: center; align-content: center; gap: 14px; background: rgba(8, 12, 11, .94); color: var(--hud); text-align: center; font: 700 18px/1.4 var(--f-hud); letter-spacing: .1em; text-transform: uppercase; }
+#rot i { display: block; width: 46px; height: 76px; margin: 0 auto; border: 3px solid var(--hud); border-radius: 8px; animation: rotP 1.6s ease-in-out infinite; } @keyframes rotP { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { .touch.flying #rot { display: grid; } }
 </style>
 <!-- Vercel Web Analytics -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -438,6 +477,8 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
     <div class="cues"><div class="cue" id="pull">PULL UP</div><div class="cue" id="stall">STALL</div><div class="cue" id="six">CHECK SIX</div></div>
     <div class="coach" id="coach" hidden><div class="k" id="coach-k">Flying lesson</div><p id="coach-t"></p><div class="bar"><i id="coach-b"></i></div><button id="coach-x" type="button" aria-label="Close the lesson">×</button><div class="coach-q" id="coach-q" hidden><span>Skip the flying lesson?</span><button id="coach-y" type="button">Skip</button><button id="coach-n" type="button">Keep</button></div></div>
     <div class="kc" id="kc"></div>
+    <div class="invq" id="invq" hidden><span>Nose not coming up? Slide the other way, or swap the pitch.</span><button id="invq-y" type="button">Swap pitch</button><button id="invq-n" type="button">Keep</button></div>
+    <div class="nav" id="nav" hidden><i></i><b id="nav-t"></b></div>
     <div class="endban" id="endban" hidden><b id="endban-t"></b><span id="endban-s"></span></div>
     <div class="lso" id="lso" hidden></div>
     <div class="tmap" id="tmap" hidden><canvas id="tmap-c" width="560" height="560"></canvas><div class="tmap-l"><b>Island map</b>
@@ -457,9 +498,9 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
     <div class="pilots" id="pilots" hidden></div>
     <div class="radio" id="radio"><b id="radio-from">Homeplate</b><p id="radio-text"></p></div>
     <div class="gauges">
-      <div class="hp" id="hp"><div class="k">Airframe</div><div class="g-n" id="hp-n">100</div><div class="hp-bar" id="hp-bar"></div></div>
+      <div class="hp" id="hp"><div class="k">Health</div><div class="g-n"><span id="hp-n">100</span><small>%</small></div><div class="hp-bar" id="hp-bar"></div></div>
       <div><div class="k">Airspeed</div><div class="g-n"><span id="spd">0</span><small>MPH</small></div></div>
-      <div><div class="k">Altitude</div><div class="g-n"><span id="alt">0</span><small>FT</small></div></div>
+      <div id="altg"><div class="k">Altitude</div><div class="g-n"><span id="alt">0</span><small>FT</small></div><div class="agl-bar"><i id="agl-fill"></i></div></div>
     </div>
     <div class="arms">
       <div class="arm" id="a-bomb"><div class="k">Bombs</div><b id="bomb-n">0</b></div>
@@ -470,6 +511,7 @@ body.cine #hud, body.cine #touch, body.cine .vig, body.cine .film, body.cine #gl
   </div>
   <div class="vig" id="vig"></div>
 
+  <div id="rot"><i></i><span>Turn your phone sideways to fly</span></div>
   <div id="touch" hidden>
     <div id="t-stick" hidden><i id="t-knob"></i></div>
     <button class="t-btn" id="t-gear" type="button">GEAR</button>
@@ -835,6 +877,18 @@ const DICT = {
   "Target": ["Hedef", "Ziel"], "Integrity": ["Sağlamlık", "Zustand"], "Range": ["Mesafe", "Entfernung"], "Bearing": ["Kerteriz", "Peilung"], "Altitude": ["İrtifa", "Höhe"], "Armour": ["Zırh", "Panzerung"], "Use": ["Silah", "Waffe"],
   "Airframe": ["Gövde", "Zelle"], "Airspeed": ["Hız", "Fahrt"], "Bombs": ["Bomba", "Bomben"], "Rockets": ["Roket", "Raketen"], "Guns cooling": ["Namlular soğuyor", "Rohre kühlen ab"],
   "GEAR": ["TEKER", "FAHRW."],
+  "Health": ["Can", "Zustand"], "LOCKED": ["KİLİTLİ", "AUFGESCHALTET"], "TARGET": ["HEDEF", "ZIEL"], "Swap pitch": ["Ters çevir", "Umkehren"],
+  "Pitch inverted": ["Burun kontrolü ters", "Höhensteuerung invertiert"], "Pitch normal": ["Burun kontrolü normal", "Höhensteuerung normal"],
+  "Nose not coming up? Slide the other way, or swap the pitch.": ["Burun kalkmıyor mu? Ters yöne kaydır ya da burun kontrolünü ters çevir.", "Die Nase kommt nicht hoch? Schieb in die andere Richtung oder kehr die Höhensteuerung um."],
+  "Turn your phone sideways to fly": ["Uçmak için telefonunu yan çevir", "Dreh dein Handy quer, um zu fliegen"],
+  "Skipper: Good, you are up. Let go of the keys: she flies level by herself. Press Esc any time to pause.": ["Komutan: Güzel, havadasın. Tuşları bırak: uçak kendi kendine düz uçar. İstediğin an Esc ile oyunu durdurabilirsin.", "Staffelführer: Gut, du bist oben. Lass die Tasten los: Sie fliegt von selbst geradeaus. Mit Esc hältst du jederzeit an."],
+  "Skipper: Good, you are up. Lift your thumb: she flies level by herself. Tap II at the top right any time to pause.": ["Komutan: Güzel, havadasın. Başparmağını kaldır: uçak kendi kendine düz uçar. İstediğin an sağ üstteki II ile oyunu durdurabilirsin.", "Staffelführer: Gut, du bist oben. Nimm den Daumen weg: Sie fliegt von selbst geradeaus. Mit II oben rechts hältst du jederzeit an."],
+  "Who to shoot: a RED arrow is the enemy. AMBER diamonds are your targets. GREEN is home and friends: never shoot green.": ["Kime ateş edeceksin: KIRMIZI ok düşmandır. SARI elmaslar hedeflerindir. YEŞİL ise üs ve dostlardır: yeşile asla ateş etme.", "Auf wen du schießt: Ein ROTER Pfeil ist der Feind. GELBE Rauten sind deine Ziele. GRÜN sind Heimat und Freunde: Schieß nie auf Grün."],
+  "Skipper: Job done. Follow the green arrow home and press G to lower the wheels.": ["Komutan: Görev tamam. Yeşil oku takip ederek eve dön ve tekerleri G ile indir.", "Staffelführer: Auftrag erledigt. Folg dem grünen Pfeil nach Hause und fahr mit G das Fahrwerk aus."],
+  "Skipper: Job done. Follow the green arrow home and press GEAR to lower the wheels.": ["Komutan: Görev tamam. Yeşil oku takip ederek eve dön ve tekerleri GEAR ile indir.", "Staffelführer: Auftrag erledigt. Folg dem grünen Pfeil nach Hause und fahr mit GEAR das Fahrwerk aus."],
+  "Line up behind the deck. The bar at the top tells you: too HIGH or LOW, come LEFT or RIGHT, and the height and speed to aim for.": ["Güvertenin arkasında hizalan. Üstteki şerit sana söyler: fazla YÜKSEK ya da ALÇAK, SOLA ya da SAĞA gel, hedef irtifa ve hız.", "Richte dich hinter dem Deck aus. Die Leiste oben sagt es dir: zu HOCH oder zu TIEF, nach LINKS oder RECHTS, und welche Höhe und Fahrt du halten sollst."],
+  "Keep her steady, under 155 MPH, and let her settle onto the deck.": ["Uçağı sabit tut, 155 MPH altında kal ve güverteye yavaşça otur.", "Halt sie ruhig, unter 155 MPH, und lass sie aufs Deck sinken."],
+  "Keep her steady, under 155 MPH: tap SLOW if she is fast, and let her settle onto the deck.": ["Uçağı sabit tut, 155 MPH altında kal: hızlıysan SLOW'a dokun ve güverteye yavaşça otur.", "Halt sie ruhig, unter 155 MPH: Tipp auf SLOW, wenn sie zu schnell ist, und lass sie aufs Deck sinken."],
   "Flying lesson": ["Uçuş dersi", "Flugstunde"],
   "Hold W to lift the nose and take off.": ["Burnu kaldırıp kalkmak için W'ye basılı tut.", "Halte W, um die Nase zu heben und abzuheben."],
   "Slide your left thumb up to lift the nose and take off.": ["Burnu kaldırıp kalkmak için sol başparmağını yukarı kaydır.", "Schiebe den linken Daumen nach oben, um die Nase zu heben und abzuheben."],
@@ -1199,7 +1253,7 @@ const RXT = [
   [/^a bomber is making for the flotilla\.$/, ['bir bombardıman uçağı filoya gidiyor.', 'ein Bomber hält auf die Flottille zu.']],
   [/^Radar (\w+) destroyed$/, ['Radar $1 imha edildi', 'Radar $1 zerstört']], [/^Battery (\w+) destroyed$/, ['Batarya $1 imha edildi', 'Batterie $1 zerstört']], [/^Depot (\w+) destroyed$/, ['Depo $1 imha edildi', 'Lager $1 zerstört']],
   [/^Freighter (\w+) sunk$/, ['Şilep $1 battı', 'Frachter $1 versenkt']], [/^Cruiser (\w+) sunk$/, ['Kruvazör $1 battı', 'Kreuzer $1 versenkt']],
-  [/^TROOPS (\d+)$/, ['ASKER $1', 'TRUPPEN $1']], [/^FLYING SPEED (\d+)$/, ['UÇUŞ HIZI $1', 'ABHEBEFAHRT $1']],
+  [/^TROOPS (\d+)$/, ['ASKER $1', 'TRUPPEN $1']], [/^HEIGHT (\d+) \/ (\d+) FT$/, ['İRTİFA $1 / $2 FT', 'HÖHE $1 / $2 FT']], [/^SPEED (\d+) \/ (\d+) MPH$/, ['HIZ $1 / $2 MPH', 'FAHRT $1 / $2 MPH']], [/^FLYING SPEED (\d+)$/, ['UÇUŞ HIZI $1', 'ABHEBEFAHRT $1']],
   [/^Mission orders no\. (\d+)$/, ['Görev emri no. $1', 'Einsatzbefehl Nr. $1']], [/^Be home inside ([\d:]+)$/, ['$1 içinde eve dön', 'In $1 wieder zu Hause sein']],
   [/^Left: (.+)$/, ['Kalan: $1', 'Übrig: $1']],
   [/^(\d+) of (\d+) objectives complete\.$/, ['$2 hedeften $1 tanesi tamamlandı.', '$1 von $2 Zielen erfüllt.']],
@@ -1311,7 +1365,7 @@ const DIFFS = [{ n: 'Rookie', note: 'forgiving', dmg: .6, hp: .8, turn: .85, sc:
 const UPG = { eng: ['Engine', 'More speed on emergency power, 4% a step'], arm: ['Airframe', 'Armour plate and sealed tanks, 12% less damage a step'], gun: ['Guns', 'Harder-hitting, cooler-running guns, 12% a step'], ord: ['Ordnance', 'Heavier rocket and bomb warheads, 15% a step'] };
 const COST = [300, 700, 1200], PAR = [365, 410, 455, 500, 320, 365, 335, 470, 460, 345, 500], SENS = [.72, 1, 1.3];
 const CAR = { xp: 0, rp: 0, up: { eng: 0, arm: 0, gun: 0, ord: 0 }, stars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], diff: 1, sens: 1, vol: 2, q: 1, lo: 0, qa: 0, plane: -1, paint: 0, own: [], mus: 1, voice: 1, aid: 1, fps: 0, coach: 1, ctl: 0, sh: 0, sp: 0 };
-try { const j = JSON.parse(localStorage.getItem('windfall-career') || 'null'); if (j && typeof j === 'object') { if (Array.isArray(j.own)) CAR.own = j.own.filter(n => Number.isInteger(n) && n >= 4 && n < 9); for (const k of ['xp', 'rp', 'diff', 'sens', 'q', 'lo', 'qa', 'plane', 'paint', 'mus', 'voice', 'aid', 'fps', 'coach', 'ctl', 'sh', 'sp']) if (typeof j[k] === 'number' && isFinite(j[k])) CAR[k] = j[k]; if (j.up) for (const k in CAR.up) CAR.up[k] = clamp(j.up[k] | 0, 0, 3); if (Array.isArray(j.stars)) for (let i = 0; i < CAR.stars.length; i++) CAR.stars[i] = (j.stars[i] | 0) & 7; } } catch (e) {}
+try { const j = JSON.parse(localStorage.getItem('windfall-career') || 'null'); if (j && typeof j === 'object') { if (Array.isArray(j.own)) CAR.own = j.own.filter(n => Number.isInteger(n) && n >= 4 && n < 9); for (const k of ['xp', 'rp', 'diff', 'sens', 'sensSet', 'q', 'lo', 'qa', 'plane', 'paint', 'mus', 'voice', 'aid', 'fps', 'coach', 'ctl', 'sh', 'sp']) if (typeof j[k] === 'number' && isFinite(j[k])) CAR[k] = j[k]; if (j.up) for (const k in CAR.up) CAR.up[k] = clamp(j.up[k] | 0, 0, 3); if (Array.isArray(j.stars)) for (let i = 0; i < CAR.stars.length; i++) CAR.stars[i] = (j.stars[i] | 0) & 7; } } catch (e) {}
 CAR.diff = clamp(CAR.diff | 0, 0, 2); CAR.sens = clamp(CAR.sens | 0, 0, 2); CAR.vol = CAR.vol == null ? 2 : clamp(CAR.vol | 0, 0, 2); CAR.q = CAR.q ? 1 : 0; CAR.lo = CAR.lo ? 1 : 0; if (!CAR.qa) { CAR.qa = 1; if (MOBILE) { CAR.q = 0; CAR.lo = WEAK ? 1 : 0; } } if (CAR.lo) CAR.q = 0; CAR.mus = CAR.mus ? 1 : 0; CAR.voice = CAR.voice ? 1 : 0; CAR.aid = CAR.aid ? 1 : 0; CAR.fps = CAR.fps ? 1 : 0; CAR.paint = clamp(CAR.paint | 0, 0, 15); CAR.plane = Number.isInteger(CAR.plane) && (CAR.plane < 4 || CAR.plane > 8 || CAR.own.includes(CAR.plane)) ? clamp(CAR.plane, -1, 11) : -1;
 CAR.load = clamp(CAR.load | 0, 0, 3); CAR.night = CAR.night ? 1 : 0; CAR.coach = clamp(CAR.coach | 0, 0, 2);
 /* the pilot himself: sixteen levels read off the experience already earned, a skill point at each, spent in four branches of four steps taken in order.
@@ -1999,7 +2053,7 @@ function applyEnv(E) {
   const horizon = col(E.hz), zenith = col(E.zn), daylight = horizon.getHSL({}).l;
   const seaTint = col('#43575b').multiplyScalar(.25 + daylight);
   U.hz.value.copy(horizon).lerp(col('#b7b3a3'), .22 * daylight);
-  U.zn.value.copy(zenith).lerp(col('#657d88').multiplyScalar(daylight), .24);
+  U.zn.value.copy(zenith).lerp(col('#657d88').multiplyScalar(daylight), .12);
   SUN.set(E.sun[0], E.sun[1], E.sun[2]).normalize(); U.sc.value.copy(col(E.sunC));
   U.deep.value.copy(col(E.deep)).lerp(seaTint, .16); U.shal.value.copy(col(E.shal)).lerp(seaTint, .22); U.fogC.value.copy(col(E.hz)); U.fogN.value = E.fog[0]; U.fogF.value = E.fog[1];
   scene.fog.color.copy(U.fogC.value); scene.fog.near = E.fog[0]; scene.fog.far = E.fog[1];
@@ -2912,28 +2966,43 @@ function initAudio() {
     musGain = ac.createGain(); musGain.gain.value = 0; musGain.connect(master); setInterval(musicTick, 110); setTimeout(voxWarm, 400);
   } catch (e) { ac = null; }
 }
-/* music: an original march, synthesised */
-const MEL = [62,0,62,65,69,0,65,0, 70,0,69,65,62,0,0,0, 67,0,67,64,60,0,64,0, 65,0,64,0,62,0,0,0, 69,0,69,72,74,0,72,0, 70,0,67,0,74,0,70,0, 73,0,69,0,76,0,73,0, 74,0,0,69,74,0,0,0], ROOT = [38, 34, 36, 38, 38, 31, 33, 38];
+/* music: an original war march, synthesised. A field drum carries it: rolls, rim accents and a bass drum on the beat,
+   under low horns in D minor and a timpani that closes every phrase. Sixteenth notes at 100 beats a minute, eight bars round. */
+const MEL = [[0,62,3],[3,62,1],[4,65,4],[8,69,6],[14,67,2], [16,65,3],[19,64,1],[20,62,4],[24,57,8], [32,62,3],[35,62,1],[36,65,4],[40,70,6],[46,69,2], [48,67,3],[51,65,1],[52,64,4],[56,69,8],
+  [64,74,6],[70,72,2],[72,70,4],[76,69,4], [80,67,6],[86,65,2],[88,64,4],[92,61,4], [96,62,3],[99,64,1],[100,65,4],[104,67,3],[107,69,1],[108,70,4], [112,69,4],[116,61,4],[120,62,8]],
+  ROOT = [38, 33, 38, 36, 34, 31, 34, 33], SNARE = [.9,0,0,.45, .75,0,.4,.5, .9,0,0,.45, .75,.35,.5,.6], MELAT = new Map(MEL.map(n => [n[0], n]));
 let musGain = null, musT = 0, musStep = 0;
 function tone(midi, t, dur, vol, type, cut) {
   const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12); f.type = 'lowpass'; f.frequency.value = cut;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .025); g.gain.setValueAtTime(vol * .8, t + dur * .6); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(f); f.connect(g); g.connect(musGain); o.start(t); o.stop(t + dur + .03);
 }
 function drum(t, vol, hp, dur) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f); f.connect(g); g.connect(musGain); s.start(t, Math.random() * .5, dur + .02); }
+function horn(midi, t, dur, vol) { // two detuned reeds through a closing filter: a brass section a long way off
+  for (const dt of [-4, 5]) { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12); o.detune.value = dt; f.type = 'lowpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1600, t + .09); f.frequency.linearRampToValueAtTime(900, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .06); g.gain.setValueAtTime(vol * .85, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(f); f.connect(g); g.connect(musGain); o.start(t); o.stop(t + dur + .03); }
+}
+function boom(t, vol, f0, f1, dur) { // bass drum and timpani: a sine that drops in pitch as it dies
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(musGain); o.start(t); o.stop(t + dur + .02);
+}
+function snare(t, v) { drum(t, .11 * v, 1500, .12); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(150, t + .05); g.gain.setValueAtTime(.07 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .08); o.connect(g); g.connect(musGain); o.start(t); o.stop(t + .1); }
 function musicTick() {
   if (!ac || !musGain) return; const playing = state === 'play' || !$('brief').hidden || $('app').classList.contains('crewfilm');
   // no score in the air: the cockpit has engine, guns and radio only, and the films bring their own. Music is for the menus and the debrief.
   musGain.gain.setTargetAtTime(CAR.mus && !document.hidden && !playing && state !== 'pause' ? 1 : 0, ac.currentTime, .25);
   if (!CAR.mus || document.hidden || ac.state !== 'running' || playing || state === 'pause') { musT = 0; return; }
   if (musT < ac.currentTime) musT = ac.currentTime + .06;
-  const sd = 60 / 104 / 2, hot = playing && (enemies.length > 0 || phase === 'extract');
+  const sd = 60 / 100 / 4;
   while (musT < ac.currentTime + .4) {
-    const st = musStep, b = st % 8, bar = st >> 3, m = MEL[st];
-    if (m) { let len = 1; while (len < 4 && !MEL[(st + len) % 64] && ((st + len) % 8)) len++; tone(m, musT, sd * len * .95, .05, 'sawtooth', 1500); tone(m - 12, musT, sd * len * .95, .028, 'square', 900); }
-    if (b === 0 || b === 4) tone(ROOT[bar] + (b ? 7 : 0), musT, sd * 1.8, .09, 'sawtooth', 380);
-    if (b === 0) tone(ROOT[bar] - 12 + 12, musT, sd * 2.5, .1, 'sine', 300);
-    if (b === 4 || (hot && b === 0)) drum(musT, .09, 1800, .1); if (hot && (b === 2 || b === 3 || b === 6 || b === 7)) drum(musT, .04, 2400, .06);
-    musT += sd; musStep = (st + 1) % 64;
+    const st = musStep, b = st & 15, bar = st >> 4, m = MELAT.get(st), roll = (bar === 3 || bar === 7) && b >= 8;
+    if (m) { horn(m[1], musT, sd * m[2] * .96, .045); horn(m[1] - 12, musT, sd * m[2] * .96, .03); if (bar >= 4) horn(m[1] - 5, musT, sd * m[2] * .96, .018); }
+    if (b === 0 || b === 8) { tone(ROOT[bar] - 12, musT, sd * 7, .1, 'sawtooth', 220); tone(ROOT[bar] - 5, musT, sd * 7, .045, 'sawtooth', 260); boom(musT, .5, 110, 42, .35); }
+    if (roll) { snare(musT, .35 + (b - 8) * .08); snare(musT + sd / 2, .3 + (b - 8) * .08); } else if (SNARE[b]) snare(musT, SNARE[b]);
+    if (b === 0 && (bar === 0 || bar === 4)) drum(musT, .06, 5200, 1.1); // a cymbal at the head of each half
+    if (b === 12 && (bar === 3 || bar === 7)) boom(musT, .4, 75, 70, .9);
+    if (bar === 7 && b === 14) { boom(musT, .45, 73, 68, .5); boom(musT + sd, .5, 73, 66, .8); }
+    musT += sd; musStep = (st + 1) % 128;
   }
 }
 /* pilots on the radio: short recorded lines, squeezed through a radio band and kept under the sound of the fight.
@@ -3117,13 +3186,14 @@ const crewSkip = () => { if (CREW.on && state === 'play' && CREW.t > .8 && endT 
 addEventListener('keydown', crewSkip); addEventListener('pointerdown', crewSkip);
 function gearTick(dt) { P.gearK = clamp(P.gearK + (P.gear ? dt : -dt) * 1.6, 0, 1); const G = plane.userData.gear; G.visible = P.gearK > .02; G.userData.legs.forEach((l, i) => { l.rotation.z = (i ? -1 : 1) * (1 - P.gearK) * 1.5; }); }
 function toggleGear() { if (state !== 'play' || !P.alive || P.gnd) return; P.gear = !P.gear; P.autoUp = true; feed(P.gear ? 'Undercarriage down' : 'Undercarriage up'); }
-function spotPlane() { padWorld(0, PAD.spot, P.pos); P.pos.y = PAD.y + 2.2; P.yaw = PAD.yaw; P.pitch = SIT; P.roll = 0; P.speed = 0; P.gnd = 1; P.gear = true; P.gearK = 1; P.rollT = 0; P.rot = 0; P.airT = 0; P.autoUp = false; P.ap = null; P.stall = false; P.vel.set(0, 0, 0); P.fwd.set(-Math.sin(P.yaw), .1, -Math.cos(P.yaw)).normalize(); plane.position.copy(P.pos); plane.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); gearTick(0); snapCam = true; }
+function spotPlane() { padWorld(0, PAD.spot, P.pos); P.pos.y = PAD.y + 2.2; P.yaw = PAD.yaw; P.pitch = SIT; P.roll = 0; P.speed = 0; P.gnd = 1; P.gear = true; P.gearK = 1; P.rollT = 0; P.rot = 0; P.airT = 0; P.autoUp = false; P.ap = null; P.stall = false; P.wrongT = 0; P.vel.set(0, 0, 0); P.fwd.set(-Math.sin(P.yaw), .1, -Math.cos(P.yaw)).normalize(); plane.position.copy(P.pos); plane.rotation.set(P.pitch, P.yaw, 0, 'YXZ'); gearTick(0); snapCam = true; }
 function groundRoll(dt) {
   const ys = invertY ? -1 : 1, l = padLocal(P.pos); P.stall = false; P.g = 0; P.ap = null; P.roll *= Math.exp(-6 * dt); target = null; $('pull').classList.remove('on'); $('stall').classList.remove('on');
   plane.userData.prop.rotation.z += dt * (P.gnd === 3 ? 14 : 40);
   if (P.gnd === 1) { // take-off run: the throttle opens itself, the pilot lifts the nose
     P.rollT += dt; if (P.rollT > 1.8) P.speed += (input.boost ? 12.5 : 10) * dt;
     if (P.speed > VR && input.y * ys > .2) P.rot = Math.min(.17, P.rot + .5 * dt);
+    if (P.speed > VR - 6 && input.y * ys < -.35) { P.wrongT = (P.wrongT || 0) + dt; if (P.wrongT > .6 && !invAsked) { invAsked = true; $('invq').hidden = false; invqT = 9; } } // pushing the nose the wrong way: perhaps the pitch feels reversed
     P.pitch = Math.max(SIT * clamp(1 - (P.speed - 10) / 24, 0, 1), P.rot);
     if ((P.speed > VR && P.rot > .08) || P.speed > 64 || l[1] < -PAD.hl + 3) { P.gnd = 0; P.airT = 0; P.pitch = Math.max(P.pitch, .1); feed('Airborne'); if (!P.told0) { P.told0 = true; radio(M.cs + ', ' + M.intro); } }
   } else if (P.gnd === 2) { // landing run: arrester wire on the carrier, brakes on the strip
@@ -3306,7 +3376,11 @@ function spawnBoats(n) {
     enemies.push({ kind: 'boat', mesh: m, pos, vel: new V3(), aim: new V3(x, 3, z), hp: 60, max: 60, fireCd: rand(1, 2), r: 15 }); break;
   }
 }
-function wave(w) { if (w[0] + w[1]) { warn('Bandits inbound'); spawnFighters(w[0]); spawnBoats(w[1]); } }
+function capFoes(n) { // never more than three fighters up at once on Rookie, four on Veteran, six on Ace; and one fewer per wave below Ace
+  if (!n) return 0; const up = enemies.filter(e => e.kind === 'fighter' && !e.falling && !e.dead).length;
+  return Math.max(0, Math.min(n - (CAR.diff < 2 && n > 1 ? 1 : 0), ([3, 4, 6][CAR.diff] || 4) - up));
+}
+function wave(w) { const f = capFoes(w[0]), b = Math.max(0, Math.min(w[1], 2 - enemies.filter(e => e.kind === 'boat' && !e.dead).length)); if (f + b) { warn('Bandits inbound'); spawnFighters(f); spawnBoats(b); } }
 function downEnemy(e) {
   if (e.falling || e.dead) return;
   if (e.kind === 'boat') { explode(e.aim, 28); spawnFx(e.aim, 30, 'splash'); world.remove(e.mesh); e.dead = true; boatKills++; addScore(150); feed('Gunboat sunk'); return; }
@@ -3436,7 +3510,7 @@ let downs = 0, failed = false, modeT = 0, waveI = 0, waveLive = false, pals = []
 const goalN = () => M.mode && M.mode !== 'escort' ? M.goal : objs.length;
 function toExtract(lead, fighters) {
   if (phase === 'extract') return; phase = 'extract'; beacon.visible = true;
-  radio(lead + (PAD.carrier ? ' Recover aboard the carrier. Come round astern through the green beam, wheels down, and take a wire.' : ' Recover at the airstrip. Line up through the green beam, wheels down, and land along the runway.')); warn(PAD.carrier ? 'Land on the carrier' : 'Land at the airstrip', true); if (fighters) spawnFighters(fighters); updateObjective();
+  radio(lead + (PAD.carrier ? ' Recover aboard the carrier. Come round astern through the green beam, wheels down, and take a wire.' : ' Recover at the airstrip. Line up through the green beam, wheels down, and land along the runway.')); warn(PAD.carrier ? 'Land on the carrier' : 'Land at the airstrip', true); if (fighters) spawnFighters(capFoes(fighters)); updateObjective();
 }
 function endBan(t, sub, cls) { const el = $('endban'); if (!t) { el.hidden = true; return; } $('endban-t').textContent = t; $('endban-s').textContent = sub || ''; el.className = 'endban ' + (cls || ''); el.hidden = false; }
 let CK = null, contd = false; // a lost strike sortie can be taken up again with the targets already destroyed still down
@@ -3587,10 +3661,12 @@ function crash(why) {
 }
 function pickTarget() {
   let best = null, bd = M.assist ? (DUEL.on ? M.assist : 1 - (1 - M.assist) * (CAR.diff === 0 ? 2.2 : 1) * (done.includes(mIdx) ? 1 : 1.6)) : 2; leadFoe = null; let ld = .9; if (perk('sight')) { if (bd < 2) bd = 1 - (1 - bd) * 1.7; ld = .82; } // the gyro sight holds the lead from farther off the nose
-  const test = (t, foe) => { _a.copy(t.aim || t.pos).sub(P.pos); const d = _a.length(); if (d > 780 || d < 20) return; const dot = _a.multiplyScalar(1 / d).dot(P.fwd); if (dot > bd) { bd = dot; best = t; } if (foe && dot > ld) { ld = dot; leadFoe = t; } };
+  if (touchMode && bd < 2) bd = 1 - (1 - bd) * 1.3; const bd0 = bd, prev = target; let pd = -2;
+  const test = (t, foe) => { _a.copy(t.aim || t.pos).sub(P.pos); const d = _a.length(); if (d > 780 || d < 20) return; const dot = _a.multiplyScalar(1 / d).dot(P.fwd); if (t === prev) pd = dot; if (dot > bd) { bd = dot; best = t; } if (foe && dot > ld) { ld = dot; leadFoe = t; } };
   for (const e of enemies) if (!e.falling) test(e, e.kind !== 'boat'); for (const o of objs) if (o.alive) test(o);
   if (DUEL.on) for (const q of NET.peers.values()) if (q.alive && q.team !== DUEL.team) test(q, true);
   for (const k of gtanks) if (k.foe && k.alive && k.S.near < 1900) test(k);
+  if (prev && best !== prev && pd > bd0 - .03 && (!best || bd - pd < .02)) best = prev; // sticky: keep the lock unless something else is clearly nearer the sight
   return best;
 }
 function launch(bomb) {
@@ -3642,6 +3718,12 @@ function updatePlayer(dt) {
   if (P.stall) P.pitch -= dt * .9;
   if (phase === 'extract' || (ISLE && DUEL.on && P.gear && P.autoUp)) landAid(dt); else P.ap = null; // in the island campaign the approach aid helps once the pilot has put the wheels down himself
   P.pitch = clamp(P.pitch, -1.15, 1.15);
+  { // the first seconds off the deck or strip: the nose can be neither pushed into the sea nor hauled up into a stall, and the wings come level by themselves.
+    // Testers lost the aircraft right after take-off more than anywhere else. On Rookie she also refuses to fly into the ground with the wheels up.
+    const agl = P.pos.y - Math.max(0, heightAt(P.pos.x, P.pos.z));
+    if (P.airT < 7) { const k = 1 - P.airT / 7, lo = agl < 70 ? .05 : -.25; P.pitch += (clamp(P.pitch, lo, .3) - P.pitch) * (1 - Math.exp(-6 * dt)); if (Math.abs(input.x) < .25) P.roll *= Math.exp(-2.5 * k * dt); else P.roll = clamp(P.roll, -.6, .6); }
+    else if (CAR.diff === 0 && !P.gear && agl < 24 && P.pitch < .04) P.pitch += (.08 - P.pitch) * (1 - Math.exp(-3 * dt));
+  }
   if (Math.hypot(P.pos.x, P.pos.z) > ARENA) { // nudge back toward the operations area
     const want = Math.atan2(P.pos.x, P.pos.z); let df = want - P.yaw; df = Math.atan2(Math.sin(df), Math.cos(df)); P.yaw += Math.sign(df) * Math.min(Math.abs(df), .9 * dt);
     boundsT -= dt; if (boundsT <= 0) { boundsT = 8; radio(M.cs + ', you are leaving the operations area. Turning you back.'); }
@@ -3679,7 +3761,7 @@ function updatePlayer(dt) {
     P.fireCd = G.cd; P.gun = -P.gun; P.heat += G.heat * (1 - .08 * CAR.up.gun) * PK.heat * (DUEL.on ? 1 : .7); shots++;
     _b.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); _c.copy(P.pos).addScaledVector(_b, fl === 4 ? 0 : P.gun * 3.2).addScaledVector(P.fwd, fl === 4 ? 8 : 4);
     if (target) { const tp = target.aim || target.pos, d = tp.distanceTo(_c); _a.copy(tp).addScaledVector(target.vel, d / G.speed).sub(_c).normalize(); } else _a.copy(P.fwd);
-    spawnBullet(_c, _a, G.speed, true, G.dmg * (1 + .12 * CAR.up.gun) * gunK() * PK.gun * (ammoNow() === 2 ? 1.15 : 1), 1.7 * PK.rng * (perk('rng') || 1), false, G.size * (PM.gunN ? 1.15 : 1), false, (perk('gnd') || 1) * (ammoNow() === 1 ? 1.2 : ammoNow() === 2 ? 1 / 1.15 : 1), ammoNow() === 2); spawnFx(_c, 2.4 * G.size, 'flash'); sfxGun(G.size > 1.5, P.heat); shake = Math.max(shake, .05 * G.size);
+    spawnBullet(_c, _a, G.speed, true, G.dmg * (1 + .12 * CAR.up.gun) * gunK() * PK.gun * (ammoNow() === 2 ? 1.15 : 1), 1.7 * PK.rng * (perk('rng') || 1), false, G.size * (PM.gunN ? 1.15 : 1) * 1.2, false, (perk('gnd') || 1) * (ammoNow() === 1 ? 1.2 : ammoNow() === 2 ? 1 / 1.15 : 1), ammoNow() === 2); spawnFx(_c, 3.1 * G.size, 'flash'); if ((shots & 3) === 0) spawnFx(_c, 1.4 * G.size, 'spark'); sfxGun(G.size > 1.5, P.heat); shake = Math.max(shake, .05 * G.size);
     if (P.heat >= 1) { P.hot = true; P.heat = 1; warn('Guns overheated'); burst(2200, 'bandpass', .22, .3); burst(5200, 'highpass', .9, .1); }
   } else if (!input.fire || P.hot) { P.heat = Math.max(0, P.heat - (DUEL.on ? .34 : .42) * PK.gcool * dt); if (P.hot && P.heat < (DUEL.on ? .35 : .5)) P.hot = false; }
   if (input.rkt && P.rkt > 0 && P.ordCd <= 0) { P.ordCd = .28; launch(false); }
@@ -3817,7 +3899,7 @@ function updateTarget() {
   if (!foc || !P.alive) { box.hidden = true; pan.hidden = true; return; }
   const kind = foc.S ? (foc.soft ? 'truck' : 'tank') : foc.kind, I = TINFO[kind], hp0 = foc.hp0 || foc.max || M.front.tankHp, pos = foc.aim || foc.pos, d = pos.distanceTo(P.pos), foe = !foc.hp0;
   const p = project(pos); box.hidden = p.edge;
-  if (!p.edge) { const s = clamp((foc.rad || foc.r || 8) * 2.6 / d * H / (2 * Math.tan(camera.fov * Math.PI / 360)), 38, 230); box.style.width = box.style.height = s.toFixed(0) + 'px'; box.style.transform = 'translate(' + (p.x - s / 2).toFixed(1) + 'px,' + (p.y - s / 2).toFixed(1) + 'px)'; box.className = 'tbox' + (foe ? ' foe' : ''); }
+  if (!p.edge) { const s = clamp((foc.rad || foc.r || 8) * 2.6 / d * H / (2 * Math.tan(camera.fov * Math.PI / 360)), 38, 230); box.style.width = box.style.height = s.toFixed(0) + 'px'; box.style.transform = 'translate(' + (p.x - s / 2).toFixed(1) + 'px,' + (p.y - s / 2).toFixed(1) + 'px)'; box.className = 'tbox' + (foe ? ' foe' : '') + (foc === target ? ' lock' : ''); const lk = tr('LOCKED'); if (box.dataset.l !== lk) box.dataset.l = lk; }
   pan.hidden = false; pan.className = 'tgt' + (foe ? ' foe' : '');
   const frac = clamp(foc.hp / hp0, 0, 1), use = I[2].find(w => w === 'gun' || (w === 'rkt' ? P.rkt > 0 : P.bombs > 0)), air = kind === 'fighter' || kind === 'bomber';
   const key = kind + (foc.name || '') + use;
@@ -3855,10 +3937,15 @@ function updateHud(dt) {
     for (const t of DUEL.tg) if (t.team !== DUEL.team && t.hp > 0) { const d = t.aim.distanceTo(P.pos); if (d < 2600) put(t.aim, 'o', tr(t.kind ? 'FUEL' : 'RADAR'), d, t.hp / t.max); }
     if (DUEL.mode === 'isle' && !P.gnd) { _pv.set(PAD.x, PAD.y + 30, PAD.z); put(_pv, DUEL.ap.own === DUEL.team ? 'h' : DUEL.ap.own < 0 ? 'o' : 'e', DUEL.ap.shut ? 'STRIP CLOSED' : 'STRIP', _pv.distanceTo(P.pos)); } }
   for (; mi < marks.length; mi++) marks[mi].d.hidden = true;
+  { let nt = null; const nv = $('nav'); let show = false;
+    if (P.alive && !P.gnd && !DUEL.on && list.length) { if (phase === 'extract') { if (!P.ap) nt = list[0]; } else { let bd = 1e9; for (const o of list) { const d = o.aim.distanceTo(P.pos); if (d < bd) { bd = d; nt = o; } } } }
+    if (nt) { const p = project(nt.aim); if (p.edge) { show = true; const ang = Math.atan2(p.y - H / 2, p.x - W / 2), R = Math.min(W, H) * .21; nv.style.transform = 'translate(' + (W / 2 + Math.cos(ang) * R).toFixed(1) + 'px,' + (H / 2 + Math.sin(ang) * R).toFixed(1) + 'px)'; nv.firstChild.style.transform = 'rotate(' + (ang * 180 / Math.PI).toFixed(1) + 'deg)'; const h = phase === 'extract'; hudT('nav-t', (h ? (PAD.carrier ? 'CARRIER' : 'AIRSTRIP') : 'TARGET') + ' · ' + range(nt.aim.distanceTo(P.pos))); if (nv.className !== 'nav' + (h ? ' h' : '')) nv.className = 'nav' + (h ? ' h' : ''); } }
+    if (nv.hidden === show) nv.hidden = !show; }
+  if (invqT > 0) { invqT -= dt; if (invqT <= 0 || (!P.gnd && P.airT > 6) || !P.alive) { invqT = 0; $('invq').hidden = true; } }
   updateTarget(); if (!MOBILE || (radarN++ & 1) === 0) drawRadar(); drawMap(); // a phone redraws the radar at half the frame rate
   let lso = '';
   if (P.alive && P.gnd === 1) lso = P.rollT < 1.8 ? 'STAND BY' : P.speed < VR ? 'TAKE-OFF RUN · FLYING SPEED ' + Math.round(VR * 2.237) : '<i>RAISE THE NOSE</i>';
-  else if (P.alive && !P.gnd && (phase === 'extract' || ISLE) && P.ap) { const a = P.ap, dh = a.h - Math.max(0, a.d) * .08; if (!P.gear && a.d > -40 && a.d < 900 && a.h < 160 && Math.abs(a.l) < 200) call('gear', 'Your wheels are still up! Lower them now.', 9); lso = (P.gear ? '<i>WHEELS DOWN</i>' : '<b class="blink">WHEELS UP · ' + (touchMode ? 'GEAR' : 'G') + '</b>') + ' · ' + (dh > 16 ? '<b>HIGH</b>' : dh < -8 ? '<b>LOW</b>' : '<i>ON SLOPE</i>') + ' · ' + (a.l > 10 ? '<b>COME LEFT</b>' : a.l < -10 ? '<b>COME RIGHT</b>' : '<i>LINED UP</i>') + ' · ' + (P.speed > 70 ? '<b>FAST' + (touchMode && !input.brake ? ' · CUT THE THROTTLE' : '') + '</b>' : '<i>SPEED OK</i>'); }
+  else if (P.alive && !P.gnd && (phase === 'extract' || ISLE) && P.ap) { const a = P.ap, dh = a.h - Math.max(0, a.d) * .08; if (!P.gear && a.d > -40 && a.d < 900 && a.h < 160 && Math.abs(a.l) < 200) call('gear', 'Your wheels are still up! Lower them now.', 9); lso = (P.gear ? '<i>WHEELS DOWN</i>' : '<b class="blink">WHEELS UP · ' + (touchMode ? 'GEAR' : 'G') + '</b>') + ' · ' + (dh > 16 ? '<b>HIGH</b>' : dh < -8 ? '<b>LOW</b>' : '<i>ON SLOPE</i>') + ' · ' + (a.l > 10 ? '<b>COME LEFT</b>' : a.l < -10 ? '<b>COME RIGHT</b>' : '<i>LINED UP</i>') + ' · ' + (P.speed > 70 ? '<b>FAST' + (touchMode && !input.brake ? ' · CUT THE THROTTLE' : '') + '</b>' : '<i>SPEED OK</i>') + '<br><i>HEIGHT ' + Math.round(Math.max(0, a.h) * .3281) * 10 + ' / ' + Math.round(Math.max(0, a.d) * .08 * .3281) * 10 + ' FT · SPEED ' + Math.round(P.speed * 2.237 / 5) * 5 + ' / 155 MPH</i>'; }
   else if (P.alive && !P.gnd && phase === 'extract') { const up = !P.gear && Math.hypot(P.pos.x - PAD.x, P.pos.z - PAD.z) < 800 && P.pos.y - PAD.y < 150; if (up) call('gear', 'Your wheels are still up! Lower them now.', 9); // off the approach line the landing aid does not lower them, so say it loudly
     lso = (up ? '<b class="blink">WHEELS UP · ' + (touchMode ? 'GEAR' : 'G') + '</b> · ' : '') + (PAD.carrier ? 'LAND ON THE CARRIER' : 'LAND AT THE AIRSTRIP') + ' · FOLLOW THE GREEN MARKER' + (P.gear ? ' · WHEELS DOWN' : ''); }
   else if (P.alive && !P.gnd && P.gear && P.autoUp) lso = 'WHEELS DOWN';
@@ -3870,10 +3957,13 @@ function updateHud(dt) {
   if (leadFoe && P.alive && !P.gnd) { const L = $('lead'), d = leadFoe.pos.distanceTo(P.pos); _e.copy(leadFoe.pos).addScaledVector(leadFoe.vel, d / M.gun.speed); placePip(L, _e, d < 760); // where to shoot: solid once she is in range, lit when the sight is on it
     if (!L.hidden) { const q = project(_e); L.className = 'pip' + (d < M.gun.speed * 1.7 * .7 * PK.rng ? ' in' : '') + (Math.hypot(q.x - c.x, q.y - c.y) < 16 ? ' on' : ''); } } else $('lead').hidden = true;
   if (P.bombs > 0 && P.alive) { _e.copy(P.pos); _d.copy(P.vel); let ok = false; for (let i = 0; i < 90; i++) { _d.y -= 26 * .1; _d.multiplyScalar(1 - .012); _e.addScaledVector(_d, .1); if (_e.y <= Math.max(0, heightAt(_e.x, _e.z))) { ok = true; break; } } placePip($('bpip'), _e, ok); } else $('bpip').hidden = true;
-  const hp = Math.max(0, Math.ceil(P.hp)); hudT('hp-n', hp); $('hp').classList.toggle('crit', hp <= 35);
+  const hp = Math.max(0, Math.ceil(P.hp)); hudT('hp-n', hp); $('hp').classList.toggle('crit', hp <= 35); $('hp').classList.toggle('mid', hp > 35 && hp <= 65);
   if (hudW.get('pips') !== hp) { hudW.set('pips', hp); for (let i = 0; i < 10; i++) hpPips[i].className = i < Math.ceil(hp / 10) ? '' : 'off'; }
   hudT('spd', Math.round(P.speed * 2.237)); $('spd').classList.toggle('best', M.flight >= 2 && !P.gnd && P.alive && Math.abs(P.speed / (P.vc || 1) - 1) < .1); // green: she is at her best turning speed
-  hudT('alt', Math.max(0, Math.round(P.pos.y * 3.281 / 10) * 10));
+  { // height above what is under her, not above the sea: the number that matters near an island, with a bar that goes amber and then red close to the ground
+    const agl = Math.max(0, P.pos.y - Math.max(0, heightAt(P.pos.x, P.pos.z)) - (P.gnd ? 2.75 : 0)), air = P.alive && !P.gnd, red = air && agl < 45 && !P.ap && P.airT > 8, amb = air && !red && agl < 120;
+    hudT('alt', Math.round(agl * 3.281 / 10) * 10); hudS('agl-fill', 'width', (clamp(agl / 300, 0, 1) * 100).toFixed(0) + '%');
+    const ac2 = red ? 'r' : amb ? 'a' : ''; if (hudW.get('altc') !== ac2) { hudW.set('altc', ac2); $('altg').classList.toggle('lowA', ac2 === 'a'); $('altg').classList.toggle('lowB', ac2 === 'r'); } }
   hudS('heat-fill', 'width', (P.heat * 100).toFixed(0) + '%'); $('heat').classList.toggle('hot', P.hot); $('heat').classList.toggle('warm', !P.hot && P.heat > .75); $('gun-k').textContent = P.hot ? 'Guns cooling' : PM.gunN || M.gun.name;
   { const w = P.wep || 0; hudS('wep-fill', 'width', (w * 100).toFixed(0) + '%'); $('wep').classList.toggle('hot', !!P.wepHot); $('wep').classList.toggle('warm', !P.wepHot && w > .75); const k = P.wepHot ? 'Engine cooling' : 'BOOST'; if ($('wep-k').textContent !== tr(k)) $('wep-k').textContent = k; $('t-boost').classList.toggle('hot', !!P.wepHot); }
   hudT('rkt-n', P.rkt); $('a-rkt').classList.toggle('out', !P.rkt); hudT('bomb-n', P.bombs); $('a-bomb').classList.toggle('out', !P.bombs);
@@ -4257,16 +4347,19 @@ function drawMap() {
 const COACH = {
   0: [
     { k: ['Hold W to lift the nose and take off.', 'Slide your left thumb up to lift the nose and take off.'], inv: ['Hold S to lift the nose and take off.', 'Slide your left thumb down to lift the nose and take off.'], go: () => !P.gnd && P.airT > .6 },
+    { k: ['Skipper: Good, you are up. Let go of the keys: she flies level by herself. Press Esc any time to pause.', 'Skipper: Good, you are up. Lift your thumb: she flies level by herself. Tap II at the top right any time to pause.'], go: (c, dt) => { c.t = (c.t || 0) + dt; if (!input.x && !input.y) c.h = (c.h || 0) + dt; return clamp(Math.max((c.h || 0) / 2, c.t / 7), 0, 1); } },
     { k: ['Bank left and right with A and D.', 'Slide your thumb left and right to bank.'], go: c => { if (P.roll > .4) c.a = 1; if (P.roll < -.4) c.b = 1; return ((c.a | 0) + (c.b | 0)) / 2; } },
     { k: ['Climb with W, then dive with S.', 'Slide up to climb, then down to dive.'], inv: ['Climb with S, then dive with W.', 'Slide down to climb, then up to dive.'], go: c => { if (P.pitch > .2) c.a = 1; if (P.pitch < -.15) c.b = 1; return ((c.a | 0) + (c.b | 0)) / 2; } },
     { k: ['Hold Shift for emergency power. It overheats: watch the power bar.', 'Hold BOOST for emergency power. It overheats: watch the power bar.'], go: () => clamp((P.wep || 0) / .2, 0, 1) },
     { k: ['Follow the amber marker to the nearest target.', 'Follow the amber marker to the nearest target.'], go: c => { let d = 1e9; for (const o of objs) if (o.alive) d = Math.min(d, o.pos.distanceTo(P.pos)); if (c.d0 == null) c.d0 = d; return d < 1000 ? 1 : clamp((c.d0 - d) / Math.max(1, c.d0 - 1000), 0, .95); } },
+    { k: ['Who to shoot: a RED arrow is the enemy. AMBER diamonds are your targets. GREEN is home and friends: never shoot green.', 'Who to shoot: a RED arrow is the enemy. AMBER diamonds are your targets. GREEN is home and friends: never shoot green.'], go: (c, dt) => { c.t = (c.t || 0) + dt; return clamp(c.t / 6, 0, 1); } },
     { k: ['Dive on the target and hold Space to fire.', 'Dive on the target and hold FIRE.'], go: c => { if (c.h0 == null) c.h0 = hits; return clamp((hits - c.h0) / 6, 0, 1); } },
     { k: ['Fly low over a target and press B when the dashed ring is on it.', 'Fly low over a target and press BOMB when the dashed ring is on it.'], skip: () => P.bombs <= 0, go: c => { if (c.b0 == null) c.b0 = P.bombs; return P.bombs < c.b0 || phase === 'extract' ? 1 : 0; } },
     { k: ['Against aircraft, aim at the red ring ahead of them, not at the aircraft itself.', 'Against aircraft, aim at the red ring ahead of them, not at the aircraft itself.'], skip: () => !enemies.some(e => e.kind === 'fighter' && !e.falling && !e.dead), go: (c, dt) => { if (c.k0 == null) c.k0 = kills; if (kills > c.k0 || phase === 'extract' || !enemies.some(e => e.kind === 'fighter' && !e.falling && !e.dead)) return 1; if (leadFoe && input.fire) c.t = (c.t || 0) + dt; return clamp((c.t || 0) / 2.5, 0, .95); } },
     { k: ['Destroy the remaining targets. Bandits show red on the radar.', 'Destroy the remaining targets. Bandits show red on the radar.'], go: c => { if (c.n0 == null) c.n0 = Math.max(1, objs.filter(o => o.alive).length); return phase === 'extract' ? 1 : clamp(1 - objs.filter(o => o.alive).length / c.n0, 0, .95); } },
-    { k: ['Fly to the green marker and press G to lower the wheels.', 'Fly to the green marker and press GEAR to lower the wheels.'], go: () => (P.gear && P.autoUp) || P.gnd ? 1 : 0 },
-    { k: ['Keep her steady down the approach and touch down.', 'Keep her steady down the approach and touch down.'], go: () => (P.gnd >= 2 ? 1 : 0) }],
+    { k: ['Skipper: Job done. Follow the green arrow home and press G to lower the wheels.', 'Skipper: Job done. Follow the green arrow home and press GEAR to lower the wheels.'], go: () => (P.gear && P.autoUp) || P.gnd ? 1 : 0 },
+    { k: ['Line up behind the deck. The bar at the top tells you: too HIGH or LOW, come LEFT or RIGHT, and the height and speed to aim for.', 'Line up behind the deck. The bar at the top tells you: too HIGH or LOW, come LEFT or RIGHT, and the height and speed to aim for.'], go: (c, dt) => { if (P.gnd >= 2) return 1; if (P.ap) c.t = (c.t || 0) + dt; return clamp((c.t || 0) / 5, 0, 1); } },
+    { k: ['Keep her steady, under 155 MPH, and let her settle onto the deck.', 'Keep her steady, under 155 MPH: tap SLOW if she is fast, and let her settle onto the deck.'], go: () => (P.gnd >= 2 ? 1 : 0) }],
   1: [
     { k: ['Rockets: point at a gun battery and press F.', 'Rockets: point at a gun battery and press RKT.'], wait: () => !P.gnd && P.airT > 4, skip: () => P.rkt <= 0, go: c => { if (c.r0 == null) c.r0 = P.rkt; return clamp((c.r0 - P.rkt) / 2, 0, 1); } },
     { k: ['Hold X to throttle back: she turns tighter and slows for the approach.', 'Tap SLOW to throttle back: she turns tighter and slows for the approach.'], go: (c, dt) => { if (input.brake) c.t = (c.t || 0) + dt; return clamp((c.t || 0) / 1.2, 0, 1); } },
@@ -4653,7 +4746,8 @@ function kitNote() {
   $('o-load-n').textContent = bits.join(' ');
 }
 function board() { DUEL.on = false; if (DRILL.on) { DRILL.on = false; $('pips').hidden = false; if (DRILL.back >= 0 && DRILL.back !== mIdx) loadMission(DRILL.back); } if (isleWorld) { ISLE = false; loadMission(mIdx); } hush(); skyLeave(); state = 'menu'; reset(); fillBoard(); show('s-menu'); dailyLoad(); try { localStorage.setItem('windfall-at', '' + mIdx); } catch (e) {} }
-function startGame() { if (DUEL.on) return duelStart(); if (DRILL.on) return drillStart(); initAudio(); reset(); state = 'play'; show(null); canvas.focus(); try { renderer.compile(scene, camera); } catch (e) {} /* every material is compiled now, at take-off, not the first time it comes into view mid-fight */ radio(M.cs + ', cleared for take-off. ' + (PAD.carrier ? 'Deck is yours.' : 'Runway is yours.') + ' Ease the nose up at one hundred.'); skyJoin(); netStart(); }
+const wantLand = () => { try { const o = screen.orientation; if (touchMode && o && o.lock) { const r = o.lock('landscape'); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
+function startGame() { wantLand(); if (DUEL.on) return duelStart(); if (DRILL.on) return drillStart(); initAudio(); reset(); state = 'play'; show(null); canvas.focus(); try { renderer.compile(scene, camera); } catch (e) {} /* every material is compiled now, at take-off, not the first time it comes into view mid-fight */ radio(M.cs + ', cleared for take-off. ' + (PAD.carrier ? 'Deck is yours.' : 'Runway is yours.') + ' Ease the nose up at one hundred.'); skyJoin(); netStart(); }
 function pause() { if (state !== 'play') return; invSegs(); hush(); state = 'pause'; show('s-pause'); $('b-resume').focus(); }
 function resume() { if (state !== 'pause') return; initAudio(); state = 'play'; show(null); last = performance.now(); canvas.focus(); }
 /* deck practice: the last minute of a sortie on its own. Starts on the final approach, says what went wrong, and goes straight back to the same approach */
@@ -4882,7 +4976,7 @@ $('o-lang').innerHTML = LANGS.map((l, i) => '<label><input type="radio" name="la
 function setInv(v) { invertY = !!v; $('o-inv').checked = invertY; try { localStorage.setItem('windfall-inv', invertY ? '1' : '0'); } catch (er) {} invSegs(); if (!$('s-ctl').hidden) ctlRows(); }
 function invSegs() { for (const id of ['o-inv2', 'p-inv', 'c-inv']) { $(id).innerHTML = ['Normal', 'Inverted'].map((o, i) => '<label><input type="radio" name="' + id + '" value="' + i + '"' + (i === (invertY ? 1 : 0) ? ' checked' : '') + '><span>' + o + '</span></label>').join(''); $(id).querySelectorAll('input').forEach(el => { el.onchange = () => setInv(+el.value); }); } }
 function volSegs() { for (const id of ['o-vol', 'p-vol']) { $(id).innerHTML = ['Quiet', 'Medium', 'Full'].map((o, i) => '<label><input type="radio" name="' + id + '" value="' + i + '"' + (i === CAR.vol ? ' checked' : '') + '><span>' + o + '</span></label>').join(''); $(id).querySelectorAll('input').forEach(el => { el.onchange = () => { CAR.vol = +el.value; saveCar(); if (muted) setMuted(false); else if (master) master.gain.value = VOL[CAR.vol]; volSegs(); uiSnd(0); }; }); } }
-function sensSegs() { for (const id of ['o-sens', 'p-sens', 'c-sens']) { $(id).innerHTML = ['Gentle', 'Normal', 'Sharp'].map((o, i) => '<label><input type="radio" name="' + id + '" value="' + i + '"' + (i === CAR.sens ? ' checked' : '') + '><span>' + o + '</span></label>').join(''); $(id).querySelectorAll('input').forEach(el => { el.onchange = () => { CAR.sens = +el.value; saveCar(); sensSegs(); }; }); } }
+function sensSegs() { for (const id of ['o-sens', 'p-sens', 'c-sens']) { $(id).innerHTML = ['Gentle', 'Normal', 'Sharp'].map((o, i) => '<label><input type="radio" name="' + id + '" value="' + i + '"' + (i === CAR.sens ? ' checked' : '') + '><span>' + o + '</span></label>').join(''); $(id).querySelectorAll('input').forEach(el => { el.onchange = () => { CAR.sens = +el.value; CAR.sensSet = 1; saveCar(); sensSegs(); }; }); } }
 sensSegs(); volSegs();
 $('o-inv').onchange = e => setInv(e.target.checked);
 let startAt = 0;
@@ -4910,7 +5004,7 @@ addEventListener('pointerdown', () => initAudio(), true);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; fireMouse = rktMouse = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (ac) initAudio(); });
 addEventListener('pageshow', () => { if (ac) initAudio(); }); addEventListener('focus', () => { if (ac) initAudio(); }); addEventListener('touchend', () => { if (ac && ac.state !== 'running') initAudio(); }, true);
-addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touchMode) { touchMode = true; app.classList.add('touch'); $('touch').hidden = state !== 'play'; } }, true);
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !touchMode) { touchMode = true; app.classList.add('touch'); $('touch').hidden = state !== 'play'; if (!CAR.sensSet && !done.length && CAR.sens === 1) { CAR.sens = 0; saveCar(); sensSegs(); } } }, true); // a new pilot on a phone starts on Gentle; a thumb is rougher than a key
 canvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') {
     if (joyId === null && state === 'play') { joyId = e.pointerId; joyOX = e.clientX; joyOY = e.clientY; joyX = joyY = 0; const s = $('t-stick'); s.hidden = false; s.style.transform = 'translate(' + joyOX + 'px,' + joyOY + 'px)'; $('t-knob').style.transform = ''; }
@@ -4930,6 +5024,9 @@ function holdBtn(el, set) {
 }
 holdBtn($('t-fire'), v => fireTouch = v); holdBtn($('t-boost'), v => boostTouch = v); holdBtn($('t-rkt'), v => rktTouch = v); holdBtn($('t-bomb'), v => bombTouch = v);
 $('t-gear').addEventListener('pointerdown', e => { e.preventDefault(); toggleGear(); });
+let invAsked = false, invqT = 0; // asked once a session: did the nose go the wrong way on the take-off run?
+$('invq-y').addEventListener('pointerdown', e => { e.preventDefault(); setInv(!invertY); $('invq').hidden = true; feed(invertY ? 'Pitch inverted' : 'Pitch normal'); });
+$('invq-n').addEventListener('pointerdown', e => { e.preventDefault(); $('invq').hidden = true; });
 function setSlow(v, say) { if (slowTouch === v) return; slowTouch = v; $('t-slow').classList.toggle('down', v); if (say) feed(v ? 'Throttle closed' : 'Throttle open'); } // the touch throttle: tap to close it, tap again to open
 $('t-slow').addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play' && P.alive && !P.gnd) setSlow(!slowTouch, true); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -4986,7 +5083,7 @@ function draw() {
 /* ------------------------------------------------------------------ loop */
 function resize() { W = app.clientWidth || 1; H = app.clientHeight || 1; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); if (POST.rt) postSize(); }
 addEventListener('resize', resize); resize();
-let last = performance.now(), clock = 0;
+let last = performance.now(), clock = 0, flyWas = false;
 let RS = 1, resCap = 1, fpsN = 0, fpsT = 0, fpsNow = 60, slowN = 0, fastN = 0, sinceUp = 99;
 const applyRes = () => { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CAR.q ? 2 : 1) * RS); resize(); };
 function tune() {
@@ -5000,6 +5097,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; if (CINE.hold) return; // a recorder is stepping the game frame by frame
   tick(dt, now); shadowSet(); shadowTick(); draw();
+  { const fl = state === 'play' || state === 'pause'; if (fl !== flyWas) { flyWas = fl; app.classList.toggle('flying', fl); } if (state === 'play' && touchMode && H > W * 1.1 && !DUEL.on) pause(); } // a phone turned upright: stop, and ask for it sideways
   if (state === 'play' && raw < .5) { fpsN++; fpsT += raw; if (fpsT >= 1) { fpsNow = fpsN / fpsT; fpsN = fpsT = 0; tune(); } }
 }
 function tick(dt, now) {
