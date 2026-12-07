@@ -122,6 +122,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--sight); out
 .mk span { position: absolute; left: 18px; top: 2px; font: 500 12px/1 var(--f-hud); letter-spacing: .04em; color: var(--hud); }
 .mk.e span { left: -22px; top: 15px; width: 44px; text-align: center; color: var(--threat); }
 .mk.edge i { left: -6px; top: -6px; width: 12px; height: 12px; }
+.mk.e i { border-width: 2.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.6); } /* bandits: a bolder box with a dark edge, so it holds on bright sky and blurry Low graphics */
+.mk.e b, .mk.e span { text-shadow: 0 0 3px #000, 0 1px 1px #000; }
 .mk.e.edge i { background: var(--threat); } .mk.o.edge i { background: var(--sight); } .mk.h.edge i { background: var(--go); }
 .mk.edge b, .mk.edge span { display: none; }
 .mk.e.near.edge i { left: -9px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); animation: nearP .5s ease-in-out infinite alternate; } @keyframes nearP { to { box-shadow: 0 0 0 5px rgba(255, 90, 68, .35); } }
@@ -2504,8 +2506,15 @@ function armPlane(g, rockets, bombs) {
   for (let i = 0; i < rockets; i++) { const s = i % 2 ? -1 : 1, k = Math.floor(i / 2), r = new T.Group(); const b = cyl(.085, .085, 1.6, steel, 0, 0, 0, 8); b.rotation.x = Math.PI / 2; r.add(b); const t = mesh(new T.ConeGeometry(.13, .5, 8).rotateX(-Math.PI / 2), olive, 0, 0, -1.0); r.add(t); r.position.set(s * (2.3 + k * .62), -.72 + (2.3 + k * .62) * .075, -1.5); g.add(r); g.userData.rkt.push(r); }
   for (let i = 0; i < bombs; i++) { const s = i % 2 ? -1 : 1, k = Math.floor(i / 2), b = new T.Group(); const body = mesh(new T.SphereGeometry(.3, 10, 8), olive); body.scale.z = 3; b.add(body); b.add(box(.5, .03, .4, steel, 0, 0, .85)); b.add(box(.03, .5, .4, steel, 0, 0, .85)); b.position.set(s * (.95 + k * .7), -1.05, -1.3); realBomb(b); g.add(b); g.userData.bombs.push(b); }
 }
-const FOEGLOW = new T.SpriteMaterial({ map: glowTex, color: 0xff2a1a, transparent: true, opacity: .42, depthWrite: false, fog: false, blending: T.AdditiveBlending });
-function buildFoe() { const g = new T.Group(), w = buildWarbird(M.foe.skin); w.rotation.y = Math.PI; g.add(w); g.userData = w.userData; g.scale.setScalar(1.15); const h = new T.Sprite(FOEGLOW); h.scale.setScalar(8); g.add(h); return g; }
+const FOEGLOW = new T.SpriteMaterial({ map: canvasTex(64, (g, s) => { // a crisp red blip with a dark rim: reads on sky, sea and at Low resolution, where a far airframe is a few grey pixels
+  const c = s / 2; g.fillStyle = 'rgba(20,8,6,.85)'; g.beginPath(); g.arc(c, c, c * .96, 0, 7); g.fill(); g.fillStyle = '#ff3a26'; g.beginPath(); g.arc(c, c, c * .74, 0, 7); g.fill(); g.fillStyle = 'rgba(255,210,190,.9)'; g.beginPath(); g.arc(c, c, c * .24, 0, 7); g.fill(); }),
+  transparent: true, depthWrite: false, fog: false, toneMapped: false });
+function foeDots() { // the blip keeps a fixed size on screen and goes once the aircraft itself is big enough to read
+  const f = H / (2 * Math.tan(camera.fov * Math.PI / 360)), px = touchMode ? 12 : 10;
+  for (const e of enemies) { const m = e.mesh, h = m && m.userData.dot; if (!h) continue; const d = Math.max(1, camera.position.distanceTo(m.position)), span = 13 * m.scale.x / d * f;
+    h.visible = !e.falling && !e.dead && span < (CAR.lo ? 30 : 22); if (h.visible) h.scale.setScalar(px * d / f / m.scale.x); }
+}
+function buildFoe() { const g = new T.Group(), w = buildWarbird(M.foe.skin); w.rotation.y = Math.PI; g.add(w); g.userData = w.userData; g.scale.setScalar(1.15); const h = new T.Sprite(FOEGLOW); h.scale.setScalar(8); h.renderOrder = 2; g.add(h); g.userData.dot = h; return g; }
 
 /* ------------------------------------------------------------------ objectives */
 function buildObjective(t) {
@@ -3620,18 +3629,19 @@ function updateRaid(dt) { // after the first target falls, bombers go for the ho
 }
 const rc = $('radar').getContext('2d');
 function drawRadar() {
-  const S = 248, c = S / 2, R = 1800, k = (c - 14) / R, cs = Math.cos(P.yaw), sn = Math.sin(P.yaw);
+  const S = 248, c = S / 2, R = DUEL.on ? 1800 : 2800, k = (c - 14) / R, cs = Math.cos(P.yaw), sn = Math.sin(P.yaw);
   rc.clearRect(0, 0, S, S); rc.fillStyle = 'rgba(12,18,16,.6)'; rc.beginPath(); rc.arc(c, c, c - 2, 0, 7); rc.fill();
   rc.strokeStyle = 'rgba(243,238,222,.3)'; rc.lineWidth = 2; for (const r of [c - 2, (c - 14) / 2]) { rc.beginPath(); rc.arc(c, c, r, 0, 7); rc.stroke(); }
   rc.beginPath(); rc.moveTo(c, 8); rc.lineTo(c, S - 8); rc.moveTo(8, c); rc.lineTo(S - 8, c); rc.stroke();
-  const dot = (p, colr, sz, sq) => {
-    const dx = p.x - P.pos.x, dz = p.z - P.pos.z; let x = (dx * cs - dz * sn) * k, y = (dx * sn + dz * cs) * k; const m = Math.hypot(x, y), lim = c - 14; if (m > lim) { x *= lim / m; y *= lim / m; sz *= .7; }
+  const dot = (p, colr, sz, sq, rim) => {
+    const dx = p.x - P.pos.x, dz = p.z - P.pos.z; let x = (dx * cs - dz * sn) * k, y = (dx * sn + dz * cs) * k; const m = Math.hypot(x, y), lim = c - 14; if (m > lim) { x *= lim / m; y *= lim / m; if (!rim) sz *= .7; }
+    if (rim) { rc.fillStyle = 'rgba(0,0,0,.7)'; rc.beginPath(); rc.arc(c + x, c + y, sz + 2.5, 0, 7); rc.fill(); }
     rc.fillStyle = colr; if (sq) { rc.save(); rc.translate(c + x, c + y); rc.rotate(.785); rc.fillRect(-sz, -sz, sz * 2, sz * 2); rc.restore(); } else { rc.beginPath(); rc.arc(c + x, c + y, sz, 0, 7); rc.fill(); }
   };
   for (const k2 of gtanks) if (k2.foe && k2.alive && k2.S.near < 1900) dot(k2.aim, 'rgba(255,90,68,.75)', 3);
   for (const S2 of SITES) if (S2.camp && S2.campLeft > 0 && S2.near < 1900) dot(S2.campV, 'rgba(255,90,68,.8)', 4, true);
   if (phase === 'extract') { dot(PADV, '#9fe0a0', 8, true); if (!P.ap && !P.gnd) dot(gateMark.aim, '#9fe0a0', 4); } else for (const o of objs) if (o.alive) dot(o.aim, '#ffc86a', 7, true);
-  for (const e of enemies) if (!e.falling && !e.dead) dot(e.aim || e.pos, '#ff5a44', e.kind === 'bomber' ? 8 : 5);
+  for (const e of enemies) if (!e.falling && !e.dead) dot(e.aim || e.pos, '#ff5a44', e.kind === 'bomber' ? 9 : 6.5, false, true); // bandits: bigger, rimmed, never shrunk at the edge
   { const blind = isleBlind(); for (const p of NET.peers.values()) if (p.alive) { const foe = DUEL.on && p.team !== undefined && p.team !== DUEL.team; if (!(foe && blind)) dot(p.pos, foe ? '#ff5a44' : '#9fe0a0', 5.5); }
     for (const t of DUEL.tg) if (t.hp > 0) dot(t.aim, t.team === DUEL.team ? '#9fe0a0' : '#ffc86a', 5, true);
     if (blind) { rc.fillStyle = '#ff8a6a'; rc.font = '700 22px sans-serif'; rc.textAlign = 'center'; rc.fillText(tr('NO RADAR'), c, S - 34); } }
@@ -3662,7 +3672,7 @@ function crash(why) {
 function pickTarget() {
   let best = null, bd = M.assist ? (DUEL.on ? M.assist : 1 - (1 - M.assist) * (CAR.diff === 0 ? 2.2 : 1) * (done.includes(mIdx) ? 1 : 1.6)) : 2; leadFoe = null; let ld = .9; if (perk('sight')) { if (bd < 2) bd = 1 - (1 - bd) * 1.7; ld = .82; } // the gyro sight holds the lead from farther off the nose
   if (touchMode && bd < 2) bd = 1 - (1 - bd) * 1.3; const bd0 = bd, prev = target; let pd = -2;
-  const test = (t, foe) => { _a.copy(t.aim || t.pos).sub(P.pos); const d = _a.length(); if (d > 780 || d < 20) return; const dot = _a.multiplyScalar(1 / d).dot(P.fwd); if (t === prev) pd = dot; if (dot > bd) { bd = dot; best = t; } if (foe && dot > ld) { ld = dot; leadFoe = t; } };
+  const test = (t, foe) => { _a.copy(t.aim || t.pos).sub(P.pos); const d = _a.length(); if (d > (DUEL.on ? 780 : 950) || d < 20) return; const dot = _a.multiplyScalar(1 / d).dot(P.fwd); if (t === prev) pd = dot; if (dot > bd) { bd = dot; best = t; } if (foe && dot > ld) { ld = dot; leadFoe = t; } };
   for (const e of enemies) if (!e.falling) test(e, e.kind !== 'boat'); for (const o of objs) if (o.alive) test(o);
   if (DUEL.on) for (const q of NET.peers.values()) if (q.alive && q.team !== DUEL.team) test(q, true);
   for (const k of gtanks) if (k.foe && k.alive && k.S.near < 1900) test(k);
@@ -3761,7 +3771,7 @@ function updatePlayer(dt) {
     P.fireCd = G.cd; P.gun = -P.gun; P.heat += G.heat * (1 - .08 * CAR.up.gun) * PK.heat * (DUEL.on ? 1 : .7); shots++;
     _b.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); _c.copy(P.pos).addScaledVector(_b, fl === 4 ? 0 : P.gun * 3.2).addScaledVector(P.fwd, fl === 4 ? 8 : 4);
     if (target) { const tp = target.aim || target.pos, d = tp.distanceTo(_c); _a.copy(tp).addScaledVector(target.vel, d / G.speed).sub(_c).normalize(); } else _a.copy(P.fwd);
-    spawnBullet(_c, _a, G.speed, true, G.dmg * (1 + .12 * CAR.up.gun) * gunK() * PK.gun * (ammoNow() === 2 ? 1.15 : 1), 1.7 * PK.rng * (perk('rng') || 1), false, G.size * (PM.gunN ? 1.15 : 1) * 1.2, false, (perk('gnd') || 1) * (ammoNow() === 1 ? 1.2 : ammoNow() === 2 ? 1 / 1.15 : 1), ammoNow() === 2); spawnFx(_c, 3.1 * G.size, 'flash'); if ((shots & 3) === 0) spawnFx(_c, 1.4 * G.size, 'spark'); sfxGun(G.size > 1.5, P.heat); shake = Math.max(shake, .05 * G.size);
+    spawnBullet(_c, _a, G.speed, true, G.dmg * (1 + .12 * CAR.up.gun) * gunK() * PK.gun * (ammoNow() === 2 ? 1.15 : 1), (DUEL.on ? 1.7 : 2) * PK.rng * (perk('rng') || 1), false, G.size * (PM.gunN ? 1.15 : 1) * 1.2, false, (perk('gnd') || 1) * (ammoNow() === 1 ? 1.2 : ammoNow() === 2 ? 1 / 1.15 : 1), ammoNow() === 2); spawnFx(_c, 3.1 * G.size, 'flash'); if ((shots & 3) === 0) spawnFx(_c, 1.4 * G.size, 'spark'); sfxGun(G.size > 1.5, P.heat); shake = Math.max(shake, .05 * G.size);
     if (P.heat >= 1) { P.hot = true; P.heat = 1; warn('Guns overheated'); burst(2200, 'bandpass', .22, .3); burst(5200, 'highpass', .9, .1); }
   } else if (!input.fire || P.hot) { P.heat = Math.max(0, P.heat - (DUEL.on ? .34 : .42) * PK.gcool * dt); if (P.hot && P.heat < (DUEL.on ? .35 : .5)) P.hot = false; }
   if (input.rkt && P.rkt > 0 && P.ordCd <= 0) { P.ordCd = .28; launch(false); }
@@ -3942,7 +3952,7 @@ function updateHud(dt) {
     if (nt) { const p = project(nt.aim); if (p.edge) { show = true; const ang = Math.atan2(p.y - H / 2, p.x - W / 2), R = Math.min(W, H) * .21; nv.style.transform = 'translate(' + (W / 2 + Math.cos(ang) * R).toFixed(1) + 'px,' + (H / 2 + Math.sin(ang) * R).toFixed(1) + 'px)'; nv.firstChild.style.transform = 'rotate(' + (ang * 180 / Math.PI).toFixed(1) + 'deg)'; const h = phase === 'extract'; hudT('nav-t', (h ? (PAD.carrier ? 'CARRIER' : 'AIRSTRIP') : 'TARGET') + ' · ' + range(nt.aim.distanceTo(P.pos))); if (nv.className !== 'nav' + (h ? ' h' : '')) nv.className = 'nav' + (h ? ' h' : ''); } }
     if (nv.hidden === show) nv.hidden = !show; }
   if (invqT > 0) { invqT -= dt; if (invqT <= 0 || (!P.gnd && P.airT > 6) || !P.alive) { invqT = 0; $('invq').hidden = true; } }
-  updateTarget(); if (!MOBILE || (radarN++ & 1) === 0) drawRadar(); drawMap(); // a phone redraws the radar at half the frame rate
+  updateTarget(); foeDots(); if (!MOBILE || (radarN++ & 1) === 0) drawRadar(); drawMap(); // a phone redraws the radar at half the frame rate
   let lso = '';
   if (P.alive && P.gnd === 1) lso = P.rollT < 1.8 ? 'STAND BY' : P.speed < VR ? 'TAKE-OFF RUN · FLYING SPEED ' + Math.round(VR * 2.237) : '<i>RAISE THE NOSE</i>';
   else if (P.alive && !P.gnd && (phase === 'extract' || ISLE) && P.ap) { const a = P.ap, dh = a.h - Math.max(0, a.d) * .08; if (!P.gear && a.d > -40 && a.d < 900 && a.h < 160 && Math.abs(a.l) < 200) call('gear', 'Your wheels are still up! Lower them now.', 9); lso = (P.gear ? '<i>WHEELS DOWN</i>' : '<b class="blink">WHEELS UP · ' + (touchMode ? 'GEAR' : 'G') + '</b>') + ' · ' + (dh > 16 ? '<b>HIGH</b>' : dh < -8 ? '<b>LOW</b>' : '<i>ON SLOPE</i>') + ' · ' + (a.l > 10 ? '<b>COME LEFT</b>' : a.l < -10 ? '<b>COME RIGHT</b>' : '<i>LINED UP</i>') + ' · ' + (P.speed > 70 ? '<b>FAST' + (touchMode && !input.brake ? ' · CUT THE THROTTLE' : '') + '</b>' : '<i>SPEED OK</i>') + '<br><i>HEIGHT ' + Math.round(Math.max(0, a.h) * .3281) * 10 + ' / ' + Math.round(Math.max(0, a.d) * .08 * .3281) * 10 + ' FT · SPEED ' + Math.round(P.speed * 2.237 / 5) * 5 + ' / 155 MPH</i>'; }
@@ -3954,8 +3964,8 @@ function updateHud(dt) {
   cr.style.transform = 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px)'; hitMarkT -= dt;
   killMarkT -= dt; cr.className = 'cross' + (killMarkT > 0 ? ' kill' : hitMarkT > 0 ? ' hit' : target ? ' lock' : '');
   // lead ring (manual gunnery) and bomb pipper
-  if (leadFoe && P.alive && !P.gnd) { const L = $('lead'), d = leadFoe.pos.distanceTo(P.pos); _e.copy(leadFoe.pos).addScaledVector(leadFoe.vel, d / M.gun.speed); placePip(L, _e, d < 760); // where to shoot: solid once she is in range, lit when the sight is on it
-    if (!L.hidden) { const q = project(_e); L.className = 'pip' + (d < M.gun.speed * 1.7 * .7 * PK.rng ? ' in' : '') + (Math.hypot(q.x - c.x, q.y - c.y) < 16 ? ' on' : ''); } } else $('lead').hidden = true;
+  if (leadFoe && P.alive && !P.gnd) { const L = $('lead'), d = leadFoe.pos.distanceTo(P.pos); _e.copy(leadFoe.pos).addScaledVector(leadFoe.vel, d / M.gun.speed); placePip(L, _e, d < (DUEL.on ? 760 : 930)); // where to shoot: solid once she is in range, lit when the sight is on it
+    if (!L.hidden) { const q = project(_e); L.className = 'pip' + (d < M.gun.speed * (DUEL.on ? 1.7 : 2) * .7 * PK.rng ? ' in' : '') + (Math.hypot(q.x - c.x, q.y - c.y) < 16 ? ' on' : ''); } } else $('lead').hidden = true;
   if (P.bombs > 0 && P.alive) { _e.copy(P.pos); _d.copy(P.vel); let ok = false; for (let i = 0; i < 90; i++) { _d.y -= 26 * .1; _d.multiplyScalar(1 - .012); _e.addScaledVector(_d, .1); if (_e.y <= Math.max(0, heightAt(_e.x, _e.z))) { ok = true; break; } } placePip($('bpip'), _e, ok); } else $('bpip').hidden = true;
   const hp = Math.max(0, Math.ceil(P.hp)); hudT('hp-n', hp); $('hp').classList.toggle('crit', hp <= 35); $('hp').classList.toggle('mid', hp > 35 && hp <= 65);
   if (hudW.get('pips') !== hp) { hudW.set('pips', hp); for (let i = 0; i < 10; i++) hpPips[i].className = i < Math.ceil(hp / 10) ? '' : 'off'; }
