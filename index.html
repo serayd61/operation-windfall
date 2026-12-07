@@ -1934,9 +1934,9 @@ const propTex = canvasTex(128, (g, s) => { const c = s / 2; let gr = g.createRad
 
 /* the land: lit per pixel so that small relief, rock strata, wet sand and drifting cloud shadows can be drawn without more triangles */
 const TERM = new T.ShaderMaterial({ vertexColors: true, fog: false,
-  uniforms: { sd: U.sd, fogC: U.fogC, fogN: U.fogN, fogF: U.fogF, tm: U.tm, nz: U.nz, grain: { value: null }, hs: { value: hemi.color }, hg: { value: hemi.groundColor }, sl: { value: sunLight.color }, hi: { value: 1 }, si: { value: 1 } },
+  uniforms: { sd: U.sd, fogC: U.fogC, fogN: U.fogN, fogF: U.fogF, tm: U.tm, nz: U.nz, grain: { value: null }, det: { value: null }, hasDet: { value: 0 }, hs: { value: hemi.color }, hg: { value: hemi.groundColor }, sl: { value: sunLight.color }, hi: { value: 1 }, si: { value: 1 } },
   vertexShader: 'varying vec3 vW; varying vec3 vN; varying vec3 vC; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normal; vC = color; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform vec3 sd; uniform vec3 fogC; uniform vec3 hs; uniform vec3 hg; uniform vec3 sl; uniform float fogN; uniform float fogF; uniform float tm; uniform float hi; uniform float si; uniform sampler2D grain; uniform sampler2D nz; varying vec3 vW; varying vec3 vN; varying vec3 vC;
+  fragmentShader: `uniform vec3 sd; uniform vec3 fogC; uniform vec3 hs; uniform vec3 hg; uniform vec3 sl; uniform float fogN; uniform float fogF; uniform float tm; uniform float hi; uniform float si; uniform sampler2D grain; uniform sampler2D det; uniform float hasDet; uniform sampler2D nz; varying vec3 vW; varying vec3 vN; varying vec3 vC;
     void main(){
       vec3 n0 = normalize(vN); float dist = length(cameraPosition - vW), nearK = 1.0 - smoothstep(250.0, 1500.0, dist), midK = 1.0 - smoothstep(2200.0, 6500.0, dist), land = smoothstep(0.5, 3.5, vW.y);
       vec2 u1 = vW.xz * 0.011, u2 = vW.xz * 0.0017; const float e = 0.0117;
@@ -1944,6 +1944,9 @@ const TERM = new T.ShaderMaterial({ vertexColors: true, fog: false,
       vec2 b = (vec2(texture2D(nz, u1 + vec2(e, 0.0)).r, texture2D(nz, u1 + vec2(0.0, e)).r) - a1) * 2.4 * nearK + (vec2(texture2D(nz, u2 + vec2(e, 0.0)).r, texture2D(nz, u2 + vec2(0.0, e)).r) - a2) * 3.4 * midK;
       vec3 n = normalize(n0 + vec3(-b.x, 0.0, -b.y) * land); float slope = 1.0 - n0.y;
       vec3 c = vC * mix(1.0, texture2D(grain, vW.xz / 84.4).r * 1.14, 0.3 + 0.7 * nearK) * (0.84 + 0.34 * a2 * midK + 0.16 * (a1 - 0.5) * nearK);
+      if (hasDet > 0.5) { // painted ground cover: tree crowns on the dark woods, tufts and stones on the open grass, seen from far up
+        vec3 dt = texture2D(det, vW.xz / 230.0).rgb; float veg = smoothstep(0.005, 0.06, vC.g - max(vC.r, vC.b)) * land, lum = dot(vC, vec3(0.3, 0.59, 0.11));
+        float dk = mix(dt.g, dt.r, smoothstep(0.36, 0.22, lum)); c *= mix(1.0, 0.5 + dk, veg * (0.5 + 0.5 * midK) * 0.9); }
       c *= mix(1.0, 0.74 + 0.56 * texture2D(nz, vec2(vW.y * 0.045, (vW.x + vW.z) * 0.0021)).r, smoothstep(0.14, 0.38, slope) * land); // strata on the steep faces
       c = mix(c, c * vec3(0.6, 0.65, 0.7), smoothstep(1.6, -0.2, vW.y)); // wet sand at the waterline
       float cs = smoothstep(0.5, 0.68, texture2D(nz, vW.xz * 0.00022 + tm * vec2(0.0021, 0.0013)).r);
@@ -1955,6 +1958,7 @@ const TERM = new T.ShaderMaterial({ vertexColors: true, fog: false,
       #include <encodings_fragment>
     }` });
 TERM.userData.keep = true;
+new T.TextureLoader().load('img/fx/' + (CAR.lo ? 'ground-lo' : 'ground') + '.webp', t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; TERM.uniforms.det.value = t; TERM.uniforms.hasDet.value = 1; });
 /* ------------------------------------------------------------------ world (rebuilt per mission) */
 let world = null, hmapTex = null;
 function buildTerrain(L) {
