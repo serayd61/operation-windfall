@@ -2559,21 +2559,33 @@ function inObj(o, p, m) { const dx = p.x - o.pos.x, dz = p.z - o.pos.z, c = Math
 /* ------------------------------------------------------------------ pools */
 const bullets = []; let tracerSet = () => {};
 (function () {
-  const geo = new T.BoxGeometry(.3, .3, 17);
-  const mf = new T.MeshBasicMaterial({ color: 0xfff4b8, fog: false, blending: T.AdditiveBlending, depthWrite: false }), me = new T.MeshBasicMaterial({ color: 0xff7040, fog: false, blending: T.AdditiveBlending, depthWrite: false }), mp = new T.MeshBasicMaterial({ color: 0xfff4b8, fog: false, blending: T.AdditiveBlending, depthWrite: false });
+  /* a tracer is two crossed glowing ribbons: a white-hot head, a tail that fades out, soft sides. updateBullets widens it with distance so a burst still reads
+     as a line of light at a few hundred metres instead of a sub-pixel speck */
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute([-.5, 0, -.5, .5, 0, -.5, .5, 0, .5, -.5, 0, .5, 0, -.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5], 3));
+  geo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2)); geo.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+  const tc = document.createElement('canvas'); tc.width = 16; tc.height = 64; { const x = tc.getContext('2d'), im = x.createImageData(16, 64);
+    for (let j = 0; j < 64; j++) for (let i = 0; i < 16; i++) { const u = Math.abs(i - 7.5) / 8, v = j / 63, a = Math.exp(-u * u * 7) * Math.pow(v, 1.6) * (v > .93 ? 1 - (v - .93) * 6 : 1), w = Math.min(1, Math.exp(-u * u * 30) * v * v * 1.4), o = (63 - j) * 64 + i * 4; im.data[o] = 255 * Math.min(1, a + w); im.data[o + 1] = 255 * Math.min(1, a * .92 + w); im.data[o + 2] = 255 * Math.min(1, a * .8 + w); im.data[o + 3] = 255; }
+    x.putImageData(im, 0, 0); }
+  const tTex = new T.CanvasTexture(tc); tTex.minFilter = T.LinearFilter; tTex.generateMipmaps = false;
+  const tm = c => new T.MeshBasicMaterial({ color: c, map: tTex, fog: false, blending: T.AdditiveBlending, depthWrite: false, transparent: true, side: T.DoubleSide });
+  const mf = tm(0xfff4b8), me = tm(0xff7040), mp = tm(0xfff4b8);
   tracerSet = () => { mp.color.setHex((TRACERS[CAR.tr] || TRACERS[0]).c); }; tracerSet();
-  for (let i = 0; i < 260; i++) { const m = new T.Mesh(geo, mf); m.visible = false; scene.add(m); bullets.push({ m, mf, me, mp, on: false, vel: new V3(), life: 0, friendly: true, dmg: 0, flak: false }); }
+  for (let i = 0; i < 260; i++) { const m = new T.Mesh(geo, mf); m.visible = false; scene.add(m); m.frustumCulled = false; bullets.push({ m, mf, me, mp, on: false, vel: new V3(), life: 0, friendly: true, dmg: 0, flak: false, s: 1 }); }
 })();
 const _a = new V3(), _b = new V3(), _c = new V3(), _d = new V3(), _e = new V3();
+function tracerSize(b) { // about two pixels wide however far away, and longer with distance; the player's own rounds a touch bolder
+  const d = b.m.position.distanceTo(camera.position), k = b.friendly && !b.wing ? 1.25 : 1, w = Math.max(.5 * b.s * k, d * .0058 * k * (CAR.lo ? 1.3 : 1));
+  b.m.scale.set(w, w, Math.max(19 * b.s, d * .045));
+}
 function spawnBullet(pos, dir, speed, friendly, dmg, life, flak, size, wing, gk, inc) {
   for (const b of bullets) if (!b.on) {
     b.on = true; b.near = false; b.wing = !!wing; b.friendly = friendly; b.dmg = dmg; b.gk = gk || 1; b.inc = !!inc; b.life = life; b.flak = !!flak; b.vel.copy(dir).multiplyScalar(speed);
-    b.m.material = friendly ? (wing ? b.mf : b.mp) : b.me; b.m.position.copy(pos); b.m.lookAt(_d.copy(pos).add(dir)); b.m.visible = true; b.m.scale.setScalar(size || (flak ? .7 : 1.05)); return;
+    b.m.material = friendly ? (wing ? b.mf : b.mp) : b.me; b.m.position.copy(pos); b.m.lookAt(_d.copy(pos).add(dir)); b.m.visible = true; b.s = size || (flak ? .7 : 1.05); tracerSize(b); return;
   }
 }
 // one instanced, depth-sorted draw call for every puff, flame and spark. c -> e colour over the life, d seconds, r rise, o opacity,
 // a additive (2 = a fireball that cools into smoke), g growth, w wind, dr drag, gv gravity, glow = a soft dot instead of a billow
-const FX = { flash: { c: '#ffd890', e: '#ff8a30', d: .3, o: .9, a: 1, g: 1.1, glow: 1 }, fire: { c: '#ffb040', e: '#d83a08', d: .9, r: 6, o: .95, a: .75, g: 1.4 },
+const FX = { flash: { c: '#ffd890', e: '#ff8a30', d: .3, o: .9, a: 1, g: 1.1, glow: 1 }, mflash: { c: '#fff1c0', e: '#ff9a30', d: .07, o: 1, a: 1, g: 1.6, glow: 1 }, fire: { c: '#ffb040', e: '#d83a08', d: .9, r: 6, o: .95, a: .75, g: 1.4 },
   ball: { c: '#ff9a28', e: '#231f1d', d: 2.6, r: 5, o: .97, a: 2, g: 1.05, dr: 2.6 }, smoke: { c: '#3b3632', e: '#1c1a19', d: 3.2, r: 12, o: .75, g: 1.9, dr: 1.6 },
   flak: { c: '#141312', e: '#2a2826', d: 2.4, r: 3, o: .85, g: 1.3, dr: 2 }, trail: { c: '#2c2826', e: '#4a4541', d: 1.5, r: 5, o: .55, g: 1.8 }, rtrail: { c: '#e2ded6', e: '#b8b4ac', d: 1.1, r: 2, o: .5, g: 2.2 },
   splash: { c: '#f4f8f8', e: '#cfe0e2', d: 1.9, r: 0, o: .92, g: 1.3, dr: 1.1, gv: 17 }, mist: { c: '#eef4f4', d: 1.6, r: 1, o: .4, g: 2.4, dr: 2.2 },
@@ -3771,7 +3783,7 @@ function updatePlayer(dt) {
     P.fireCd = G.cd; P.gun = -P.gun; P.heat += G.heat * (1 - .08 * CAR.up.gun) * PK.heat * (DUEL.on ? 1 : .7); shots++;
     _b.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)); _c.copy(P.pos).addScaledVector(_b, fl === 4 ? 0 : P.gun * 3.2).addScaledVector(P.fwd, fl === 4 ? 8 : 4);
     if (target) { const tp = target.aim || target.pos, d = tp.distanceTo(_c); _a.copy(tp).addScaledVector(target.vel, d / G.speed).sub(_c).normalize(); } else _a.copy(P.fwd);
-    spawnBullet(_c, _a, G.speed, true, G.dmg * (1 + .12 * CAR.up.gun) * gunK() * PK.gun * (ammoNow() === 2 ? 1.15 : 1), (DUEL.on ? 1.7 : 2) * PK.rng * (perk('rng') || 1), false, G.size * (PM.gunN ? 1.15 : 1) * 1.2, false, (perk('gnd') || 1) * (ammoNow() === 1 ? 1.2 : ammoNow() === 2 ? 1 / 1.15 : 1), ammoNow() === 2); spawnFx(_c, 3.1 * G.size, 'flash'); if ((shots & 3) === 0) spawnFx(_c, 1.4 * G.size, 'spark'); sfxGun(G.size > 1.5, P.heat); shake = Math.max(shake, .05 * G.size);
+    spawnBullet(_c, _a, G.speed, true, G.dmg * (1 + .12 * CAR.up.gun) * gunK() * PK.gun * (ammoNow() === 2 ? 1.15 : 1), (DUEL.on ? 1.7 : 2) * PK.rng * (perk('rng') || 1), false, G.size * (PM.gunN ? 1.15 : 1) * 1.2, false, (perk('gnd') || 1) * (ammoNow() === 1 ? 1.2 : ammoNow() === 2 ? 1 / 1.15 : 1), ammoNow() === 2); spawnFx(_c, 3.1 * G.size, 'flash'); spawnFx(_c.addScaledVector(P.fwd, 1.6), 1.7 * G.size, 'mflash'); if ((shots & 3) === 0) spawnFx(_c, 1.4 * G.size, 'spark'); sfxGun(G.size > 1.5, P.heat); shake = Math.max(shake, .05 * G.size);
     if (P.heat >= 1) { P.hot = true; P.heat = 1; warn('Guns overheated'); burst(2200, 'bandpass', .22, .3); burst(5200, 'highpass', .9, .1); }
   } else if (!input.fire || P.hot) { P.heat = Math.max(0, P.heat - (DUEL.on ? .34 : .42) * PK.gcool * dt); if (P.hot && P.heat < (DUEL.on ? .35 : .5)) P.hot = false; }
   if (input.rkt && P.rkt > 0 && P.ordCd <= 0) { P.ordCd = .28; launch(false); }
@@ -3788,13 +3800,13 @@ function updateBullets(dt) {
     } else if (p.y < 0) { off = true; if (b.friendly) spawnFx(p, 7, 'splash'); }
     else if (p.y < 210) { const gh = heightAt(p.x, p.z); if (gh > p.y) { off = true; if (b.friendly) { spawnFx(p, 5, 'trail'); if (LAND.on && !b.wing && landGun(p, b.dmg * b.gk, 90)) { hits++; hitMark(); } if (!b.wing && hitMen(p.x, p.z, 4.6)) hits++; } } else if (b.friendly && !b.wing && p.y - gh < 3.6 && hitMen(p.x, p.z, 3.2)) { off = true; hits++; } }
     if (!off && b.friendly) {
-      for (const e of enemies) { if (e.dead || e.falling) continue; if ((e.aim || e.pos).distanceToSquared(p) < e.r * e.r) { e.hp -= b.dmg * (e.kind === 'boat' ? b.gk : 1); off = true; if (b.inc && e.kind !== 'boat') spawnFx(p, 3.2, 'fire'); if (!b.wing) { hits++; hitMark(); } spawnFx(p, 5, 'flash'); sparks(p, b.vel); if (e.hp <= 0) { e.byWing = b.wing; if (!b.wing) killMarkT = .45; downEnemy(e); } break; } }
+      for (const e of enemies) { if (e.dead || e.falling) continue; if ((e.aim || e.pos).distanceToSquared(p) < e.r * e.r) { e.hp -= b.dmg * (e.kind === 'boat' ? b.gk : 1); off = true; if (b.inc && e.kind !== 'boat') spawnFx(p, 3.2, 'fire'); if (!b.wing) { hits++; hitMark(); } spawnFx(p, 5, 'flash'); sparks(p, b.vel); if (!CAR.lo) spawnFx(p, 2.2, 'trail'); if (e.hp <= 0) { e.byWing = b.wing; if (!b.wing) killMarkT = .45; downEnemy(e); } break; } }
       if (!off && DUEL.on && !b.wing) for (const [id, q] of NET.peers) if (q.alive && q.team !== DUEL.team && q.pos.distanceToSquared(p) < 110) { off = true; hits++; hitMark(); spawnFx(p, 5, 'flash'); sparks(p, b.vel); duelHit(id, b.dmg); break; }
       if (!off && LAND.on && !b.wing && p.y < 320 && landGun(p, b.dmg * b.gk, 60)) { off = true; hits++; hitMark(); spawnFx(p, 5, 'flash'); }
       if (!off && p.y < 260) for (const k of gtanks) if (k.foe && k.alive && k.S.near < 1900 && k.aim.distanceToSquared(p) < 42) { off = true; if (!b.wing) { hits++; hitMark(); } spawnFx(p, 6, 'flash'); sparks(p, b.vel, 2); hurtTank(k, b.dmg * b.gk * (k.soft ? 1 : M.front.armour)); break; }
       if (!off) for (const o of objs) if (o.alive && inObj(o, p, 1)) { const armour = o.kind === 'battery' || o.kind === 'cruiser' ? .35 : o.kind === 'radar' ? 1 : .6; off = true; if (!b.wing) { hits++; hitMark(); } spawnFx(p, 6, 'flash'); sparks(p, b.vel, 2); hurtObj(o, b.dmg * b.gk * armour); break; }
     } else if (!off && P.alive) { const d2 = p.distanceToSquared(P.pos); if (d2 < 49) { off = true; damagePlayer(b.dmg); hitFrom(b.vel); } else if (d2 < 1300 && !b.near && !b.flak) { b.near = true; if (time - passT > .07) { passT = time; burst(rand(2600, 3800), 'bandpass', .06, .13); } } } // a round going past the canopy
-    if (off) { b.on = false; b.m.visible = false; }
+    if (off) { b.on = false; b.m.visible = false; } else tracerSize(b);
   }
 }
 function updateFx(dt) {
