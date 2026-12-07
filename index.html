@@ -2173,7 +2173,7 @@ function propsLoad() {
   }).catch(() => {});
 }
 /* painted ship models (1/256 m, normalised to 100 m long along X, bow toward -X, keel at 0): they replace the built hull and upperworks; Low keeps the built ships */
-const SHIPV = { destroyer: { len: 106.6, sink: 2.6 }, freighter: { len: 114, sink: 4 }, cruiser: { len: 172, sink: 4.5 }, boat: { len: 25, sink: .7 } }, SHIPL = [];
+const SHIPV = { destroyer: { len: 106.6, sink: 2.6 }, freighter: { len: 114, sink: 4 }, cruiser: { len: 172, sink: 3.6 }, boat: { len: 25, sink: 1.7 } }, SHIPL = [];
 function shipDress(g) {
   const k = g.userData.kind, d = PROPS[k], v = SHIPV[k]; if (!v || g.userData.dressed || lowQ()) return; if (!d) { SHIPL.push(g); return; } g.userData.dressed = true;
   for (const o of g.children) if (o.material === HULLM || o.material === SHIPM) o.visible = false;
