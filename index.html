@@ -1644,7 +1644,7 @@ function flagSvg(k) {
   if (k === 'kp') return o + '<rect width="30" height="20" fill="#024fa2"/><rect y="3.3" width="30" height="13.4" fill="#fff"/><rect y="4" width="30" height="12" fill="#ed1c27"/><circle cx="10" cy="10" r="4.1" fill="#fff"/><polygon points="' + starPts(10, 10, 3.9, 0) + '" fill="#ed1c27"/>' + c;
   return '';
 }
-const NAT_ART = []; // nations with a painting of their own on the board; the others show their war's
+const NAT_ART = ['uk', 'su']; // nations with a painting of their own on the board; the others show their war's
 const FLOW = { step: 0, war: null, nat: null };
 try { const j = JSON.parse(localStorage.getItem('windfall-flow') || 'null'); if (j && typeof j === 'object') { FLOW.war = WARS.find(w => w.k === j.w) || null; FLOW.nat = (FLOW.war && FLOW.war.nations.find(n => n.k === j.n && n.lv.length)) || null; FLOW.step = FLOW.nat ? 2 : FLOW.war ? 1 : 0; } } catch (e) {}
 const flowSave = () => { try { localStorage.setItem('windfall-flow', JSON.stringify({ w: FLOW.war && FLOW.war.k, n: FLOW.nat && FLOW.nat.k })); } catch (e) {} };
@@ -2141,6 +2141,23 @@ const deckTex = (() => { // carrier flight deck: planking, stains, tyre marks, p
 const UC16 = new T.CylinderGeometry(1, 1, 1, 16);
 const HULLM = new T.MeshStandardMaterial({ vertexColors: true, map: plateTex, roughness: .72, metalness: .18 });
 const SHIPM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74, metalness: .14 });
+// the painted carrier model: its hull, sponsons and island replace the built-in shapes once fetched; the game's own deck, wires and markings stay on top. Low keeps the built-in ship
+const CARV = { geo: null, mat: null, foe: null, list: [] };
+function carrierModel() {
+  if (CARV.q || lowQ()) return; CARV.q = 1; const dir = 'models/carrier/';
+  Promise.all([fetch(dir + 'ship.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject()), new Promise((ok, no) => new T.TextureLoader().load(dir + (CAR.q && !MOBILE ? 'carrier' : 'carrier-lo') + '.webp', ok, null, no))]).then(([b, t]) => {
+    const n = 15194, q = new Int16Array(b, 0, n * 3), p = new Float32Array(n * 3), g = new T.BufferGeometry(); for (let i = 0; i < n * 3; i++) p[i] = q[i] / 256; // positions: 1/256 m steps, already in ship space (bow -Z, waterline 0)
+    g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, 91164, n * 3), 3, true)); g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(b, 136748, n * 2), 2, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, 197524, 24000), 1)); g.computeBoundingSphere(); g.userData.keep = true;
+    t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = 4;
+    CARV.geo = g; CARV.mat = new T.MeshStandardMaterial({ map: t, roughness: .78, metalness: .15, side: T.DoubleSide, color: 0xb4babe }); CARV.foe = CARV.mat.clone(); CARV.foe.color.set(0x80878b); CARV.mat.userData.keep = CARV.foe.userData.keep = true;
+    CARV.list = CARV.list.filter(c => c.parent); CARV.list.forEach(carrierDress);
+  }).catch(() => { CARV.q = 0; });
+}
+function carrierDress(g) {
+  if (!CARV.geo || g.userData.dressed || lowQ()) return; g.userData.dressed = true;
+  for (const o of g.children) if (o.material === HULLM || o.material === SHIPM) o.visible = false;
+  const m = new T.Mesh(CARV.geo, g.userData.foe ? CARV.foe : CARV.mat); m.castShadow = m.receiveShadow = true; g.add(m);
+}
 const DECKM = new T.MeshStandardMaterial({ map: deckTex, roughness: .92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 function hullLoft(o) { // a ship's hull lofted from sections: fine raked bow, flare, sheer, deck steps, boot topping; bow toward -Z
   const L = o.L, hb = o.B / 2, bl = o.bowLen || .34, sl = o.sternLen || .18, sf = o.sternFull == null ? .6 : o.sternFull, fl = o.flare || .2;
@@ -2223,6 +2240,7 @@ function buildShip(kind, foe) { // bow toward -Z, waterline at y = 0
     cy(stl, .07, 3, 0, at(-L * .49)[1] + 1.5, -L * .49); cy(stl, .07, 3.4, 0, dy + 1.7, L * .49); rails(at, -L * .47, L * .485, 34);
   }
   g.add(new T.Mesh(B.geo(), SHIPM));
+  if (kind === 'carrier') { g.userData.foe = !!foe; CARV.list.push(g); carrierModel(); carrierDress(g); }
   return sunShade(g);
 }
 
@@ -3810,7 +3828,7 @@ function updatePlayer(dt) {
   plane.position.copy(P.pos); plane.rotation.set(P.pitch, P.yaw, P.roll, 'YXZ'); plane.userData.prop.rotation.z += dt * (input.brake ? 15 : 40);
   plane.userData.head.rotation.y += (P.roll * .7 - plane.userData.head.rotation.y) * (1 - Math.exp(-5 * dt)); plane.userData.head.rotation.x = -input.y * .2;
   const pl = padLocal(P.pos), onPad = Math.abs(pl[0]) <= PAD.hw && Math.abs(pl[1]) <= PAD.hl, ground = Math.max(0, heightAt(P.pos.x, P.pos.z));
-  if (PAD.carrier && pl[0] > 15 && pl[0] < 25 && pl[1] > -34 && pl[1] < -2 && P.pos.y < PAD.y + 34) { crash(M.cs + ' flew into the island of the carrier.'); return; }
+  if (PAD.carrier && (CARV.geo && !lowQ() ? pl[0] > 15 && pl[0] < 28 && pl[1] > -25 && pl[1] < 17 : pl[0] > 15 && pl[0] < 25 && pl[1] > -34 && pl[1] < -2) && P.pos.y < PAD.y + 34) { crash(M.cs + ' flew into the island of the carrier.'); return; }
   if (onPad && P.pos.y < PAD.y + (P.gear ? 2.75 : 1.3)) {
     if (P.pos.y < PAD.y - 1.5) { crash(M.cs + (PAD.carrier ? ' struck the ramp.' : ' flew into the embankment.')); return; }
     if (P.airT < 3 && P.gear) { P.pos.y = PAD.y + 2.75; P.pitch = Math.max(P.pitch, .02); plane.position.copy(P.pos); }
