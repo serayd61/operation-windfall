@@ -3255,6 +3255,10 @@ function crewStart() {
 // cannot load the sortie just starts.
 const BSPOKEN = ["Welcome aboard, rookie. Three enemy radar stations watch the strait. Follow the yellow arrow, knock them out with your guns, then come home and put her down on the carrier deck.", "Channel coast. A radar post and two gun batteries cover the enemy shore. Guns barely scratch concrete, so use your rockets. Watch for fast fighters, then land back with the flotilla.", "Mediterranean. Two supply ships keep the island garrison alive. Fly low, put the dashed pipper on the hull and release your bombs. Keep your speed up or she will stall.", "Baltic, a freezing morning. Radar, battery, fuel dump and a cruiser, all under heavy flak. The sight no longer leads for you: put the reticle on the red ring and fire.", "Fighter sweep over the coast. No ground targets today. The enemy comes three at a time. Shoot down eight fighters with your wingman, then come home and land.", "Scramble! Bombers are coming for our carrier, three raids from the north. Climb above them and stop every bomber before it reaches the ship. Three hits and she is lost.", "Escort duty. Three bombers are going for the big fuel depot. Stay with them and keep the enemy fighters off. Two bombers must reach the target.", "Pusan, August. Our line is one bad day from breaking. Burn the two fuel dumps, silence the battery at the river and help our troops hold the ridges. Then land on the strip.", "Inchon. The landing goes in on the evening tide. Two harbour batteries can stop it cold. Rockets for the batteries, guns for the radar, then back to the carrier.", "October, the front races north. Three bombers are going for the enemy fuel dump. Stay with them and keep the fighters off. Two must reach the target.", "Kunu-ri, snow in the passes. The Turkish Brigade is cut off and fighting its way out. Silence both batteries and burn the dump to open the road. Every target you take saves our men."];
 const BRIEF = { go: null, au: null, cue: -1 };
+// the flight school film is shown once per install: the first briefing that would play it marks it seen (a skip counts);
+// a player with missions already flown has seen it before this flag existed. Switching the flying lesson on replays it.
+function briefSeen() { try { return localStorage.getItem('windfall-brief') === '1' || done.length > 0; } catch (e) { return done.length > 0; } }
+function briefMark(v) { try { if (v) localStorage.setItem('windfall-brief', '1'); else localStorage.removeItem('windfall-brief'); } catch (e) {} BRIEF.again = !v; }
 // [start second, step (0 = title), caption]; the films are cut to these times
 const BCUE = {
   att: [[0, 0, 'STRIKE MISSION'], [5, 1, 'FULL THROTTLE. LIFT THE NOSE TO CLIMB'], [8.67, 2, 'FOLLOW THE ARROW TO THE TARGET'], [12.33, 3, 'DIVE, AIM AND HOLD THE TRIGGER'], [17, 4, 'DESTROY EVERY TARGET'], [23, 5, 'LOWER THE WHEELS AND LAND']],
@@ -3268,7 +3272,8 @@ function briefCue(cues, t) {
   void el.offsetWidth; el.classList.add('in');
 }
 function briefFilm(go) {
-  const i = mIdx, v = $('brief-v'); if (DUEL.on || DRILL.on || !natOf(i) || done.includes(i) || !BSPOKEN[i]) return go();
+  const i = mIdx, v = $('brief-v'); if (DUEL.on || DRILL.on || !natOf(i) || done.includes(i) || !BSPOKEN[i] || (briefSeen() && !BRIEF.again)) return go();
+  briefMark(true);
   BRIEF.go = go; $('brief-sub').textContent = tr(BSPOKEN[i]); $('brief').hidden = false;
   v.muted = muted; v.volume = VOL[CAR.vol] * .35; v.onended = briefEnd; v.onerror = briefEnd;
   const au = BRIEF.au = new Audio('voice/' + LANGS[LI][0] + '/brief/m' + i + '.mp3'); au.volume = VOL[CAR.vol];
@@ -4770,7 +4775,7 @@ function fillHangar() {
   seg('o-mus', 'mus', ['Off', 'On'], CAR.mus, v => { CAR.mus = v; });
   seg('o-voice', 'voice', ['Off', 'On'], CAR.voice, v => { CAR.voice = v; if (!v) hush(); else { voxWarm(); setTimeout(() => say('Check your six!'), 900); } });
   seg('o-aid', 'aid', ['Off', 'On'], CAR.aid, v => { CAR.aid = v; });
-  seg('o-coach', 'coach', ['Off', 'On'], CAR.coach ? 1 : 0, v => { CAR.coach = v ? 2 : 0; }); $('o-coach').querySelector('input[value="1"]').onclick = () => { CAR.coach = 2; saveCar(); };
+  seg('o-coach', 'coach', ['Off', 'On'], CAR.coach ? 1 : 0, v => { CAR.coach = v ? 2 : 0; }); $('o-coach').querySelector('input[value="1"]').onclick = () => { CAR.coach = 2; saveCar(); briefMark(false); };
   fillParts(); fillQm();
   seg('o-night', 'night', ['Off', 'On'], CAR.night, v => { CAR.night = v; if (!DUEL.on) { DUEL.wx = null; weatherSet(v ? 'night' : ''); } });
   seg('o-q', 'q', ['Low', 'Fast', 'Sharp'], CAR.lo ? 0 : CAR.q ? 2 : 1, v => { CAR.lo = v === 0 ? 1 : 0; CAR.q = v === 2 ? 1 : 0; CAR.qa = 1; RS = 1; resCap = 1; applyRes(); planeDirty = true; setDetail(CAR.lo ? 0 : 1); });
