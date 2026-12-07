@@ -252,7 +252,7 @@ h1 { margin: 2px 0 0; font: 700 clamp(32px, 8.4vw, 48px)/.94 var(--f-stencil); l
 .card.art > * { position: relative; } .card.art > .tag { position: absolute; }
 .card.art small { color: #d8ccb0; } .card.art .role { box-shadow: 0 1px 4px rgba(0, 0, 0, .5); } .card.art .flag { width: 36px; height: 24px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .5); }
 .card.art:hover:not(:disabled), .card.art.on { background: #1c1b16 var(--art) var(--ax, 50%) center / cover; box-shadow: inset 0 0 0 2px #ffc86a, 0 0 0 1px #ffc86a; }
-.fl-nat { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; } .fl-nat .flag { width: 60px; height: 40px; } .fl-nat b { font: 700 18px/1.15 var(--f-hud); letter-spacing: .06em; text-transform: uppercase; color: var(--type); }
+.fl-nat { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; } .fl-nat.pic { min-height: 96px; padding: 12px 14px; border: 1px solid #1c1b16; background: linear-gradient(90deg, rgba(10, 10, 8, .86) 0%, rgba(10, 10, 8, .55) 45%, rgba(10, 10, 8, .05) 100%), #1c1b16 var(--art) center 40% / cover; } .fl-nat.pic b, .fl-nat.pic .note { color: #f4ecd8; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); } .fl-nat .flag { width: 60px; height: 40px; } .fl-nat b { font: 700 18px/1.15 var(--f-hud); letter-spacing: .06em; text-transform: uppercase; color: var(--type); }
 .role { display: inline-block; padding: 3px 7px 2px; font: 700 11px/1 var(--f-hud); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: var(--olive); }
 .role.defend { background: #2d4f73; }
 .tag { position: absolute; top: -9px; right: 8px; padding: 3px 6px 2px; font: 700 10px/1 var(--f-hud); letter-spacing: .1em; text-transform: uppercase; background: var(--stamp); color: #fff; }
@@ -1870,13 +1870,16 @@ function shadowTick() {
   sunLight.target.position.copy(SHADOW.p); sunLight.position.copy(SHADOW.p).addScaledVector(SUN, 260); sunLight.target.updateMatrixWorld();
 }
 const U = { hz: { value: new T.Color() }, zn: { value: new T.Color() }, sd: { value: SUN }, sc: { value: new T.Color() }, tm: { value: 0 }, deep: { value: new T.Color() }, shal: { value: new T.Color() },
-  fogC: { value: new T.Color() }, fogN: { value: 900 }, fogF: { value: 9500 }, hmap: { value: null }, nz: { value: null } };
+  fogC: { value: new T.Color() }, fogN: { value: 900 }, fogF: { value: 9500 }, hmap: { value: null }, nz: { value: null }, cir: { value: null }, cirA: { value: 0 }, snm: { value: null }, snA: { value: 0 } };
 const sky = new T.Mesh(new T.SphereGeometry(18000, 32, 20), new T.ShaderMaterial({
   side: T.BackSide, depthWrite: false, fog: false, uniforms: U,
   vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sd; uniform vec3 sc; varying vec3 d;
+  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sd; uniform vec3 sc; uniform sampler2D cir; uniform float cirA; uniform float tm; varying vec3 d;
     void main(){ vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 c = mix(mix(hz, mix(zn, vec3(0.64, 0.72, 0.74), 0.32), smoothstep(0.0, 0.16, h)), zn, smoothstep(0.06, 0.7, h));
-      float s = max(dot(n, sd), 0.0); c += sc * (pow(s, 1200.0) * 9.0 + pow(s, 90.0) * 0.4 + pow(s, 7.0) * 0.14);
+      float s = max(dot(n, sd), 0.0);
+      if (cirA > 0.0 && n.y > 0.015) { vec2 cu = n.xz / (n.y + 0.22) * 0.34 + vec2(tm * 0.0008, tm * 0.0003); float cv = texture2D(cir, cu).r * smoothstep(0.015, 0.2, n.y) * cirA;
+        c = mix(c, hz * 1.08 + zn * 0.12 + sc * (0.2 + pow(s, 6.0) * 0.8), cv * 0.48); }
+      c += sc * (pow(s, 1200.0) * 9.0 + pow(s, 90.0) * 0.4 + pow(s, 7.0) * 0.14);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <encodings_fragment>
@@ -1886,7 +1889,7 @@ scene.add(sky);
 const sea = new T.Mesh(new T.PlaneGeometry(60000, 60000), new T.ShaderMaterial({
   uniforms: U, fog: false, extensions: { derivatives: true },
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sd; uniform vec3 sc; uniform vec3 deep; uniform vec3 shal; uniform vec3 fogC; uniform float fogN; uniform float fogF; uniform float tm; uniform sampler2D hmap; uniform sampler2D nz; varying vec3 vW;
+  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sd; uniform vec3 sc; uniform vec3 deep; uniform vec3 shal; uniform vec3 fogC; uniform float fogN; uniform float fogF; uniform float tm; uniform sampler2D hmap; uniform sampler2D nz; uniform sampler2D snm; uniform float snA; varying vec3 vW;
     vec2 wv(vec2 p, vec2 dir, float f, float a, float sp){ return dir * a * cos(dot(dir, p) * f + tm * sp); }
     void main(){
       vec2 p = vW.xz; vec3 toC = cameraPosition - vW; float dist = length(toC); vec3 v = toC / dist; float att = 1.0 / (1.0 + dist * 0.004);
@@ -1898,6 +1901,7 @@ const sea = new T.Mesh(new T.PlaneGeometry(60000, 60000), new T.ShaderMaterial({
       vec2 g = wv(q, vec2(.8, .6), .034, .02, .7) * WF(.034) + wv(q, vec2(-.5, .86), .071, .024, 1.1) * WF(.071) + (wv(q, vec2(.2, -.98), .15, .04, 1.6) * k3 + wv(q, vec2(-.9, -.3), .29, .055, 2.1) * k4) * (.35 + .65 * att)
         + (wv(q, vec2(.6, -.8), .53, .07, 2.7) * k5 + wv(q, vec2(-.3, .95), .97, .07, 3.4) * k6 + wv(q, vec2(.95, .2), 1.6, .06, 4.2) * k7) * att + (wv(q, vec2(-.7, -.7), 2.9, .06, 5.3) * k8 + wv(q, vec2(.1, 1.), 4.7, .05, 6.4) * k9) * att * att;
       float lost = 1.0 - (k3 + k4 + k5 + k6 + k7 + k8 + k9) / 7.0; // the detail that went: it comes back as a wider, softer glitter
+      if (snA > 0.0) { float sk = snA * (1.0 - smoothstep(60.0, 900.0, dist)) * WF(.09); g += ((texture2D(snm, q * 0.045 + tm * vec2(0.011, 0.007)).rg + texture2D(snm, q * vec2(-0.031, 0.034) - tm * vec2(0.006, 0.01)).rg) - 1.0) * 0.16 * sk; }
       vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
       vec2 uv = p / ${SPAN.toFixed(1)} + 0.5; float s = 0.0;
       if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) s = texture2D(hmap, uv).r;
@@ -2158,14 +2162,23 @@ function carrierModel() {
 const PROPS = {}, PROPN = ['bunker', 'bofors', 'depot', 'barracks', 'truck', 'tower', 'sherman', 'chiha'], PROPY = { bunker: 0, bofors: 0, depot: 0, barracks: 0, truck: 0, tower: 0, sherman: 0, chiha: 0 };
 function propsLoad() {
   if (PROPS.q || lowQ()) return; PROPS.q = 1; const hi = CAR.q && !MOBILE, dir = 'models/props/';
-  for (const k of PROPN) Promise.all([fetch(dir + k + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject()), new Promise((ok, no) => new T.TextureLoader().load(dir + k + (hi ? '-hi' : '') + '.webp', ok, null, no))]).then(([b, t]) => {
+  for (const k of PROPN.concat(Object.keys(SHIPV))) Promise.all([fetch(dir + k + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject()), new Promise((ok, no) => new T.TextureLoader().load(dir + k + (hi ? '-hi' : '') + '.webp', ok, null, no))]).then(([b, t]) => {
     const h = new Uint32Array(b, 0, 2), n = h[0], ni = h[1]; let o = 8; const q = new Int16Array(b, o, n * 3); o += (n * 3 + (n * 3) % 2) * 2; const nq = new Int8Array(b, o, n * 3); o += Math.ceil(n * 3 / 4) * 4; const uq = new Uint16Array(b, o, n * 2); o += n * 4;
     const p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = q[i] / 256; const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const nf = new Float32Array(n * 3), uf = new Float32Array(n * 2); for (let i = 0; i < n * 3; i++) nf[i] = nq[i] / 127; for (let i = 0; i < n * 2; i++) uf[i] = uq[i] / 65535; // plain floats: fuse() merges these with the rest of the base
     g.setAttribute('normal', new T.BufferAttribute(nf, 3)); g.setAttribute('uv', new T.BufferAttribute(uf, 2));
     g.setIndex(new T.BufferAttribute(n < 65536 ? new Uint16Array(b, o, ni) : new Uint32Array(b, o, ni), 1)); g.computeBoundingSphere(); g.userData.keep = true;
     t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = 4; const mat = new T.MeshStandardMaterial({ map: t, roughness: .86, metalness: .08, color: 0xd2d2d2 }), dark = mat.clone(); dark.color.setHex(0x4a4743); mat.userData.keep = dark.userData.keep = true;
     PROPS[k] = { geo: g, mat, dark };
+    if (SHIPV[k]) { SHIPL.splice(0).forEach(o => { if (o.parent) shipDress(o); }); }
   }).catch(() => {});
+}
+/* painted ship models (1/256 m, normalised to 100 m long along X, bow toward -X, keel at 0): they replace the built hull and upperworks; Low keeps the built ships */
+const SHIPV = { destroyer: { len: 106.6, sink: 2.6 }, freighter: { len: 114, sink: 4 }, cruiser: { len: 172, sink: 4.5 }, boat: { len: 25, sink: .7 } }, SHIPL = [];
+function shipDress(g) {
+  const k = g.userData.kind, d = PROPS[k], v = SHIPV[k]; if (!v || g.userData.dressed || lowQ()) return; if (!d) { SHIPL.push(g); return; } g.userData.dressed = true;
+  for (const o of g.children) if (o.material === HULLM || o.material === SHIPM) o.visible = false;
+  const m = new T.Mesh(d.geo, g.userData.foe ? d.dark2 || (d.dark2 = Object.assign(d.mat.clone(), { userData: { keep: true } })) : d.mat); if (g.userData.foe) m.material.color.setHex(0xa9adad);
+  m.scale.setScalar(v.len / 100); m.rotation.y = -Math.PI / 2; m.position.y = -v.sink; m.castShadow = m.receiveShadow = true; g.add(m);
 }
 function prop(k, size, x, y, z, ry, own) { // own: a material of its own, so that this one can be burnt out on its own
   const d = PROPS[k]; if (!d || lowQ()) return null; const m = new T.Mesh(d.geo, own === 'dark' ? d.dark : own ? d.mat.clone() : d.mat); m.scale.setScalar(size / 20); m.position.set(x, y, z); m.rotation.y = (ry || 0) + PROPY[k]; m.castShadow = m.receiveShadow = true; return m;
@@ -2192,6 +2205,7 @@ function hullLoft(o) { // a ship's hull lofted from sections: fine raked bow, fl
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   return { geo: g, at: z => { const t = clamp((L / 2 - z) / L, 0, 1); return [dkAt(t), yAt(t)]; } };
 }
+const WAKEM = new T.MeshBasicMaterial({ color: 0xe6eeee, transparent: true, depthWrite: false, opacity: .8, polygonOffset: true, polygonOffsetFactor: -2, visible: false }); // a painted wake behind a boat under way
 function buildShip(kind, foe) { // bow toward -Z, waterline at y = 0
   const g = new T.Group(), B = new Batch(), C = col, side = foe ? '#4d555b' : '#7b868c', deckC = foe ? '#454c50' : '#59626a';
   const up = C(foe ? '#565f64' : '#848e93'), up2 = C(foe ? '#626b70' : '#959ea3'), dk = C('#232628'), stl = C('#3d4346'), glass = C('#16242c'), wood = C('#8b7654'), buoy = C('#b9b3a0'), fun = C(foe ? '#4a4f52' : '#6f787d');
@@ -2227,6 +2241,7 @@ function buildShip(kind, foe) { // bow toward -Z, waterline at y = 0
     cy(stl, .5, .7, 0, 2.85, -6.2); bx(up, 1.5, 1, .2, 0, 3.7, -6.6, -.2); cy(dk, .12, 3.6, 0, 3.9, -8, -(Math.PI / 2 - .25)); aa(0, 2.3, 7.4);
     for (const sg of [-1, 1]) { cy(stl, .38, 6, sg * 2.1, 2.9, 3.4, Math.PI / 2); cy(up, .3, .8, sg * 1.2, 4.7, 3); for (let i = 0; i < 3; i++) cy(dk, .32, .8, sg * 1, 2.7, 10 + i * .75, 0, 0, Math.PI / 2); }
     part(B, null, US, buoy, .9, .35, 1.4, 0, 4.6, 2.6); rails(at, -10.5, 11.5, 9);
+    const wk = new T.Mesh(new T.PlaneGeometry(26, 90).rotateX(-Math.PI / 2).rotateY(Math.PI), WAKEM); wk.position.set(0, .25, 52); wk.renderOrder = 1; g.add(wk);
   } else if (kind === 'freighter') {
     const wh = C('#cfcbbd'), tarp = C('#6d6a4e'), olive = C('#555a40');
     const at = hull({ L: 114, B: 15.5, dr: 5.5, D: 7.2, fc: [.84, 2.3], poop: [.26, 2.3], sheer: 1.2, flare: .15, bowLen: .26, sternLen: .2, sternFull: .55, rake: 3, counter: 3, side: '#2b2d30', bot: '#7a2f26', deck: '#5d5245' });
@@ -2259,6 +2274,7 @@ function buildShip(kind, foe) { // bow toward -Z, waterline at y = 0
   }
   g.add(new T.Mesh(B.geo(), SHIPM));
   if (kind === 'carrier') { g.userData.foe = !!foe; CARV.list.push(g); carrierModel(); carrierDress(g); }
+  else if (SHIPV[kind]) { g.userData.foe = !!foe; g.userData.kind = kind; shipDress(g); }
   return sunShade(g);
 }
 
@@ -2677,13 +2693,26 @@ let fxH = 0;
 const fxGeo = new T.InstancedBufferGeometry(); fxGeo.setAttribute('position', new T.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); fxGeo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); fxGeo.setIndex([0, 1, 2, 0, 2, 3]);
 const fxAP = new T.InstancedBufferAttribute(new Float32Array(FXN * 4), 4), fxAC = new T.InstancedBufferAttribute(new Float32Array(FXN * 4), 4), fxAM = new T.InstancedBufferAttribute(new Float32Array(FXN * 4), 4);
 for (const a of [fxAP, fxAC, fxAM]) a.setUsage(T.DynamicDrawUsage); fxGeo.setAttribute('aP', fxAP); fxGeo.setAttribute('aC', fxAC); fxGeo.setAttribute('aM', fxAM); fxGeo.instanceCount = 0;
-const FXM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { nz: U.nz, fogC: U.fogC, fogN: U.fogN, fogF: U.fogF, sc: U.sc, lit: { value: 1 } },
+const FXM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { nz: U.nz, fogC: U.fogC, fogN: U.fogN, fogF: U.fogF, sc: U.sc, lit: { value: 1 }, smk: { value: null }, fir: { value: null }, at: { value: 0 } },
   vertexShader: 'attribute vec4 aP; attribute vec4 aC; attribute vec4 aM; uniform float fogN; uniform float fogF; varying vec2 vUv; varying vec4 vC; varying vec4 vM; varying vec2 vF; void main() { vUv = uv; vC = aC; vM = aM; vec4 mv = viewMatrix * vec4(aP.xyz, 1.0); float c = cos(aM.x), s = sin(aM.x); vec2 q = vec2(position.x * c - position.y * s, position.x * s + position.y * c); vF = vec2(smoothstep(fogN, fogF, -mv.z), q.y + .5); mv.xy += q * aP.w; gl_Position = projectionMatrix * mv; }',
-  fragmentShader: 'uniform sampler2D nz; uniform vec3 fogC; uniform vec3 sc; uniform float lit; varying vec2 vUv; varying vec4 vC; varying vec4 vM; varying vec2 vF; void main() { float r = length(vUv - .5) * 2.; if (r > 1.) discard; float add = vM.y, a; vec3 c; '
-    + 'if (vM.z < 0.) { a = (1. - r) * (1. - r); c = vC.rgb + (1. - r) * (1. - r) * (1. - r) * .7; } else { float n = texture2D(nz, vUv * .5 + vM.w).r * .62 + texture2D(nz, vUv * 1.6 + vM.w * 3.1).g * .38; '
+  fragmentShader: 'uniform sampler2D nz; uniform sampler2D smk; uniform sampler2D fir; uniform float at; uniform vec3 fogC; uniform vec3 sc; uniform float lit; varying vec2 vUv; varying vec4 vC; varying vec4 vM; varying vec2 vF; void main() { float r = length(vUv - .5) * 2.; if (r > 1.) discard; float add = vM.y, a; vec3 c; '
+    + 'if (vM.z >= 0. && at > .5) { float ci = floor(vM.w * 15.99); vec4 t = texture2D(smk, (vec2(mod(ci, 4.), 3. - floor(ci / 4.)) + vUv) * .25); float n = t.r; '
+    + 'a = t.a * smoothstep(vM.z - .08, vM.z + .12, t.a * .8 + (1. - r) * .25); vec3 cs = (vC.rgb * (.5 + .55 * vF.y) * (.55 + .7 * n) + sc * .07 * vF.y) * lit; '
+    + 'if (add > 0.) { float fi = clamp(floor(fract(vM.w * 7.31) * 3.) + floor((1. - add) * 4.5), 0., 7.); vec4 f = texture2D(fir, (vec2(mod(fi, 4.), 3. - floor(fi / 4.)) + vUv) * .25); vec3 fl = pow(f.rgb, vec3(2.2)); '
+    + 'c = mix(cs, fl * 1.6 * mix(vec3(1.), vC.rgb * 1.8, .25), clamp(add, 0., 1.)); a = mix(a, f.a, clamp(add * 1.4, 0., 1.)); } else c = cs; } '
+    + 'else if (vM.z < 0.) { a = (1. - r) * (1. - r); c = vC.rgb + (1. - r) * (1. - r) * (1. - r) * .7; } else { float n = texture2D(nz, vUv * .5 + vM.w).r * .62 + texture2D(nz, vUv * 1.6 + vM.w * 3.1).g * .38; '
     + 'a = smoothstep(1., .5, r + (n - .5) * .9) * smoothstep(vM.z - .06, vM.z + .14, n + (1. - r) * .3); vec3 cs = (vC.rgb * (.55 + .6 * vF.y) * (.72 + .56 * n) + sc * .07 * vF.y) * lit, ch = vC.rgb * (.5 + 1.1 * n) + vec3(1., .8, .45) * (1. - r) * (1. - r) * .5; c = mix(cs, ch, add); } '
     + 'c = mix(c, fogC, vF.x * (1. - add)); a *= vC.a * (1. - vF.x * add * .8); gl_FragColor = vec4(c, 1.); \n#include <encodings_fragment>\n gl_FragColor = vec4(gl_FragColor.rgb * a, a * (1. - add)); }' });
 const fxMesh = new T.Mesh(fxGeo, FXM); fxMesh.frustumCulled = false; fxMesh.renderOrder = 5; scene.add(fxMesh);
+{ // painted smoke, fire, high cirrus and close-in ripples; until they land (or if they never do) the procedural ones stand in
+  const ld = new T.TextureLoader(), lo = CAR.lo ? '-lo' : '', fin = (t, rep) => { t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  let fxn = 0; const fxOk = () => { if (++fxn === 2) FXM.uniforms.at.value = 1; };
+  ld.load('img/fx/smoke' + lo + '.webp', t => { FXM.uniforms.smk.value = fin(t); fxOk(); });
+  ld.load('img/fx/fire' + lo + '.webp', t => { FXM.uniforms.fir.value = fin(t); fxOk(); });
+  ld.load('img/fx/cirrus' + lo + '.webp', t => { U.cir.value = fin(t, 1); U.cirA.value = 1; });
+  if (!CAR.lo) ld.load('img/fx/seanrm.webp', t => { U.snm.value = fin(t, 1); U.snA.value = 1; });
+  ld.load('img/fx/wake.webp', t => { WAKEM.map = WAKEM.alphaMap = fin(t); WAKEM.needsUpdate = true; WAKEM.visible = true; });
+}
 fxMesh.onBeforeRender = () => { FXM.uniforms.lit.value = clamp(.25 + hemi.intensity * .5 + sunLight.intensity * .35, .3, 1.1); };
 function puff(x, y, z, size, kind, vx, vy, vz) {
   if ((kind === 'dirt' || kind === 'dust') && M.land && M.land.snow && heightAt(x, z) > 104) kind = 's' + kind; // above the snow line it is snow that flies, not earth
@@ -4684,7 +4713,7 @@ function fillFlow() {
   else if (st === 1) h = '<h2 class="fl-h">' + w.n + '</h2><p class="note">Choose your nation. It decides whether you attack or defend.</p><div class="cards">' + w.nations.map((y, i) => '<button type="button" class="card art' + (y === n ? ' on' : '') + '" data-n="' + i + '"' + (y.lv.length ? '' : ' disabled') + ' style="--art:url(img/art/' + (NAT_ART.includes(y.k) ? 'nat-' + y.k : 'war-' + w.k) + '.webp);--ax:' + (NAT_ART.includes(y.k) ? 50 : w.nations.length > 1 ? Math.round(i / (w.nations.length - 1) * 100) : 50) + '%">' + (!y.lv.length ? '<i class="tag soon">Coming soon</i>' : fresh && y.k === 'us' ? '<i class="tag">Recommended for new pilots</i>' : '') + flagSvg(y.flag) + '<b>' + y.n + '</b><span class="role ' + y.role + '">' + (y.role === 'defend' ? 'Defending' : 'Attacking') + '</span><small>' + y.place + '</small></button>').join('') + '</div>';
   else {
     const me = (NET.me && NET.me.name) || '';
-    h = '<div class="fl-nat">' + flagSvg(n.flag) + '<div><b>' + n.n + '</b><p class="note"><span class="role ' + n.role + '">' + (n.role === 'defend' ? 'Defending' : 'Attacking') + '</span> <span>' + n.place + '</span></p></div></div>'
+    h = '<div class="fl-nat pic" style="--art:url(img/art/load-' + (w.k === 'ww1' ? 'ww1' : w.k === 'kor' ? 'kor' : n.k === 'us' ? 'pac' : 'eu') + '.webp)">' + flagSvg(n.flag) + '<div><b>' + n.n + '</b><p class="note"><span class="role ' + n.role + '">' + (n.role === 'defend' ? 'Defending' : 'Attacking') + '</span> <span>' + n.place + '</span></p></div></div>'
       + '<div class="fl-pilots"><button type="button" class="card on"><b>Rookie pilot</b>' + (me ? '<small data-raw>' + me.replace(/[<&]/g, '') + '</small>' : '') + '<em>Your own pilot. Free, and learns by flying.</em></button>'
       + n.aces.map(a => '<button type="button" class="card" disabled><i class="tag soon">Coming soon</i><b data-raw>' + a[0] + '</b><small data-raw>“' + a[1] + '”</small><em>Ace pilot. A fictional ace, drawn from the pilots of the era.</em></button>').join('') + '</div><div class="lab2">Levels</div>';
   }
