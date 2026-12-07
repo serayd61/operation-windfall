@@ -2159,7 +2159,7 @@ function carrierModel() {
 }
 // painted props from image-to-3D models: bunker, Bofors pit, supply shed, barracks, lorry, water tower and tank wrecks. Each is ~4-10k triangles and a 512 (1024 on Sharp desktop) texture,
 // stored at 20 m across with its base at y 0. Fetched in the menu; a mission built before they arrive keeps the built-in shapes, and so does Low
-const PROPS = {}, PROPN = ['bunker', 'bofors', 'depot', 'barracks', 'truck', 'tower', 'sherman', 'chiha'], PROPY = { bunker: 0, bofors: 0, depot: 0, barracks: 0, truck: 0, tower: 0, sherman: 0, chiha: 0 };
+const PROPS = {}, PROPN = ['bunker', 'bofors', 'depot', 'barracks', 'truck', 'tower', 'sherman', 'chiha', 'hangar', 'ctower', 'crew', 'tug', 'pilot'], PROPY = { pilot: Math.PI, hangar: 0, ctower: 0, crew: 0, tug: 0, bunker: 0, bofors: 0, depot: 0, barracks: 0, truck: 0, tower: 0, sherman: 0, chiha: 0 };
 function propsLoad() {
   if (PROPS.q || lowQ()) return; PROPS.q = 1; const hi = CAR.q && !MOBILE, dir = 'models/props/';
   for (const k of PROPN.concat(Object.keys(SHIPV))) Promise.all([fetch(dir + k + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject()), new Promise((ok, no) => new T.TextureLoader().load(dir + k + (hi ? '-hi' : '') + '.webp', ok, null, no))]).then(([b, t]) => {
@@ -2168,8 +2168,10 @@ function propsLoad() {
     g.setAttribute('normal', new T.BufferAttribute(nf, 3)); g.setAttribute('uv', new T.BufferAttribute(uf, 2));
     g.setIndex(new T.BufferAttribute(n < 65536 ? new Uint16Array(b, o, ni) : new Uint32Array(b, o, ni), 1)); g.computeBoundingSphere(); g.userData.keep = true;
     t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = 4; const mat = new T.MeshStandardMaterial({ map: t, roughness: .86, metalness: .08, color: 0xd2d2d2 }), dark = mat.clone(); dark.color.setHex(0x4a4743); mat.userData.keep = dark.userData.keep = true;
-    PROPS[k] = { geo: g, mat, dark };
+    g.computeBoundingBox(); PROPS[k] = { geo: g, mat, dark, h: g.boundingBox.max.y };
     if (SHIPV[k]) { SHIPL.splice(0).forEach(o => { if (o.parent) shipDress(o); }); }
+    if (PADP.includes(k)) padDress();
+    if (k === 'pilot') PILOTQ.splice(0).forEach(pilotSeat);
   }).catch(() => {});
 }
 /* painted ship models (1/256 m, normalised to 100 m long along X, bow toward -X, keel at 0): they replace the built hull and upperworks; Low keeps the built ships */
@@ -2529,6 +2531,7 @@ function buildModelBird(c, own) {
   g.add(fus); if (Array.isArray(d.hub)) prop.position.fromArray(d.hub); else prop.position.z = d.hub; g.add(prop);
   if (d.disc) prop.add(mesh(new T.CircleGeometry(d.disc, 32), new T.MeshBasicMaterial({ map: propTex, transparent: true, opacity: .6, depthWrite: false, side: T.DoubleSide }), 0, 0, (d.blades || 0) - .03));
   const head = new T.Group(), pilot = new T.Group(); g.add(pilot);
+  if (PSEAT[c.model] && !lowQ() && (own || CAR.q)) { fus.userData.seat = c.model; const pm = i => fus.children.find(m => m.geometry === d.parts[i].geo); fus.userData.vc = d.parts.map((p, i) => d.mats[p.mat].vcol ? [pm(i), p] : null).filter(v => v && v[0]); fus.userData.olds = (PSEAT[c.model][2] || []).map(pm).filter(Boolean); fus.userData.glass = fus.children.filter(m => m.material.transparent).concat((PSEAT[c.model][3] || []).map(pm).filter(Boolean)); if (PROPS.pilot) pilotSeat(fus); else PILOTQ.push(fus); }
   const tyre = std('#17181a', .9), legM = std('#8d9396', .5, .5);
   if (!d.fixedGear && !d.ownGear) { // a model with a fixed undercarriage carries its own wheels
   for (const s of [-1, 1]) { const l = new T.Group(); l.position.set(s * 1.9, -.6, -1.75); l.add(cyl(.07, .07, 1.8, legM, 0, -.9, 0, 6)); const w = cyl(.42, .42, .24, tyre, 0, -1.73, 0, 12); w.rotation.z = Math.PI / 2; l.add(w); l.add(box(.05, 1.3, .7, legM, s * .14, -.8, 0)); gear.add(l); gear.userData.legs.push(l); }
@@ -2538,6 +2541,29 @@ function buildModelBird(c, own) {
   for (const q of d.jets || []) { const f = mesh(new T.ConeGeometry(.42, 2.6, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, 1.3), new T.MeshBasicMaterial({ color: 0xe8792c, transparent: true, opacity: .45, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), q[0], q[1], q[2]); const c = mesh(new T.CircleGeometry(.36, 14), new T.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), q[0], q[1], q[2] + .02); g.add(f); g.add(c); jets.push(f); }
   g.userData = { prop, head, pilot, fus, rkt: [], bombs: [], gear, real: true, jets };
   return sunShade(g);
+}
+/* a sculpted pilot in the cockpit: [z of the head, top of the helmet, parts of the model's own little pilot that it replaces].
+   It rides in the fuselage group, so the cockpit view, which hides that group, never shows it from inside. */
+const PSEAT = { bf109: [-.75, .26, [], [16, 20]], corsair: [-1.07, 1.07], hellcat2: [-.82, 1.38, [22]], hurricane: [-1.07, 1.13], p40: [-.45, 1.12, [4]], p47: [-.88, .84], p51: [-.47, 1.18], spitfire: [-.94, .33, [], [22]], tempest: [-.53, 1.13, [], [15]], yak3: [-.75, .14, [23], [15]], yak9: [-1.04, .92, [], [4]], zero: [-1.69, 1.12] }, PILOTQ = [], PILOTS = .62, GLASSW = new T.Color(1, 1, 1);
+function pilotSeat(fus) {
+  const s = PSEAT[fus.userData.seat], m = prop('pilot', PILOTS, 0, 0, s[0]); if (!m) return;
+  m.position.y = s[1] - PROPS.pilot.h * PILOTS / 20; m.castShadow = false; fus.add(m); for (const o of fus.userData.olds) o.visible = false;
+  for (const [o, p] of fus.userData.vc) o.geometry = p.noPilot || (p.noPilot = unseat(p.geo, s));
+  for (const o of fus.userData.glass) { const g = o.material; g.opacity = g.transparent ? Math.min(g.opacity, .24) : .5; g.transparent = true; g.depthWrite = false; g.color.lerp(GLASSW, .5); o.renderOrder = 1; } // clearer glass, so that he can be seen
+}
+function unseat(geo, s) { // the model's own little pilot is baked into its cockpit mesh: drop the pieces of him (skin, hair, helmet, shirt) by their colour around the seat
+  const q = geo.attributes.position, c = geo.attributes.color, ix = geo.index.array, N = q.count, par = new Int32Array(N); if (!c) return geo;
+  for (let i = 0; i < N; i++) par[i] = i; const f = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, un = (a, b) => { a = f(a); b = f(b); if (a !== b) par[a] = b; }, seen = new Map();
+  for (let i = 0; i < N; i++) { const k = Math.round(q.getX(i) * 500) + ',' + Math.round(q.getY(i) * 500) + ',' + Math.round(q.getZ(i) * 500); if (seen.has(k)) un(i, seen.get(k)); else seen.set(k, i); }
+  for (let t = 0; t < ix.length; t += 3) { un(ix[t], ix[t + 1]); un(ix[t], ix[t + 2]); }
+  const C = new Map(); for (let i = 0; i < N; i++) { const r = f(i); let o = C.get(r); if (!o) C.set(r, o = { n: 0, a: [9, 9, 9], b: [-9, -9, -9], k: [0, 0, 0] }); o.n++;
+    for (let a = 0; a < 3; a++) { const v = a ? a > 1 ? q.getZ(i) : q.getY(i) : q.getX(i); o.a[a] = Math.min(o.a[a], v); o.b[a] = Math.max(o.b[a], v); } o.k[0] += c.getX(i); o.k[1] += c.getY(i); o.k[2] += c.getZ(i); }
+  const drop = new Set(); for (const [r, o] of C) {
+    const [R, G, B] = o.k.map(v => v / o.n * (c.array instanceof Uint8Array ? 1 : 255)); // r128 hands back the raw bytes
+    if (Math.abs((o.a[0] + o.b[0]) / 2) > .4 || Math.abs((o.a[2] + o.b[2]) / 2 - s[0]) > .8 || o.b[1] < s[1] - .8 || o.b[1] > s[1] + .2 || o.b[0] - o.a[0] > 1 || o.b[2] - o.a[2] > 1.2) continue;
+    if (R > 130 && R - B > 30 && G > 100 || B > R + 20 && B > G + 30 || Math.abs(R - 66) < 3 && Math.abs(G - 64) < 3 && Math.abs(B - 59) < 3) drop.add(r); }
+  const keep = []; for (let t = 0; t < ix.length; t += 3) if (!drop.has(f(ix[t]))) keep.push(ix[t], ix[t + 1], ix[t + 2]);
+  const g = geo.clone(); g.setIndex(keep); g.userData.keep = true; return g;
 }
 /* the deck-landing drill is flown in the yellow primary trainer, whatever is parked in the hangar */
 const TRAINER = { top: '#e3bd2f', top2: '#e3bd2f', under: '#e3bd2f', nose: '#27408a', spin: '#1b1c1e', radial: true, mark: 'us', jacket: '#7a5433', model: 'stearman' };
@@ -3213,21 +3239,46 @@ function buildStrip() { // the forward airstrip on its spit: the land-based type
   bx(tar, 22, .14, 412, 0, .05, 0); bx(tar2, 9, .12, 190, -27, .04, 100); bx(tar2, 22, .12, 9, -16, .04, 190); bx(tar2, 22, .12, 9, -16, .04, 10); bx(tar2, 16, .12, 60, -42, .04, 108);
   for (let z = -180; z <= 180; z += 30) bx(wht, .8, .04, 13, 0, .13, z);
   for (const e of [-1, 1]) { for (let i = -3; i <= 3; i++) if (i) bx(wht, 1.5, .04, 16, i * 2.7, .13, e * 194); for (let z = -200; z <= 200; z += 25) { bx(wht, .5, .3, .5, e * 12.2, .15, z); } }
-  bx(wood, 7, 10, 7, -52, 5, 20); bx(col('#cfd6d8'), 8.6, 3, 8.6, -52, 11.5, 20); bx(col('#16242c'), 8.7, 1.2, 8.7, -52, 11.8, 20); part(B, null, UP, dk, 6.6, 2.4, 6.6, -52, Y + 14.2, 20); cy(dk, .12, 6, -52, 18, 20); bx(wood, 9.4, .25, 9.4, -52, 9.9, 20); bx(wood, .3, 10, 3, -47.5, 5, 21, .5);
+  const real = !lowQ() && PADP.every(k => PROPS[k]); world.userData.stripReal = real;
+  if (!real) { bx(wood, 7, 10, 7, -52, 5, 20); bx(col('#cfd6d8'), 8.6, 3, 8.6, -52, 11.5, 20); bx(col('#16242c'), 8.7, 1.2, 8.7, -52, 11.8, 20); part(B, null, UP, dk, 6.6, 2.4, 6.6, -52, Y + 14.2, 20); cy(dk, .12, 6, -52, 18, 20); bx(wood, 9.4, .25, 9.4, -52, 9.9, 20); bx(wood, .3, 10, 3, -47.5, 5, 21, .5); }
   for (const z of [-90, -52, -14]) { cy(hut, 8, 28, 46, 0, z, Math.PI / 2, 0, 0, 5.4); bx(dk, 3, 4.2, .3, 46, 2, z + 14.1); bx(dk, 1.2, 1.2, .3, 42, 2.6, z - 14.1); cy(dk, .2, 2, 49, 5.6, z - 6); }
-  cy(col('#5f665c'), 13, 34, 38, 0, 62, Math.PI / 2, 0, 0, 9); bx(dk, 20, 8, .4, 38, 4, 79.2); bx(col('#5f665c'), 26, .5, 3, 38, 0.2, 80);   // blister hangar
+  if (!real) { cy(col('#5f665c'), 13, 34, 38, 0, 62, Math.PI / 2, 0, 0, 9); bx(dk, 20, 8, .4, 38, 4, 79.2); bx(col('#5f665c'), 26, .5, 3, 38, 0.2, 80); }   // blister hangar
   for (const z of [78, 108, 138]) { // aircraft at dispersal behind sandbag revetments, noses toward the runway
     bx(sk, 10, 1.5, 1.4, -43, 2.3, z, 0, 0, .1); bx(sk, 2.5, .26, 12.6, -41.4, 2.1, z); bx(sk, 1.2, .2, 4.6, -47.4, 2.1, z); bx(sk, 1.5, 1.7, .2, -47.5, 3, z); cy(un, .75, 1.2, -38, 2.75, z, 0, 0, Math.PI / 2); for (const w of [-2, 2]) bx(dk, .25, 1.9, .25, -41.4, 1, z + w);
     bx(bag, 1.6, 2, 15, -50.5, 1, z); bx(bag, 12, 2, 1.6, -45, 1, z - 8); bx(bag, 12, 2, 1.6, -45, 1, z + 8);
   }
   for (let i = 0; i < 12; i++) cy(col(i % 3 ? '#6f2f25' : '#4c5a3c'), .5, 1.3, 26 + (i % 4) * 1.2, .65, 36 + Math.floor(i / 4) * 1.2);
-  bx(olive, 2.4, 2, 2, 22, 1.7, 28); cy(col('#6b705a'), 1.2, 5, 22, 1.9, 32, Math.PI / 2); bx(dk, 2.4, .5, 7.4, 22, .7, 30.5);                                // fuel bowser
+  if (!real) { bx(olive, 2.4, 2, 2, 22, 1.7, 28); cy(col('#6b705a'), 1.2, 5, 22, 1.9, 32, Math.PI / 2); bx(dk, 2.4, .5, 7.4, 22, .7, 30.5); }                                // fuel bowser
   for (const [x, z, r] of [[30, -120, .3], [-30, -150, 1.2]]) { bx(olive, 2.3, 1.9, 1.9, x, 1.75, z); bx(col('#7a7458'), 2.5, 2.1, 4.2, x, 2.05, z + 3.2); bx(dk, 2.5, .5, 6.4, x, .75, z + 2.2); }
   for (const [x, z] of [[40, 108], [50, 116], [42, 128], [52, 132]]) part(B, null, UP, col('#8a8f6a'), 4.4, 3.2, 4.4, x, Y + 1.6, z);
   cy(dk, .12, 7, 20, 3.5, -150); cy(col('#d9622b'), .45, 3.2, 21.7, 6.7, -150, 0, 0, Math.PI / 2); cy(dk, .2, 26, -40, 13, -60); for (const a of [0, 2.1, 4.2]) bx(dk, .05, 27, .05, -40 + Math.cos(a) * 5, 13, -60 + Math.sin(a) * 5, Math.sin(a) * .38, 0, -Math.cos(a) * .38);
   for (const [x, z] of [[-30, -120], [34, 170], [-34, 205]]) { part(B, null, UT, bag, 5, 3, 5, x, Y + .5, z); cy(dk, .16, 5, x, 2.2, z, .9); cy(dk, .5, .8, x, .4, z); }
   const m = new T.Mesh(B.geo(), GM); m.position.set(PAD.x, 0, PAD.z); m.rotation.y = PAD.yaw; world.add(m);
+  if (!lowQ()) { // painted concrete on the runway and taxiways, worn grass round them
+    const cm = RUNM(), gr = GRASSM(), slab = (w, l, x, z, y, mat, rx) => { const q = new T.Mesh(new T.PlaneGeometry(w, l).rotateX(-Math.PI / 2), mat); q.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? l : w) / rx; }); q.position.set(x, Y + y, z); q.receiveShadow = true; m.add(q); };
+    slab(22, 412, 0, 0, .125, cm, 24); slab(9, 190, -27, 100, .105, cm, 24); slab(22, 9, -16, 190, .105, cm, 24); slab(22, 9, -16, 10, .105, cm, 24); slab(16, 60, -42, 108, .105, cm, 24);
+    for (const sg of [-1, 1]) slab(44, 430, sg * 33, 0, .03, gr, 30);
+  }
+  padDress();
 }
+/* the take-off spot dressed with painted models: ground crew waving her off, a tug with its bowser, and on the strip a real hangar and control tower. Low keeps the built shapes. */
+const PADP = ['hangar', 'ctower', 'crew', 'tug'];
+let runM = null, grassM = null;
+const RUNM = () => runM || (runM = (() => { const t = new T.TextureLoader().load('img/fx/runway' + (CAR.q && !MOBILE ? '' : '-lo') + '.webp'); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = 4; const m = new T.MeshStandardMaterial({ map: t, roughness: .95, color: 0xc8c6c0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); m.userData.keep = true; return m; })());
+const GRASSM = () => grassM || (grassM = (() => { const t = new T.TextureLoader().load('img/fx/grass' + (CAR.q && !MOBILE ? '' : '-lo') + '.webp'); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = 4; const m = new T.MeshStandardMaterial({ map: t, roughness: 1, color: 0xb4b8a4, transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); m.userData.keep = true; return m; })());
+function padDress() {
+  if (!world || lowQ() || !PROPS.crew) return; if (world.userData.padDress) world.remove(world.userData.padDress);
+  const g = new T.Group(); g.position.set(PAD.x, PAD.y, PAD.z); g.rotation.y = PAD.yaw; world.userData.padDress = g; world.add(g);
+  const put = (k, size, x, z, ry, y) => { const o = prop(k, size, x, y || 0, z, ry); if (o) g.add(o); return o; }, S = PAD.spot;
+  // the crew: a man ahead and to the left giving her the go, two more standing clear
+  put('crew', .74, -9, S - 14, PADR.crew + .5); put('crew', .74, -13, S + 6, PADR.crew + 1.2); put('crew', .74, 11, S + 10, PADR.crew - 1.9);
+  if (PAD.carrier) put('tug', 8, -15, S + 8, PADR.tug + Math.PI / 2 + .1);
+  else {
+    put('tug', 8, -20, S - 30, PADR.tug + 1.1);
+    if (world.userData.stripReal) { const dy = -PAD.y + AF.y; put('hangar', 36, 40, 62, PADR.hangar, dy); put('ctower', 11, -54, 20, PADR.ctower, dy); }
+  }
+}
+const PADR = { crew: 0, tug: 0, hangar: Math.PI / 2, ctower: 0 }; // turns that face each model the right way on the spot
 /* the welcome home: once she has stopped on the deck or the strip, the ground crew runs out from the side, cheers round her and throws a cap. Any key or tap skips it. */
 const CREW = { on: false, t: 0, len: 6.5, men: [], a0: 0, cap: null };
 function crewMan(jk, i) {
@@ -3394,7 +3445,7 @@ function loadMission(i) {
   START.set(M.start[0], M.start[1], M.start[2]); SHIP.set(M.ship[0], 0, M.ship[1]);
   const fleet = M.home === 'carrier' ? [['carrier', 0, 0], ['destroyer', -330, 180], ['destroyer', 300, -240]] : [['destroyer', 0, 0], ['destroyer', -260, 150], ['destroyer', 240, -170]];
   for (const [k, dx, dz] of fleet) { const s = buildShip(k, false); s.position.set(SHIP.x + dx, 0, SHIP.z + dz); s.rotation.y = -.3; world.add(s); }
-  if (AF) buildStrip();
+  if (AF) buildStrip(); else padDress(); // the deck crew and the tow tractor too
   PADV.set(PAD.x, PAD.y, PAD.z); setGate(1); homeMark = { name: PAD.name, aim: new V3(PAD.x, PAD.y + 30, PAD.z), home: true };
   objs = M.targets.map(buildObjective); buildFront();
   PM = CAR.plane >= 0 ? PLANES[CAR.plane] : { spd: 1, turn: 1, arm: 1, gun: 1 };
