@@ -2153,6 +2153,24 @@ function carrierModel() {
     CARV.list = CARV.list.filter(c => c.parent); CARV.list.forEach(carrierDress);
   }).catch(() => { CARV.q = 0; });
 }
+// painted props from image-to-3D models: bunker, Bofors pit, supply shed, barracks, lorry, water tower and tank wrecks. Each is ~4-10k triangles and a 512 (1024 on Sharp desktop) texture,
+// stored at 20 m across with its base at y 0. Fetched in the menu; a mission built before they arrive keeps the built-in shapes, and so does Low
+const PROPS = {}, PROPN = ['bunker', 'bofors', 'depot', 'barracks', 'truck', 'tower', 'sherman', 'chiha'], PROPY = { bunker: 0, bofors: 0, depot: 0, barracks: 0, truck: 0, tower: 0, sherman: 0, chiha: 0 };
+function propsLoad() {
+  if (PROPS.q || lowQ()) return; PROPS.q = 1; const hi = CAR.q && !MOBILE, dir = 'models/props/';
+  for (const k of PROPN) Promise.all([fetch(dir + k + '.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject()), new Promise((ok, no) => new T.TextureLoader().load(dir + k + (hi ? '-hi' : '') + '.webp', ok, null, no))]).then(([b, t]) => {
+    const h = new Uint32Array(b, 0, 2), n = h[0], ni = h[1]; let o = 8; const q = new Int16Array(b, o, n * 3); o += (n * 3 + (n * 3) % 2) * 2; const nq = new Int8Array(b, o, n * 3); o += Math.ceil(n * 3 / 4) * 4; const uq = new Uint16Array(b, o, n * 2); o += n * 4;
+    const p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = q[i] / 256; const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const nf = new Float32Array(n * 3), uf = new Float32Array(n * 2); for (let i = 0; i < n * 3; i++) nf[i] = nq[i] / 127; for (let i = 0; i < n * 2; i++) uf[i] = uq[i] / 65535; // plain floats: fuse() merges these with the rest of the base
+    g.setAttribute('normal', new T.BufferAttribute(nf, 3)); g.setAttribute('uv', new T.BufferAttribute(uf, 2));
+    g.setIndex(new T.BufferAttribute(n < 65536 ? new Uint16Array(b, o, ni) : new Uint32Array(b, o, ni), 1)); g.computeBoundingSphere(); g.userData.keep = true;
+    t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = 4; const mat = new T.MeshStandardMaterial({ map: t, roughness: .86, metalness: .08, color: 0xd2d2d2 }), dark = mat.clone(); dark.color.setHex(0x4a4743); mat.userData.keep = dark.userData.keep = true;
+    PROPS[k] = { geo: g, mat, dark };
+  }).catch(() => {});
+}
+function prop(k, size, x, y, z, ry, own) { // own: a material of its own, so that this one can be burnt out on its own
+  const d = PROPS[k]; if (!d || lowQ()) return null; const m = new T.Mesh(d.geo, own === 'dark' ? d.dark : own ? d.mat.clone() : d.mat); m.scale.setScalar(size / 20); m.position.set(x, y, z); m.rotation.y = (ry || 0) + PROPY[k]; m.castShadow = m.receiveShadow = true; return m;
+}
+const propsBurn = o => { for (const m of o.group.userData.burn || []) m.material.color.setHex(0x3e3b38); };
 function carrierDress(g) {
   if (!CARV.geo || g.userData.dressed || lowQ()) return; g.userData.dressed = true;
   for (const o of g.children) if (o.material === HULLM || o.material === SHIPM) o.visible = false;
@@ -2587,24 +2605,25 @@ function buildObjective(t) {
     const pv = new T.Group(); pv.position.y = 40; for (const y of [-5, -1.7, 1.7, 5]) pv.add(box(20, .4, .4, steel, 0, y, 0)); for (let x = -10; x <= 10; x += 2.5) pv.add(box(.4, 10.4, .4, steel, x, 0, 0)); pv.add(box(.8, 12, .8, steel, 0, -1, -.8)); top.add(pv); g.userData.spin = pv;
     g.add(box(10, 5, 8, conc, 14, 2.5, 8)); g.add(box(11, .6, 9, steel, 14, 5.3, 8)); ay = 24;
   } else if (t.kind === 'battery') {
-    g.add(box(30, 1.2, 26, conc, 0, .6, 0)); g.add(box(20, 7, 16, conc, 0, 4.5, -1)); g.add(box(23, 1.6, 19, conc, 0, 8.6, -1)); g.add(box(8, 3.4, 2, dk, 0, 5, 7.2));
+    g.add(box(30, 1.2, 26, conc, 0, .6, 0)); const bk = prop('bunker', 24, 0, 1.1, 0, 0, true);
+    if (bk) { g.add(bk); g.userData.burn = [bk]; } else { g.add(box(20, 7, 16, conc, 0, 4.5, -1)); g.add(box(23, 1.6, 19, conc, 0, 8.6, -1)); g.add(box(8, 3.4, 2, dk, 0, 5, 7.2));
     const b = cyl(.75, .95, 17, steel, 0, 6, 14, 12); b.rotation.x = Math.PI / 2 - .16; top.add(b); top.add(box(5, 4, 5, steel, 0, 5.2, 6));
-    for (let a = 0; a < 6.28; a += .5) g.add(box(2.6, 1.6, 1.6, bag, Math.cos(a) * 13.5, 1.6, Math.sin(a) * 12 - 1)).rotation.y = -a;
+    for (let a = 0; a < 6.28; a += .5) g.add(box(2.6, 1.6, 1.6, bag, Math.cos(a) * 13.5, 1.6, Math.sin(a) * 12 - 1)).rotation.y = -a; }
     hx = 13; hy = 14; hz = 12; ay = 7; ry = 0;
   } else if (t.kind === 'depot') {
     g.add(box(38, 1, 30, conc, 0, .5, 0)); const tank = std('#b9bdb8', .45, .7);
     for (const [x, z] of [[-10, -6], [3, -6], [-3.5, 6]]) { top.add(cyl(5.4, 5.4, 8, tank, x, 5, z, 18)); top.add(cyl(5.5, 5.5, .5, steel, x, 9.2, z, 18)); top.add(cyl(.35, .35, 9, steel, x + 5.6, 4.5, z, 6)); }
-    g.add(box(10, 5, 8, std('#6e6a55', .9), 13, 3.5, 7)); g.add(box(11, .5, 9, steel, 13, 6.2, 7)); for (let i = 0; i < 6; i++) g.add(cyl(.9, .9, 1.8, std('#5a3a2a', .8), 12 + (i % 3) * 2.1, 1.9, -6 - Math.floor(i / 3) * 2.1, 8));
+    const sh = prop('depot', 15, 13.5, 1, 5, 0, true); if (sh) { g.add(sh); g.userData.burn = [sh]; } else { g.add(box(10, 5, 8, std('#6e6a55', .9), 13, 3.5, 7)); g.add(box(11, .5, 9, steel, 13, 6.2, 7)); for (let i = 0; i < 6; i++) g.add(cyl(.9, .9, 1.8, std('#5a3a2a', .8), 12 + (i % 3) * 2.1, 1.9, -6 - Math.floor(i / 3) * 2.1, 8)); }
     hx = 18; hy = 12; hz = 14; ay = 6;
   } else { ship = true; const s = buildShip(t.kind, true); top.add(s); if (t.kind === 'cruiser') { hx = 11; hy = 30; hz = 86; ay = 10; } else { hx = 9; hy = 20; hz = 57; ay = 8; } ry = t.at[2]; }
   const pos = new V3(); if (ship) pos.set(t.at[0], 0, t.at[1]); else { const s = ISL[t.isl]; pos.set(s.x, s.h - 10, s.z); }
-  if (!ship) { const pit = mesh(new T.CylinderGeometry(5, 5.6, 2.4, 8, 1, true), bag, -15, 1.2, -11); pit.material.side = T.DoubleSide; g.add(pit); const gun = box(.5, .5, 6, steel, -15, 3.6, -11); gun.rotation.x = -.9; g.add(gun); }
+  if (!ship) { const bf = prop('bofors', 13, -15, 0, -11, .6); if (bf) g.add(bf); else { const pit = mesh(new T.CylinderGeometry(5, 5.6, 2.4, 8, 1, true), bag, -15, 1.2, -11); pit.material.side = T.DoubleSide; g.add(pit); const gun = box(.5, .5, 6, steel, -15, 3.6, -11); gun.rotation.x = -.9; g.add(gun); } }
   if (!ship) { // the base around the target: watchtower, barracks, lorries, searchlight, perimeter wire
     const B = new Batch(), olive = col('#5a5d44'), canvas = col('#7a7458'), dkc = col('#1f201e'), stl = col('#4a4d4a'), tin = col('#6d6f6a'), wd = col('#5a4632');
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) part(B, null, UB, wd, .35, 10, .35, 24 + sx * 1.5, 5, -20 + sz * 1.5);
     part(B, null, UB, wd, 4.4, .3, 4.4, 24, 10, -20); part(B, null, UB, olive, 3.2, 2.2, 3.2, 24, 11.2, -20); part(B, null, UP, tin, 3, 1.4, 3, 24, 13, -20); part(B, null, UB, dkc, 3.3, .7, 3.3, 24, 11.5, -20);
-    for (const [bx, bz] of [[-6, 26], [-26, 24]]) { part(B, null, UB, olive, 17, 3.4, 6.5, bx, 1.7, bz); part(B, null, UB, tin, 17.6, .3, 4.2, bx, 4.2, bz - 1.7, .5); part(B, null, UB, tin, 17.6, .3, 4.2, bx, 4.2, bz + 1.7, -.5); for (let k = -3; k <= 3; k++) part(B, null, UB, dkc, 1.1, 1, .2, bx + k * 2.3, 2, bz - 3.3); }
-    for (const [tx, tz, tr] of [[14, 24, .2], [20, 27, -.3], [30, 6, 1.4]]) { const Fm = new T.Matrix4().makeRotationY(tr).setPosition(tx, 0, tz); part(B, Fm, UB, olive, 2.3, 1.9, 1.9, 0, 1.75, -2.2); part(B, Fm, UB, canvas, 2.5, 2.1, 4.2, 0, 2.05, 1); part(B, Fm, UB, dkc, 2.5, .5, 6.4, 0, .75, 0); for (const wx of [-1.2, 1.2]) for (const wz of [-2.2, 1.6]) part(B, Fm, UC, dkc, .55, .4, .55, wx, .55, wz, 0, 0, Math.PI / 2); }
+    for (const [bx, bz] of [[-6, 26], [-26, 24]]) if (PROPS.barracks && !lowQ()) g.add(prop('barracks', 17, bx, 0, bz)); else { part(B, null, UB, olive, 17, 3.4, 6.5, bx, 1.7, bz); part(B, null, UB, tin, 17.6, .3, 4.2, bx, 4.2, bz - 1.7, .5); part(B, null, UB, tin, 17.6, .3, 4.2, bx, 4.2, bz + 1.7, -.5); for (let k = -3; k <= 3; k++) part(B, null, UB, dkc, 1.1, 1, .2, bx + k * 2.3, 2, bz - 3.3); }
+    for (const [tx, tz, tr] of [[14, 24, .2], [20, 27, -.3], [30, 6, 1.4]]) if (PROPS.truck && !lowQ()) g.add(prop('truck', 7, tx, 0, tz, tr + Math.PI / 2)); else { const Fm = new T.Matrix4().makeRotationY(tr).setPosition(tx, 0, tz); part(B, Fm, UB, olive, 2.3, 1.9, 1.9, 0, 1.75, -2.2); part(B, Fm, UB, canvas, 2.5, 2.1, 4.2, 0, 2.05, 1); part(B, Fm, UB, dkc, 2.5, .5, 6.4, 0, .75, 0); for (const wx of [-1.2, 1.2]) for (const wz of [-2.2, 1.6]) part(B, Fm, UC, dkc, .55, .4, .55, wx, .55, wz, 0, 0, Math.PI / 2); } if (PROPS.tower && !lowQ()) g.add(prop('tower', 7, 33, 0, -10));
     part(B, null, UC, stl, 1.2, .6, 1.2, -24, .3, 4); part(B, null, UC, stl, .9, 1.4, .9, -24, 1.9, 4, Math.PI / 2 - .6); part(B, null, UC, col('#cfd6d8'), .8, .1, .8, -24, 2.3, 4.72, Math.PI / 2 - .6);
     for (let i = 0; i < 12; i++) part(B, null, UC, col(i % 3 ? '#5a3a2a' : '#8a2c22'), .5, 1.2, .5, -30 + (i % 4) * 1.2, .6, -20 + Math.floor(i / 4) * 1.2);
     const R = 40, N = 24; for (let i = 0; i < N; i++) { const a = i / N * 6.283, a2 = (i + .5) / N * 6.283, L = 2 * R * Math.sin(Math.PI / N); part(B, null, UB, wd, .25, 2.4, .25, Math.cos(a) * R, 1.2, Math.sin(a) * R); if (i !== 6) for (const y of [1, 1.6, 2.2]) part(B, null, UB, stl, L, .06, .06, Math.cos(a2) * R * Math.cos(Math.PI / N), y, Math.sin(a2) * R * Math.cos(Math.PI / N), 0, -a2 + Math.PI / 2, 0); }
@@ -2877,7 +2896,8 @@ function buildFront() {
     // knocked-out armour from the first hours of the fight
     for (const [k, d, g] of [[-.3, S.dT + 70, ga], [.34, S.dT + 44, ge], [.05, S.dT + 120, ga]]) {
       const p = at(d + rand(-8, 8), S.half * k); if (!land(p)) continue; const Fm = frameAt(p[0], p[1], S.yaw + rand(-1, 1));
-      part(B, Fm, g.h, scorch, 1, 1, 1, 0, 0, 0); part(B, Fm, g.t, scorch, 1, 1, 1, .3, 2.75, -.2, .1, rand(-1, 1), .16); smokers.push({ x: p[0], y: groundAt(p[0], p[1]) + 3, z: p[1], size: rand(9, 12), fire: true, t: rand(0, 1) });
+      const wk = { us: 'sherman', uk: 'sherman', jp: 'chiha' }[g === ga ? F.ally : F.foe], wm = wk && prop(wk, 7.2, 0, 0, 0, 0, 'dark');
+      if (wm) { wm.matrixAutoUpdate = false; wm.matrix.copy(Fm).multiply(new T.Matrix4().makeRotationY(PROPY[wk]).scale(new T.Vector3(.36, .36, .36))); world.add(wm); } else { part(B, Fm, g.h, scorch, 1, 1, 1, 0, 0, 0); part(B, Fm, g.t, scorch, 1, 1, 1, .3, 2.75, -.2, .1, rand(-1, 1), .16); } smokers.push({ x: p[0], y: groundAt(p[0], p[1]) + 3, z: p[1], size: rand(9, 12), fire: true, t: rand(0, 1) });
     }
     // a village caught in the fighting
     if (S.c.village) {
@@ -3566,7 +3586,7 @@ function updateObjs(dt) {
 function hurtObj(o, dmg) {
   if (!o.alive) return; o.hp -= dmg; if (o.hp > 0) return;
   o.alive = false; o.boomT = o.kind === 'depot' ? 3 : 1.4; cut++; shake = 1; addScore(500); if (cut === 1 && objs.length > 1) raidT = 14;
-  if (o.kind === 'radar') { o.top.scale.y = .5; o.top.rotation.z = .55; if (o.group.userData.spin) o.group.userData.spin.visible = false; } else if (!o.ship) o.top.visible = false;
+  if (o.kind === 'radar') { o.top.scale.y = .5; o.top.rotation.z = .55; if (o.group.userData.spin) o.group.userData.spin.visible = false; } else if (!o.ship) o.top.visible = false; propsBurn(o);
   explode(o.aim, 40); explode(_c.copy(o.pos).setY(o.pos.y + 6), 30);
   feed({ radar: 'Radar ', battery: 'Battery ', depot: 'Depot ', freighter: 'Freighter ', cruiser: 'Cruiser ' }[o.kind] + o.name + (o.ship ? ' sunk' : ' destroyed'));
   const name = o.name.charAt(0) + o.name.slice(1).toLowerCase(), left = objs.length - cut;
@@ -5049,7 +5069,7 @@ $('b-calog').onclick = logOpen; $('b-lgback').onclick = campOpen; $('b-camp').on
 $('b-duel').onclick = () => duelStart('df'); $('b-zone').onclick = () => duelStart('zone'); $('b-ship').onclick = () => duelStart('ship'); $('b-land').onclick = () => duelStart('land'); $('b-isle').onclick = () => duelStart('isle'); $('b-duel2').onclick = () => duelStart(); $('b-board3').onclick = board; $('b-start0').onclick = () => $('b-start').click();
 $('b-start').onclick = () => { DUEL.on = false; if (!CAR.ctl && mIdx === 0 && !done.includes(0)) return ctlOpen(true); briefFilm(startGame); }; $('b-retry').onclick = startGame; $('b-restart1').onclick = startGame; $('b-resume').onclick = resume; $('b-pause').onclick = pause; $('b-board1').onclick = board; $('b-board2').onclick = board;
 $('b-cont').onclick = () => { const k = CK; if (!k || k.m !== mIdx) return startGame(); startGame(); contd = true;
-  objs.forEach((o, i) => { if (!k.dead[i]) return; o.alive = false; o.hp = 0; o.boomT = 0; cut++; if (o.kind === 'radar') { o.top.scale.y = .5; o.top.rotation.z = .55; if (o.group.userData.spin) o.group.userData.spin.visible = false; } else if (o.ship) o.group.visible = false; else o.top.visible = false; });
+  objs.forEach((o, i) => { if (!k.dead[i]) return; o.alive = false; o.hp = 0; o.boomT = 0; cut++; if (o.kind === 'radar') { o.top.scale.y = .5; o.top.rotation.z = .55; if (o.group.userData.spin) o.group.userData.spin.visible = false; } else if (o.ship) o.group.visible = false; else { o.top.visible = false; propsBurn(o); } });
   if (cut >= objs.length) toExtract('Welcome back.', 0); else radio('Welcome back, ' + M.cs + '. ' + (objs.length - cut === 1 ? 'One more.' : (objs.length - cut) + ' to go.'));
   updateObjective(); };
 $('b-again').onclick = () => { if (!endWon) return startGame(); if (!nextOk(mIdx)) return board(); loadMission(nextOf(mIdx)); fillBoard(); briefFilm(startGame); };
@@ -5504,7 +5524,7 @@ netInit();
 if (!FLOW.nat && done.length && natOf(startAt)) { FLOW.nat = natOf(startAt); FLOW.war = FLOW.nat.war; FLOW.step = 2; flowSave(); }
 if (FLOW.nat && !FLOW.nat.lv.includes(startAt)) startAt = FLOW.nat.lv.find(i => !done.includes(i) && !locked(i)) ?? FLOW.nat.lv[0];
 if (locked(startAt)) startAt = 0; loadMission(startAt); fillBoard(); show('s-menu'); $('fps').hidden = !CAR.fps;
-loadModel('bomb'); setTimeout(() => loadModel('stearman'), 3500); // the trainer is the larger file: fetched once the menu is up
+loadModel('bomb'); setTimeout(() => loadModel('stearman'), 3500); setTimeout(propsLoad, 6000); // the trainer is the larger file: fetched once the menu is up
 window.__game = { CREW, TRAINER, DRILL, MODELS, loadModel, modelSwap, PLANES, GEAR, NET, LOG, FACTIONS, PK, pkSet, CAR, pilotOpen, fillPilot, PARTS, EVENTS, sideTick, radioQ, finish: () => finish(), coach, SIDE, LOADS, storyTick, duelDone, logOpen, STORY, CAMP, VOX, chat, say, LAND, launch, landGun, weatherSet, dailyShow, duelStartMode: m => duelStart(m), DUEL, duelStart, duelMsg, duelHit, tr, setLang, pickVoice, call, sideOf, hitFrom, scanThreats, get radioQ() { return radioQ; }, startGame, NET, skyGot, skyJoin, netJoin, netClaim, fillRank, rpc, P, keys, MOBILE, postOff: v => { POST.bad = !!v; }, post: () => ({ on: postOn(), bad: POST.bad, w: POST.w, h: POST.h, msaa: !!(POST.rt && POST.rt.isWebGLMultisampleRenderTarget) }), perf: () => ({ RS, resCap, detail, fpsNow }), setDetail, tuneWith(f) { fpsNow = f; tune(); }, PAD, padLocal, approach, DRILL, drillStart, CINE, cine, MED, MEDALS, medCheck, fillMedals, gateMark, input, get objs() { return objs; }, get enemies() { return enemies; }, get tanks() { return gtanks; }, get sites() { return SITES; }, get men() { return men; }, hurtTank, blast, groundAt, toExtract, camera, renderer, scene, get state() { return state; }, get M() { return M; }, loadMission(i) { loadMission(i); fillBoard(); }, step(n) { for (let i = 0; i < n; i++) tick(1 / 60, performance.now()); shadowSet(); shadowTick(); }, draw: () => draw(), SHADOW, CAR, get wing() { return wing; }, get pals() { return pals; }, PLANES, get PM() { return PM; }, get plane() { return plane; }, audio: () => ({ ac: !!ac, st: ac && ac.state, mus: !!musGain, step: musStep }), finishNow(won) { endWon = won; finish(); }, stats: () => ({ score, bomberKills, fleetHits, siteBreaks, time, kills, boatKills, shots, hits, cut, phase, rkt: P.rkt, bombs: P.bombs }) };
 requestAnimationFrame(frame);
 /* the logo holds the screen until the first frames are out, and for at least a second so it is seen */
