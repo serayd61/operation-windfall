@@ -1917,8 +1917,8 @@ const sea = new T.Mesh(new T.PlaneGeometry(60000, 60000), new T.ShaderMaterial({
       vec3 refl = mix(mix(hz, mix(zn, vec3(0.64, 0.72, 0.74), 0.32), smoothstep(0.0, 0.16, r.y)), zn, smoothstep(0.06, 0.7, r.y));
       vec3 c = mix(base, refl, fr * 0.72 * (1.0 - 0.45 * rf * reef));
       float sp = max(dot(r, sd), 0.0); c *= 1.0 - 0.3 * cs; c += sc * (pow(sp, mix(260.0, 46.0, lost)) * mix(1.85, 0.35, lost) + pow(sp, 24.0) * 0.075) * (1.0 - 0.85 * cs);
-      float wc = smoothstep(0.64, 0.8, texture2D(nz, q * vec2(0.021, 0.0065) + tm * vec2(0.012, 0.004)).g) * smoothstep(0.52, 0.72, texture2D(nz, q * 0.0031 - tm * vec2(0.003, 0.002)).r) * (1.0 - smoothstep(400.0, 2400.0, dist)) * (1.0 - smoothstep(0.05, 0.3, s));
-      c = mix(c, vec3(0.9) * (1.0 - 0.3 * cs), wc * 0.5); // whitecaps
+      float wc = smoothstep(0.7, 0.86, texture2D(nz, q * vec2(0.021, 0.0065) + tm * vec2(0.012, 0.004)).g) * smoothstep(0.52, 0.72, texture2D(nz, q * 0.0031 - tm * vec2(0.003, 0.002)).r) * (1.0 - smoothstep(400.0, 2400.0, dist)) * (1.0 - smoothstep(0.05, 0.3, s));
+      c = mix(c, vec3(0.74, 0.77, 0.8) * (1.0 - 0.3 * cs), wc * 0.3 * (1.0 - 0.85 * rf * reef)); // whitecaps: few and soft, none in the calm lagoons, so they read as foam and not as lights after tone mapping
       float foam = smoothstep(0.37, 0.5, s) * (0.55 + 0.45 * sin(s * 70.0 - tm * 1.6 + g.x * 9.0));
       c = mix(c, vec3(0.86) * (1.0 - 0.3 * cs), clamp(foam, 0.0, 1.0) * 0.32);
       c = aerial(c, dist);
