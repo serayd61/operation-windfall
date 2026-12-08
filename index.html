@@ -2081,6 +2081,59 @@ function buildBank(C) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   BANKM.uniforms.tintC.value.copy(col(C.c)); bankMesh = new T.Mesh(g, BANKM); bankMesh.frustumCulled = false; bankMesh.renderOrder = -2; bankMesh.onBeforeRender = () => { bankMesh.position.set(camera.position.x, 0, camera.position.z); }; world.add(bankMesh);
 }
+/* towering clouds at the height the fighting happens: each one a heap of soft billowed puffs, flat-bottomed and domed, shaded blue-grey underneath and lit on the sun's side,
+   sorted far to near every few frames so they lay over one another properly. Near the camera a puff thins away and the screen whitens instead, so a cloud can be flown through.
+   Sharp gets the full sky of them, Fast fewer, Low none. */
+const billowTex = canvasTex(256, (g, s) => { // a cauliflower edge: many small round lumps inside a soft disc
+  for (let i = 0; i < 90; i++) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * s * .3, x = s / 2 + Math.cos(a) * d, y = s / 2 + Math.sin(a) * d * .85, r = s * (.06 + Math.random() * .1) * (1 - d / s * .9);
+    const gr = g.createRadialGradient(x, y - r * .45, r * .05, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.75)'); gr.addColorStop(.62, 'rgba(206,212,222,.6)'); gr.addColorStop(.9, 'rgba(160,170,186,.3)'); gr.addColorStop(1, 'rgba(150,160,178,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); } // each lump lit from above
+});
+const VCLM = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false,
+  uniforms: { map: { value: billowTex }, atl: CLOUDM.uniforms.atl, rol: CLOUDM.uniforms.rol, useA: { value: 0 }, topC: { value: new T.Color() }, botC: { value: new T.Color() }, sunC: U.sc, hz: U.hz, fogF: U.fogF, sunV: CLOUDM.uniforms.sunV, dim: CLOUDM.uniforms.dim },
+  vertexShader: 'uniform float useA; uniform vec2 rol; attribute vec4 off; attribute vec3 lit; varying vec2 vUv; varying vec3 vL; varying float vD; varying vec2 vP; void main() { vL = lit; vec4 mv = modelViewMatrix * vec4(off.xyz, 1.0); vD = -mv.z;\n'
+    + ' if (useA > 0.5) { float t = floor(lit.z * 2.546); vUv = (uv + vec2(mod(t, 4.0), 3.0 - floor(t / 4.0))) * 0.25; vP = position.xy; vec2 q = position.xy * vec2(1.0, 0.62); mv.xy += vec2(q.x * rol.x - q.y * rol.y, q.x * rol.y + q.y * rol.x) * off.w * 1.5; }\n'
+    + ' else { vUv = uv; float c = cos(lit.z), s = sin(lit.z); vP = vec2(position.x * c - position.y * s, position.x * s + position.y * c); mv.xy += vP * off.w; }\n'
+    + ' gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform sampler2D map; uniform sampler2D atl; uniform float useA; uniform vec3 topC; uniform vec3 botC; uniform vec3 sunC; uniform vec3 hz; uniform vec3 sunV; uniform vec3 dim; uniform float fogF; varying vec2 vUv; varying vec3 vL; varying float vD; varying vec2 vP;\n'
+    + ' void main() { vec4 tx = useA > 0.5 ? texture2D(atl, vUv) : texture2D(map, vUv); float a = tx.a; if (a < 0.01) discard; vec3 n = normalize(vec3(vP * 1.6, 0.6)); float l = clamp(dot(n, sunV) * 0.5 + 0.5, 0.0, 1.0); vec3 c;\n'
+    + ' if (useA > 0.5) c = pow(tx.rgb, vec3(2.2)) * mix(botC / max(topC, vec3(0.01)) * 0.35 + 0.65, vec3(1.0), clamp(vL.x * 1.3, 0.0, 1.0)) * topC * (0.92 + 0.12 * l) + sunC * (0.05 * l); else\n'
+    + ' c = mix(botC, topC, clamp(vL.x + (vUv.y - 0.5) * 0.3, 0.0, 1.0)) * (0.62 + 0.42 * pow(tx.r, 2.2)) * (0.85 + 0.25 * l) + sunC * (0.12 * l * l + 0.22 * vL.y * l);\n'
+    + ' c = mix(c, hz, smoothstep(fogF * 0.25, fogF * 1.1, vD) * 0.7); a *= smoothstep(18.0, 120.0, vD) * (1.0 - smoothstep(fogF * 0.9, fogF * 1.3, vD));\n'
+    + ' gl_FragColor = vec4(c * dim, a); \n#include <tonemapping_fragment>\n#include <encodings_fragment>\n }' });
+let volMesh = null; const VCL = { cl: [], fog: null, k: 0, ord: null, dep: null };
+function buildVol(C) {
+  if (volMesh) { world.remove(volMesh); volMesh.geometry.dispose(); volMesh = null; } VCL.cl = [];
+  if (lowQ()) return;
+  const nc = Math.round(clamp(C.n / 40, .5, 1.6) * (lite() ? 5 : 9)), per = CLOUDM.uniforms.atl.value ? (lite() ? 9 : 15) : (lite() ? 22 : 40), n = nc * per, off = new Float32Array(n * 4), lit = new Float32Array(n * 3); let i = 0;
+  const top = col(C.c).multiplyScalar(1.05), bot = col(C.c).multiply(col('#6c7a90')).lerp(U.hz.value, .12); VCLM.uniforms.topC.value.copy(top); VCLM.uniforms.botC.value.copy(bot);
+  const y0 = Math.max(260, C.y[0] - 60);
+  for (let q = 0; q < nc; q++) {
+    let cx = 0, cz = 0; for (let t = 0; t < 20; t++) { cx = rand(-5200, 5200); cz = rand(-5200, 5200); if (Math.hypot(cx - PAD.x, cz - PAD.z) > 900) break; } // keep the take-off clear
+    const R = rand(380, 720), Hh = R * rand(.6, 1.05), by = y0 + rand(-40, 120); VCL.cl.push({ x: cx, y: by + Hh * .45, z: cz, rx: R * 1.1, ry: Hh * .6 });
+    for (let k = 0; k < per; k++, i++) { // flat base, rising dome: puffs higher up sit closer to the middle
+      const h = Math.pow(Math.random(), .8), a = Math.random() * 6.283, rr = R * Math.sqrt(Math.random()) * (1 - h * .55), x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr, y = by + h * Hh, sz = rand(.5, .85) * R * (1 - h * .35);
+      const side = clamp((Math.cos(a) * SUN.x + Math.sin(a) * SUN.z) * (rr / R) * .5 + .5, 0, 1);
+      off.set([x, y, z, sz], i * 4); lit.set([clamp(h * 1.25 + .05, 0, 1), side, rand(0, 6.283)], i * 3); }
+  }
+  const g = new T.InstancedBufferGeometry(), pl = new T.PlaneGeometry(1, 1); g.index = pl.index; g.setAttribute('position', pl.attributes.position); g.setAttribute('uv', pl.attributes.uv);
+  const ao = new T.InstancedBufferAttribute(off, 4), al = new T.InstancedBufferAttribute(lit, 3); ao.setUsage(T.DynamicDrawUsage); al.setUsage(T.DynamicDrawUsage); g.setAttribute('off', ao); g.setAttribute('lit', al); g.instanceCount = n;
+  VCL.src = [off.slice(), lit.slice()]; VCL.ord = new Uint16Array(n).map((v, j) => j); VCL.dep = new Float32Array(n); VCL.k = 0;
+  VCLM.uniforms.useA.value = CLOUDM.uniforms.atl.value ? 1 : 0;
+  volMesh = new T.Mesh(g, VCLM); volMesh.frustumCulled = false; volMesh.renderOrder = 1; volMesh.userData.full = n; volMesh.userData.per = per; world.add(volMesh);
+  volMesh.onBeforeRender = volSort;
+}
+function volSort() { // far to near, every fourth frame: a few hundred numbers, cheap
+  if (VCL.k++ % 4) return; const [so, sl] = VCL.src, n = VCL.ord.length, cp = camera.position, d = VCL.dep, o = VCL.ord;
+  for (let j = 0; j < n; j++) { const dx = so[j * 4] - cp.x, dy = so[j * 4 + 1] - cp.y, dz = so[j * 4 + 2] - cp.z; d[j] = dx * dx + dy * dy + dz * dz; }
+  o.sort((a, b) => d[b] - d[a]); const g = volMesh.geometry, ao = g.attributes.off, al = g.attributes.lit;
+  for (let j = 0; j < n; j++) { const s = o[j]; ao.array[j * 4] = so[s * 4]; ao.array[j * 4 + 1] = so[s * 4 + 1]; ao.array[j * 4 + 2] = so[s * 4 + 2]; ao.array[j * 4 + 3] = so[s * 4 + 3]; al.array[j * 3] = sl[s * 3]; al.array[j * 3 + 1] = sl[s * 3 + 1]; al.array[j * 3 + 2] = sl[s * 3 + 2]; }
+  ao.needsUpdate = al.needsUpdate = true;
+}
+function volFog() { // inside a cloud the whole view goes white; on the way in and out it shades through
+  if (!VCL.fog) { VCL.fog = document.createElement('div'); VCL.fog.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:#eef1f4;opacity:0'; document.getElementById('view').insertAdjacentElement('afterend', VCL.fog); }
+  let k = 0; if (volMesh && state === 'play') { const p = camera.position; for (const c of VCL.cl) { const dx = (p.x - c.x) / c.rx, dy = (p.y - c.y) / c.ry, dz = (p.z - c.z) / c.rx, e = dx * dx + dy * dy + dz * dz; if (e < 1.2) k = Math.max(k, clamp((1.2 - e) / .7, 0, 1)); } }
+  const v = (k * .85).toFixed(2); if (VCL.fog.style.opacity !== v) VCL.fog.style.opacity = v;
+}
 let cloudMesh = null, SCEN = null, detail = 1, cloudC = null;
 function buildClouds(C) {
   cloudC = C; if (cloudMesh) { world.remove(cloudMesh); cloudMesh.geometry.dispose(); cloudMesh = null; }
@@ -2097,7 +2150,7 @@ function buildClouds(C) {
   const g = new T.InstancedBufferGeometry(), pl = new T.PlaneGeometry(1, 1); g.index = pl.index; g.setAttribute('position', pl.attributes.position); g.setAttribute('uv', pl.attributes.uv);
   g.setAttribute('off', new T.InstancedBufferAttribute(off, 3)); g.setAttribute('sz', new T.InstancedBufferAttribute(sz, 3)); g.setAttribute('tint', new T.InstancedBufferAttribute(tint, 4)); g.setAttribute('tile', new T.InstancedBufferAttribute(tile, 1)); g.instanceCount = n;
   cloudMesh = new T.Mesh(g, CLOUDM); cloudMesh.frustumCulled = false; cloudMesh.renderOrder = -1; cloudMesh.userData.full = n; cloudMesh.userData.per = per; world.add(cloudMesh);
-  buildBank(C); setDetail(detail);
+  buildBank(C); buildVol(C); setDetail(detail);
 }
 { // the painted clouds are fetched once; a sortie already in the air swaps to them when they land
   const ld = new T.TextureLoader(), fin = t => { t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 1; return t; };
@@ -2108,6 +2161,7 @@ function setDetail(d) { // 1 = everything, 0 = thinned scenery for a struggling 
   detail = d; if (!SCEN) return;
   SCEN.trees.forEach((m, i) => { m.count = d ? SCEN.full[i] : SCEN.full[i] >> 1; }); for (const m of SCEN.extra) m.visible = d > 0;
   if (cloudMesh) { const per = cloudMesh.userData.per; cloudMesh.geometry.instanceCount = d ? cloudMesh.userData.full : Math.floor(cloudMesh.userData.full / (2 * per)) * per; }
+  if (volMesh) volMesh.visible = d > 0 || !lite(); // a struggling phone drops them; Sharp only thins its other scenery
 }
 const _hzc = new T.Color();
 function applyEnv(E) {
@@ -5271,6 +5325,7 @@ function postSize() { // the targets follow the drawing buffer: the window, and 
   } else { POST.rt.setSize(w, h); POST.a.setSize(qw, qh); POST.b.setSize(qw, qh); }
 }
 function draw() {
+  volFog();
   CLOUDM.uniforms.sunV.value.copy(SUN).transformDirection(camera.matrixWorldInverse); { const u = _cUp.set(0, 1, 0).transformDirection(camera.matrixWorldInverse), l = Math.hypot(u.x, u.y); if (l > .05) CLOUDM.uniforms.rol.value.set(u.y / l, -u.x / l); } // clouds stand upright in the world, so they tilt on screen when the plane banks CLOUDM.uniforms.sunC.value.copy(sunLight.color);
   if (!postOn()) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
   try {
