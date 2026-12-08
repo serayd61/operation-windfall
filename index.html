@@ -2096,16 +2096,16 @@ const VCLM = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: f
     + ' gl_Position = projectionMatrix * mv; }',
   fragmentShader: 'uniform sampler2D map; uniform sampler2D atl; uniform float useA; uniform vec3 topC; uniform vec3 botC; uniform vec3 sunC; uniform vec3 hz; uniform vec3 sunV; uniform vec3 dim; uniform float fogF; varying vec2 vUv; varying vec3 vL; varying float vD; varying vec2 vP;\n'
     + ' void main() { vec4 tx = useA > 0.5 ? texture2D(atl, vUv) : texture2D(map, vUv); float a = tx.a; if (a < 0.01) discard; vec3 n = normalize(vec3(vP * 1.6, 0.6)); float l = clamp(dot(n, sunV) * 0.5 + 0.5, 0.0, 1.0); vec3 c;\n'
-    + ' if (useA > 0.5) c = pow(tx.rgb, vec3(2.2)) * mix(botC / max(topC, vec3(0.01)) * 0.35 + 0.65, vec3(1.0), clamp(vL.x * 1.3, 0.0, 1.0)) * topC * (0.92 + 0.12 * l) + sunC * (0.05 * l); else\n'
+    + ' if (useA > 0.5) c = pow(tx.rgb, vec3(2.2)) * topC * mix(vec3(0.86, 0.9, 0.98), vec3(1.07, 1.05, 1.02), l) + sunC * (0.04 * l); else\n'
     + ' c = mix(botC, topC, clamp(vL.x + (vUv.y - 0.5) * 0.3, 0.0, 1.0)) * (0.62 + 0.42 * pow(tx.r, 2.2)) * (0.85 + 0.25 * l) + sunC * (0.12 * l * l + 0.22 * vL.y * l);\n'
-    + ' c = mix(c, hz, smoothstep(fogF * 0.25, fogF * 1.1, vD) * 0.7); a *= smoothstep(18.0, 120.0, vD) * (1.0 - smoothstep(fogF * 0.9, fogF * 1.3, vD));\n'
-    + ' gl_FragColor = vec4(c * dim, a); \n#include <tonemapping_fragment>\n#include <encodings_fragment>\n }' });
+    + ' c = mix(c, hz, smoothstep(5000.0, 12000.0, vD) * 0.55); a *= smoothstep(18.0, 120.0, vD) * (1.0 - smoothstep(fogF * 0.9, fogF * 1.3, vD));\n'
+    + ' gl_FragColor = vec4(c * dim, a); \n#include <encodings_fragment>\n }' });
 let volMesh = null; const VCL = { cl: [], fog: null, k: 0, ord: null, dep: null };
 function buildVol(C) {
   if (volMesh) { world.remove(volMesh); volMesh.geometry.dispose(); volMesh = null; } VCL.cl = [];
-  if (lowQ()) return;
-  const nc = Math.round(clamp(C.n / 40, .5, 1.6) * (lite() ? 5 : 9)), per = CLOUDM.uniforms.atl.value ? (lite() ? 9 : 15) : (lite() ? 22 : 40), n = nc * per, off = new Float32Array(n * 4), lit = new Float32Array(n * 3); let i = 0;
-  const top = col(C.c).multiplyScalar(1.05), bot = col(C.c).multiply(col('#6c7a90')).lerp(U.hz.value, .12); VCLM.uniforms.topC.value.copy(top); VCLM.uniforms.botC.value.copy(bot);
+  if (lowQ() || !CLOUDM.uniforms.atl.value) return; // only once the painted clouds are here, so the two kinds always match
+  const useAt = !!CLOUDM.uniforms.atl.value, nc = Math.round(clamp(C.n / 40, .5, 1.6) * (lite() ? 5 : 9)), per = CLOUDM.uniforms.atl.value ? (lite() ? 9 : 15) : (lite() ? 22 : 40), n = nc * per, off = new Float32Array(n * 4), lit = new Float32Array(n * 3); let i = 0;
+  const top = useAt ? col(C.c).lerp(col('#c5bfb1'), .14) : col(C.c).multiplyScalar(1.05), bot = col(C.c).multiply(col('#6c7a90')).lerp(U.hz.value, .12); VCLM.uniforms.topC.value.copy(top); VCLM.uniforms.botC.value.copy(bot);
   const y0 = Math.max(260, C.y[0] - 60);
   for (let q = 0; q < nc; q++) {
     let cx = 0, cz = 0; for (let t = 0; t < 20; t++) { cx = rand(-5200, 5200); cz = rand(-5200, 5200); if (Math.hypot(cx - PAD.x, cz - PAD.z) > 900) break; } // keep the take-off clear
