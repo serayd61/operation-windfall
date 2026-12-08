@@ -1339,6 +1339,7 @@ try { renderer = new T.WebGLRenderer({ canvas, antialias: !lowGfx, powerPreferen
 catch (e) { fatal('WebGL is not available in this browser.'); return; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality ? 2 : 1));
 renderer.outputEncoding = T.sRGBEncoding;
+if (!lowGfx) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25; } // filmic highlights: bright cloud tops and sun glints roll off instead of clipping
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ helpers */
@@ -1870,7 +1871,9 @@ function shadowTick() {
   sunLight.target.position.copy(SHADOW.p); sunLight.position.copy(SHADOW.p).addScaledVector(SUN, 260); sunLight.target.updateMatrixWorld();
 }
 const U = { hz: { value: new T.Color() }, zn: { value: new T.Color() }, sd: { value: SUN }, sc: { value: new T.Color() }, tm: { value: 0 }, deep: { value: new T.Color() }, shal: { value: new T.Color() },
-  fogC: { value: new T.Color() }, fogN: { value: 900 }, fogF: { value: 9500 }, hmap: { value: null }, nz: { value: null }, cir: { value: null }, cirA: { value: 0 }, snm: { value: null }, snA: { value: 0 } };
+  fogC: { value: new T.Color() }, fogN: { value: 900 }, fogF: { value: 9500 }, hmap: { value: null }, nz: { value: null }, cir: { value: null }, cirA: { value: 0 }, snm: { value: null }, snA: { value: 0 }, haze: { value: new T.Color() }, hzA: { value: 1 }, reef: { value: 1 }, calm: { value: 1 } };
+/* aerial perspective, shared by the sea and the land: an exponential blue-white haze that deepens with distance, then the plain horizon fog at the far edge so both still meet the sky */
+const AER = `uniform vec3 haze; uniform float hzA; vec3 aerial(vec3 c, float dist){ float a = 1.0 - exp(-dist / (fogF * 0.55)); c = mix(c, haze, a * a * 0.55 * hzA); float f = smoothstep(fogN, fogF, dist); return mix(c, fogC, f * f * (3.0 - 2.0 * f)); }`;
 const sky = new T.Mesh(new T.SphereGeometry(18000, 32, 20), new T.ShaderMaterial({
   side: T.BackSide, depthWrite: false, fog: false, uniforms: U,
   vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -1889,7 +1892,8 @@ scene.add(sky);
 const sea = new T.Mesh(new T.PlaneGeometry(60000, 60000), new T.ShaderMaterial({
   uniforms: U, fog: false, extensions: { derivatives: true },
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sd; uniform vec3 sc; uniform vec3 deep; uniform vec3 shal; uniform vec3 fogC; uniform float fogN; uniform float fogF; uniform float tm; uniform sampler2D hmap; uniform sampler2D nz; uniform sampler2D snm; uniform float snA; varying vec3 vW;
+  fragmentShader: `uniform vec3 hz; uniform vec3 zn; uniform vec3 sd; uniform vec3 sc; uniform vec3 deep; uniform vec3 shal; uniform vec3 fogC; uniform float fogN; uniform float fogF; uniform float tm; uniform sampler2D hmap; uniform sampler2D nz; uniform sampler2D snm; uniform float snA; uniform float reef; uniform float calm; varying vec3 vW;
+    ${AER}
     vec2 wv(vec2 p, vec2 dir, float f, float a, float sp){ return dir * a * cos(dot(dir, p) * f + tm * sp); }
     void main(){
       vec2 p = vW.xz; vec3 toC = cameraPosition - vW; float dist = length(toC); vec3 v = toC / dist; float att = 1.0 / (1.0 + dist * 0.004);
@@ -1898,25 +1902,26 @@ const sea = new T.Mesh(new T.PlaneGeometry(60000, 60000), new T.ShaderMaterial({
       vec2 fw = fwidth(p); float fp = max(fw.x, fw.y); // metres of sea under one pixel: a wave finer than that would only shimmer, so it fades out
       #define WF(k) (1.0 - smoothstep(0.45, 1.5, (k) * fp))
       float k3 = WF(.15), k4 = WF(.29), k5 = WF(.53), k6 = WF(.97), k7 = WF(1.6), k8 = WF(2.9), k9 = WF(4.7);
-      vec2 g = wv(q, vec2(.8, .6), .034, .02, .7) * WF(.034) + wv(q, vec2(-.5, .86), .071, .024, 1.1) * WF(.071) + (wv(q, vec2(.2, -.98), .15, .04, 1.6) * k3 + wv(q, vec2(-.9, -.3), .29, .055, 2.1) * k4) * (.35 + .65 * att)
+      vec2 g = (wv(q, vec2(.8, .6), .034, .02, .7) * WF(.034) + wv(q, vec2(-.5, .86), .071, .024, 1.1) * WF(.071)) * mix(1.0, 0.55, calm) + (wv(q, vec2(.2, -.98), .15, .04, 1.6) * k3 + wv(q, vec2(-.9, -.3), .29, .055, 2.1) * k4) * (.35 + .65 * att)
         + (wv(q, vec2(.6, -.8), .53, .07, 2.7) * k5 + wv(q, vec2(-.3, .95), .97, .07, 3.4) * k6 + wv(q, vec2(.95, .2), 1.6, .06, 4.2) * k7) * att + (wv(q, vec2(-.7, -.7), 2.9, .06, 5.3) * k8 + wv(q, vec2(.1, 1.), 4.7, .05, 6.4) * k9) * att * att;
       float lost = 1.0 - (k3 + k4 + k5 + k6 + k7 + k8 + k9) / 7.0; // the detail that went: it comes back as a wider, softer glitter
       if (snA > 0.0) { float sk = snA * (1.0 - smoothstep(60.0, 900.0, dist)) * WF(.09); g += ((texture2D(snm, q * 0.045 + tm * vec2(0.011, 0.007)).rg + texture2D(snm, q * vec2(-0.031, 0.034) - tm * vec2(0.006, 0.01)).rg) - 1.0) * 0.16 * sk; }
-      vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
+      g *= 1.0 - 0.55 * calm * smoothstep(1400.0, 7000.0, dist); vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
       vec2 uv = p / ${SPAN.toFixed(1)} + 0.5; float s = 0.0;
-      if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) s = texture2D(hmap, uv).r;
-      float sh = smoothstep(0.12, 0.5, s); vec3 base = mix(deep, mix(deep, shal, 0.7), sh * sh * 0.45) * (0.86 + 0.3 * texture2D(nz, p * 0.0007 + tm * 0.0004).r);
+      float rv = 0.0; if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) { vec4 hm = texture2D(hmap, uv); s = hm.r; rv = hm.a; }
+      float sh = smoothstep(0.12, 0.5, s), rf = max(smoothstep(0.22, 0.47, s), smoothstep(0.1, 0.95, rv + (texture2D(nz, p * 0.0042).r - 0.5) * 0.5) * 0.75) * (0.8 + 0.4 * texture2D(nz, p * 0.011).g); vec3 base = mix(mix(deep, mix(deep, shal, 0.7), sh * sh * 0.45), shal * 1.12 + vec3(0.02, 0.05, 0.03), clamp(rf * 0.74 * reef, 0.0, 1.0)) * (0.86 + 0.3 * texture2D(nz, p * 0.0007 + tm * 0.0004).r);
+      base = mix(base, vec3(0.62, 0.74, 0.66), smoothstep(0.43, 0.5, s) * 0.45 * reef); // pale sand seen through the last metre of water
       float cs = smoothstep(0.5, 0.68, texture2D(nz, p * 0.00022 + tm * vec2(0.0021, 0.0013)).r); // drifting cloud shadow, the same one the land wears
       float fr = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
       vec3 r = reflect(-v, n); r.y = abs(r.y);
       vec3 refl = mix(mix(hz, mix(zn, vec3(0.64, 0.72, 0.74), 0.32), smoothstep(0.0, 0.16, r.y)), zn, smoothstep(0.06, 0.7, r.y));
-      vec3 c = mix(base, refl, fr * 0.72);
+      vec3 c = mix(base, refl, fr * 0.72 * (1.0 - 0.45 * rf * reef));
       float sp = max(dot(r, sd), 0.0); c *= 1.0 - 0.3 * cs; c += sc * (pow(sp, mix(260.0, 46.0, lost)) * mix(1.85, 0.35, lost) + pow(sp, 24.0) * 0.075) * (1.0 - 0.85 * cs);
       float wc = smoothstep(0.64, 0.8, texture2D(nz, q * vec2(0.021, 0.0065) + tm * vec2(0.012, 0.004)).g) * smoothstep(0.52, 0.72, texture2D(nz, q * 0.0031 - tm * vec2(0.003, 0.002)).r) * (1.0 - smoothstep(400.0, 2400.0, dist)) * (1.0 - smoothstep(0.05, 0.3, s));
       c = mix(c, vec3(0.9) * (1.0 - 0.3 * cs), wc * 0.5); // whitecaps
       float foam = smoothstep(0.37, 0.5, s) * (0.55 + 0.45 * sin(s * 70.0 - tm * 1.6 + g.x * 9.0));
       c = mix(c, vec3(0.86) * (1.0 - 0.3 * cs), clamp(foam, 0.0, 1.0) * 0.32);
-      c = mix(c, fogC, smoothstep(fogN, fogF, dist));
+      c = aerial(c, dist);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <encodings_fragment>
@@ -1945,9 +1950,10 @@ const propTex = canvasTex(128, (g, s) => { const c = s / 2; let gr = g.createRad
 
 /* the land: lit per pixel so that small relief, rock strata, wet sand and drifting cloud shadows can be drawn without more triangles */
 const TERM = new T.ShaderMaterial({ vertexColors: true, fog: false,
-  uniforms: { sd: U.sd, fogC: U.fogC, fogN: U.fogN, fogF: U.fogF, tm: U.tm, nz: U.nz, grain: { value: null }, det: { value: null }, hasDet: { value: 0 }, hs: { value: hemi.color }, hg: { value: hemi.groundColor }, sl: { value: sunLight.color }, hi: { value: 1 }, si: { value: 1 } },
+  uniforms: { sd: U.sd, fogC: U.fogC, fogN: U.fogN, fogF: U.fogF, haze: U.haze, hzA: U.hzA, tm: U.tm, nz: U.nz, grain: { value: null }, det: { value: null }, hasDet: { value: 0 }, hs: { value: hemi.color }, hg: { value: hemi.groundColor }, sl: { value: sunLight.color }, hi: { value: 1 }, si: { value: 1 } },
   vertexShader: 'varying vec3 vW; varying vec3 vN; varying vec3 vC; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normal; vC = color; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `uniform vec3 sd; uniform vec3 fogC; uniform vec3 hs; uniform vec3 hg; uniform vec3 sl; uniform float fogN; uniform float fogF; uniform float tm; uniform float hi; uniform float si; uniform sampler2D grain; uniform sampler2D det; uniform float hasDet; uniform sampler2D nz; varying vec3 vW; varying vec3 vN; varying vec3 vC;
+    ${AER}
     void main(){
       vec3 n0 = normalize(vN); float dist = length(cameraPosition - vW), nearK = 1.0 - smoothstep(250.0, 1500.0, dist), midK = 1.0 - smoothstep(2200.0, 6500.0, dist), land = smoothstep(0.5, 3.5, vW.y);
       vec2 u1 = vW.xz * 0.011, u2 = vW.xz * 0.0017; const float e = 0.0117;
@@ -1963,7 +1969,7 @@ const TERM = new T.ShaderMaterial({ vertexColors: true, fog: false,
       float cs = smoothstep(0.5, 0.68, texture2D(nz, vW.xz * 0.00022 + tm * vec2(0.0021, 0.0013)).r);
       c *= (mix(hg, hs, n.y * 0.5 + 0.5) * hi + sl * si * max(dot(n, sd), 0.0) * (1.0 - 0.8 * cs)) * (1.0 - 0.1 * cs);
       c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.2);
-      c = mix(c, fogC, smoothstep(fogN, fogF, dist));
+      c = aerial(c, dist);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <encodings_fragment>
@@ -1977,6 +1983,8 @@ function buildTerrain(L) {
   const p = g.attributes.position;
   HG = new Float32Array(p.count);
   for (let i = 0; i < p.count; i++) { HG[i] = heightAt(p.getX(i), p.getZ(i)); p.setY(i, HG[i]); }
+  // the sea floor drops far below the surface: at 10 m it fought the sea for depth from high up and showed through as brown bands. The sea is opaque, so nobody sees it; only points with no dry neighbour move, so the coast stays where it was
+  for (let r = 1; r < SEG; r++) for (let q = 1; q < SEG; q++) { const i = r * HN + q; if (HG[i] > -.2) continue; let dry = false; for (let a = -1; a <= 1 && !dry; a++) for (let b = -1; b <= 1; b++) if (HG[i + a * HN + b] > -.2) { dry = true; break; } if (!dry) p.setY(i, -160); }
   g.computeVertexNormals();
   const nrm = g.attributes.normal, sand = col(L.sand).lerp(col('#bea482'), .2), grass = col(L.grass).lerp(col('#737351'), .2), dark = col(L.dark).lerp(col('#484a37'), .17), rock = col(L.rock).lerp(col('#756d62'), .15), snow = L.snow ? col(L.snow) : null, mud = col(L.mud || '#5a4a38'), c = new T.Color();
   paint(g, (x, y, z) => { return c; }); const ca = g.attributes.color;
@@ -2040,10 +2048,14 @@ function buildTerrain(L) {
   for (let tries = 0; tries < 2500 && nf < 54; tries++) { const [x, z, y, s, r] = spot(); if (y < 7 || y > 70 || onAF(x, z) || (s.pad && r < s.r * .3) || slopeAt(x, z) > .1 || scarAt(x, z) > .03) continue; d.position.set(x, y - .4, z); d.scale.setScalar(rand(.9, 1.25)); d.rotation.set(0, rand(0, 6.283), 0); d.updateMatrix(); farms.setMatrixAt(nf, d.matrix); farms.setColorAt(nf++, t2.setScalar(rand(.8, 1.1))); }
   farms.count = nf; farms.frustumCulled = false; world.add(farms); SCEN = { trees: [tA, tB], full: [nA, nB], extra: [rocks, bush] }; K6.dispose(); K5.dispose(); IC.dispose();
   // shoreline map for the sea shader
-  const S = 512, data = new Uint8Array(S * S);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) data[j * S + i] = clamp((heightAt((i / (S - 1) - .5) * SPAN, (j / (S - 1) - .5) * SPAN) + 10) / 20, 0, 1) * 255;
+  const S = 512, data = new Uint8Array(S * S * 2), rf = new Float32Array(S * S), tmp = new Float32Array(S * S);
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const h = heightAt((i / (S - 1) - .5) * SPAN, (j / (S - 1) - .5) * SPAN); data[(j * S + i) * 2] = clamp((h + 10) / 20, 0, 1) * 255; rf[j * S + i] = h > -6 ? 1 : 0; }
+  // alpha: the reef shelf, the land footprint spread a few hundred metres out to sea, so the sea can paint a wide turquoise lagoon round each island
+  for (let k = 0; k < 2; k++) { const R = 7; for (let j = 0; j < S; j++) { let a = 0; for (let i = -R; i <= R; i++) a += rf[j * S + clamp(i, 0, S - 1)]; for (let i = 0; i < S; i++) { tmp[j * S + i] = a / (2 * R + 1); a += rf[j * S + Math.min(S - 1, i + R + 1)] - rf[j * S + Math.max(0, i - R)]; } }
+    for (let i = 0; i < S; i++) { let a = 0; for (let j = -R; j <= R; j++) a += tmp[clamp(j, 0, S - 1) * S + i]; for (let j = 0; j < S; j++) { rf[j * S + i] = a / (2 * R + 1); a += tmp[Math.min(S - 1, j + R + 1) * S + i] - tmp[Math.max(0, j - R) * S + i]; } } }
+  for (let i = 0; i < S * S; i++) data[i * 2 + 1] = Math.min(1, rf[i] * 2.2) * 255;
   if (hmapTex) hmapTex.dispose();
-  hmapTex = new T.DataTexture(data, S, S, T.LuminanceFormat); hmapTex.minFilter = hmapTex.magFilter = T.LinearFilter; hmapTex.needsUpdate = true; U.hmap.value = hmapTex;
+  hmapTex = new T.DataTexture(data, S, S, T.LuminanceAlphaFormat); hmapTex.minFilter = hmapTex.magFilter = T.LinearFilter; hmapTex.needsUpdate = true; U.hmap.value = hmapTex;
 }
 /* clouds. Painted cumulus from an atlas (img/fx/clouds.webp, 4x4 cells) once it has loaded: a big heap and two smaller ones beside it per cloud, the painting
    carries its own light and shade and the day only tints it. Until the atlas is here, and if it never comes, each cloud is seven soft puffs lit from the sun's side.
@@ -2097,6 +2109,7 @@ function setDetail(d) { // 1 = everything, 0 = thinned scenery for a struggling 
   SCEN.trees.forEach((m, i) => { m.count = d ? SCEN.full[i] : SCEN.full[i] >> 1; }); for (const m of SCEN.extra) m.visible = d > 0;
   if (cloudMesh) { const per = cloudMesh.userData.per; cloudMesh.geometry.instanceCount = d ? cloudMesh.userData.full : Math.floor(cloudMesh.userData.full / (2 * per)) * per; }
 }
+const _hzc = new T.Color();
 function applyEnv(E) {
   const horizon = col(E.hz), zenith = col(E.zn), daylight = horizon.getHSL({}).l;
   const seaTint = col('#43575b').multiplyScalar(.25 + daylight);
@@ -2104,6 +2117,7 @@ function applyEnv(E) {
   U.zn.value.copy(zenith).lerp(col('#657d88').multiplyScalar(daylight), .12);
   SUN.set(E.sun[0], E.sun[1], E.sun[2]).normalize(); U.sc.value.copy(col(E.sunC));
   U.deep.value.copy(col(E.deep)).lerp(seaTint, .16); U.shal.value.copy(col(E.shal)).lerp(seaTint, .22); U.fogC.value.copy(col(E.hz)); U.fogN.value = E.fog[0]; U.fogF.value = E.fog[1];
+  U.haze.value.copy(zenith).lerp(horizon, .45).lerp(_hzc.setRGB(.78, .86, .96), .25 * daylight);
   scene.fog.color.copy(U.fogC.value); scene.fog.near = E.fog[0]; scene.fog.far = E.fog[1];
   hemi.color.copy(col(E.hemi[0])); hemi.groundColor.copy(col(E.hemi[1])); hemi.intensity = E.hemi[2];
   sunLight.color.copy(col(E.sunC)); sunLight.intensity = E.sunI * .4; sunLight.position.copy(SUN); hemi.intensity *= .58;
@@ -4346,7 +4360,7 @@ function weatherTick(dt) {
   if (DUEL.wx === 'storm') { // lightning: the whole sky jumps, the thunder follows
     DUEL.boltT -= dt; if (DUEL.boltT <= 0) { DUEL.boltT = rand(4, 11); DUEL.flash = 1; const late = rand(500, 2200); setTimeout(() => { if (DUEL.wx === 'storm' && state === 'play') burst(85, 'lowpass', 2.8, .65); }, late); }
     if (DUEL.flash > 0) { DUEL.flash = Math.max(0, DUEL.flash - dt * 3.2); const k = DUEL.flash * (Math.sin(DUEL.flash * 40) > -.2 ? 1 : .25), E = WX.storm;
-      hemi.intensity = E.hemi[2] * .58 * (1 + k * 5); U.hz.value.copy(col(E.hz)).lerp(_wc.set(0xe6efff), k * .8); U.zn.value.copy(col(E.zn)).lerp(_wc, k * .6); scene.fog.color.copy(U.hz.value); U.fogC.value.copy(U.hz.value); }
+      hemi.intensity = E.hemi[2] * .58 * (1 + k * 5); U.hz.value.copy(col(E.hz)).lerp(_wc.set(0xe6efff), k * .8); U.zn.value.copy(col(E.zn)).lerp(_wc, k * .6); scene.fog.color.copy(U.hz.value); U.fogC.value.copy(U.hz.value); U.haze.value.copy(U.hz.value).lerp(U.zn.value, .3); }
   }
   if (DUEL.wx === 'night') for (const l of DUEL.lamps) { l.t += dt; l.m.rotation.set(.55 + Math.sin(l.t * .31 + l.p) * .35, l.t * .22 + l.p, 0, 'YXZ'); }
 }
